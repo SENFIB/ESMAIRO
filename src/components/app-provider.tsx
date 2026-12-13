@@ -66,9 +66,7 @@ type AppContextValue = {
 const AppContext = createContext<AppContextValue | null>(null);
 
 function detectBrowserLang(): Lang {
-  if (typeof navigator === "undefined") return DEFAULT_SETTINGS.lang;
-  const code = (navigator.language || "").slice(0, 2) as Lang;
-  return LANGS.includes(code) ? code : DEFAULT_SETTINGS.lang;
+  return DEFAULT_SETTINGS.lang;
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {

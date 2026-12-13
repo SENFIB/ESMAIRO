@@ -16,11 +16,11 @@ import { BRAND } from "@/lib/catalog";
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.url),
   title: {
-    default: "ESMAIRO | قالب‌های وردپرسی و برنامه‌های هوشمند",
+    default: "ESMAIRO | WordPress Themes & Practical Apps",
     template: "%s | ESMAIRO",
   },
   description:
-    "ESMAIRO: قالب‌های وردپرسی برای هر کسب‌وکار و برنامه‌های ویندوز و موبایل. | ESMAIRO: قوالب ووردبريس وتطبيقات عملية. | ESMAIRO: WordPress templates and apps in Persian, Arabic and English.",
+    "Independent WordPress themes and practical apps, with product previews and editable installations.",
   applicationName: "ESMAIRO",
   authors: [{ name: "ESMAIRO", url: BRAND.url }],
   creator: "ESMAIRO",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     description: "WordPress templates and smart apps – Persian, Arabic, English.",
     siteName: "ESMAIRO",
     type: "website",
-    locale: "fa_IR",
+    locale: "en_US",
     alternateLocale: ["ar_SA", "en_US"],
     url: "/",
     images: [{ url: "/og-esmairo.jpg", width: 1200, height: 630, alt: "ESMAIRO" }],
@@ -102,7 +102,7 @@ const siteJsonLd = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fa" dir="rtl" suppressHydrationWarning>
+    <html lang="en" dir="ltr" suppressHydrationWarning>
       <head>
         {/* Runs before first paint: restores language, theme and glass/font settings per device. */}
         <script id="esmairo-init" dangerouslySetInnerHTML={{ __html: INIT_SCRIPT }} />

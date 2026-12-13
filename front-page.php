@@ -7,7 +7,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 get_header();
 
-$catalog = function_exists( 'esmairo_get_catalog' ) ? esmairo_get_catalog() : array( 'categories' => array(), 'templates' => array(), 'apps' => array() );
+$catalog = function_exists( 'esmairo_get_public_catalog' ) ? esmairo_get_public_catalog() : array( 'categories' => array(), 'templates' => array(), 'apps' => array() );
 $view    = isset( $_GET['esmairo_page'] ) ? sanitize_key( wp_unslash( $_GET['esmairo_page'] ) ) : 'home';
 $cat_key = isset( $_GET['cat'] ) ? sanitize_key( wp_unslash( $_GET['cat'] ) ) : 'all';
 
@@ -190,7 +190,7 @@ if ( 'home' === $view && is_page() && have_posts() ) {
       <div class="esm-grid-2">
         <div class="esm-glass esm-card">
           <h3 style="margin:0;font-size:1.15rem" data-i18n="lineWpThemes">قالب وردپرس</h3>
-          <p class="esm-muted" style="margin:0;font-size:.9rem" data-i18n="lineWpDesc">۵۰ قالب گزیده و قابل‌سفارشی‌سازی برای کسب‌وکارهای مختلف، با صفحهٔ اختصاصی، پیش‌نمایش تعاملی و دانلود مستقیم.</p>
+          <p class="esm-muted" style="margin:0;font-size:.9rem" data-i18n="lineWpDesc">قالب‌های منتشرشدهٔ وردپرس را با جزئیات، قیمت و فایل دانلود در کاتالوگ ببینید.</p>
           <a href="<?php echo esc_url( $tpl_url ); ?>" class="esm-accent" style="margin-top:auto;font-weight:700;font-size:.88rem" data-i18n="viewAllArrow">مشاهده همه ←</a>
         </div>
         <?php if ( $apps_count ) : ?><div class="esm-glass esm-card">

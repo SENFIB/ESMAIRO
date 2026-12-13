@@ -5,7 +5,7 @@ import { Search } from "lucide-react";
 import { useApp } from "@/components/app-provider";
 import { CATEGORY_GRADIENTS, CategoryIcon } from "@/components/icons";
 import { PageHero, TemplateCard } from "@/components/ui";
-import { BASE_PLUGINS, CATEGORIES, PLUGINS, TEMPLATES, getCategory, type PluginKey } from "@/lib/catalog";
+import { BASE_PLUGINS, ACTIVE_CATEGORIES, PLUGINS, TEMPLATES, getCategory, type PluginKey } from "@/lib/catalog";
 
 export function TemplatesView({ initialCat }: { initialCat: string }) {
   const { t, tx, lang } = useApp();
@@ -31,11 +31,11 @@ export function TemplatesView({ initialCat }: { initialCat: string }) {
     });
   }, [active, query]);
 
-  const sections = CATEGORIES.filter((c) => active === "all" || c.key === active)
+  const sections = ACTIVE_CATEGORIES.filter((c) => active === "all" || c.key === active)
     .map((c) => ({ cat: c, items: filtered.filter((tpl) => tpl.category === c.key) }))
     .filter((s) => s.items.length > 0);
 
-  const catBrandTitle = (cat: (typeof CATEGORIES)[number]) =>
+  const catBrandTitle = (cat: (typeof ACTIVE_CATEGORIES)[number]) =>
     lang === "fa" ? `اسمایرو ${cat.label.fa}` : lang === "ar" ? `إسمايرو ${cat.label.ar}` : `ESMAIRO ${cat.short}`;
 
   return (
@@ -47,9 +47,9 @@ export function TemplatesView({ initialCat }: { initialCat: string }) {
           activeCategory
             ? tx(activeCategory.intro)
             : tx({
-                fa: "قالب‌های آماده برای هر کسب‌وکار با نام، پیش‌نمایش، راهنمای نصب و افزونه‌های اختصاصی.",
-                ar: "قوالب جاهزة لكل نشاط تجاري مع معاينة ودليل تثبيت وإضافات خاصة.",
-                en: "Ready-made WordPress themes for every business, each with its own preview, install guide and required plugins.",
+                fa: "محصول فعال را با پیش‌نمایش اختصاصی و راهنمای نصب مستقل بررسی کنید.",
+                ar: "استعرض المنتج المتاح مع معاينته ودليل تثبيت مستقل.",
+                en: "Explore the active theme listing, product-specific preview and stand-alone installation guide.",
               })
         }
       >
@@ -61,7 +61,7 @@ export function TemplatesView({ initialCat }: { initialCat: string }) {
             >
               {t("all")} ({TEMPLATES.length})
             </button>
-            {CATEGORIES.map((c) => {
+            {ACTIVE_CATEGORIES.map((c) => {
               const count = TEMPLATES.filter((x) => x.category === c.key).length;
               return (
                 <button
@@ -113,9 +113,9 @@ export function TemplatesView({ initialCat }: { initialCat: string }) {
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5 md:max-w-sm md:justify-end">
-                  {Array.from(new Set<PluginKey>([...BASE_PLUGINS, ...cat.plugins])).map((p) => (
-                    <span key={p} className="rounded-full border line px-2.5 py-1 text-[0.7rem] font-semibold">
-                      {PLUGINS[p].name}
+                  {Array.from(new Set<PluginKey>([...BASE_PLUGINS, ...cat.plugins])).map((p) => PLUGINS[p].name).map((label) => (
+                    <span key={label} className="rounded-full border line px-2.5 py-1 text-[0.7rem] font-semibold">
+                      {label}
                     </span>
                   ))}
                 </div>

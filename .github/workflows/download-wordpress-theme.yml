@@ -1,4 +1,4 @@
-name: Build multi-demo ESMAIRO WordPress theme
+name: Build ESMAIRO WordPress theme
 
 on:
   workflow_dispatch:
@@ -10,9 +10,6 @@ on:
       - "screenshot.png"
       - "assets/**"
       - "inc/**"
-      - "assets/images/demos/**"
-      - "assets/js/esmairo-starter-templates.js"
-      - "assets/css/esmairo-demos.css"
       - "src/lib/wp-main-theme.ts"
       - "VERSION"
       - "scripts/build-wp-theme-zip.py"
@@ -31,7 +28,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
       - name: Synchronize theme version from VERSION
-        run: node scripts/sync-theme-version.mjs
+        run: node scripts/sync-theme-version.mjs "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT"
       - name: Build and verify WordPress theme ZIP
         run: python3 scripts/build-wp-theme-zip.py
       - name: Unpack installable theme for a single-level Actions artifact
@@ -59,7 +56,7 @@ jobs:
       - name: Upload the installable theme (no nested ZIP)
         uses: actions/upload-artifact@v4
         with:
-          name: esmairo-multi-demo-wordpress-theme
+          name: esmairo-wordpress-theme
           path: artifacts/wp-installable-artifact/**
           if-no-files-found: error
           retention-days: 30

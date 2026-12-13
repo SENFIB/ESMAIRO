@@ -12,6 +12,7 @@ import {
   Menu,
   Moon,
   Settings2,
+  Search,
   ShoppingBag,
   Smartphone,
   Sun,
@@ -20,9 +21,8 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/app-provider";
 import { Logo } from "@/components/logo";
-import { LiveClock } from "@/components/live-clock";
 import { LANG_META, LANGS, type UIKey } from "@/lib/i18n";
-import { APPS, CATEGORIES, TEMPLATES } from "@/lib/catalog";
+import { APPS, ACTIVE_CATEGORIES, TEMPLATES } from "@/lib/catalog";
 import { GROUPS } from "@/lib/taxonomy";
 import { CATEGORY_GRADIENTS, CategoryIcon, GroupIcon } from "@/components/icons";
 
@@ -118,6 +118,22 @@ function ProductsMega({ onPick }: { onPick: () => void }) {
 }
 
 /** Dropdown for "Categories" ONLY — groups + 20 dedicated categories with icons. */
+function MoreMega({ onPick }: { onPick: () => void }) {
+  const { t, setSettingsOpen } = useApp();
+  return (
+    <div className="grid gap-2 p-3">
+      {SIMPLE_NAV.map((item) => (
+        <Link key={item.href} href={item.href} onClick={onPick} className="surface rounded-xl px-4 py-3 text-sm font-semibold transition hover:accent-text">
+          {t(item.key)}
+        </Link>
+      ))}
+      <button type="button" onClick={() => { onPick(); setSettingsOpen(true); }} className="surface rounded-xl px-4 py-3 text-start text-sm font-semibold transition hover:accent-text">
+        {t("settings")}
+      </button>
+    </div>
+  );
+}
+
 function CategoriesMega({ onPick }: { onPick: () => void }) {
   const { t, tx } = useApp();
   return (
@@ -144,7 +160,7 @@ function CategoriesMega({ onPick }: { onPick: () => void }) {
 
       <p className="mb-2 text-xs font-bold text-muted">{t("categoriesNav")}</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-        {CATEGORIES.map((c) => {
+        {ACTIVE_CATEGORIES.map((c) => {
           const count = TEMPLATES.filter((x) => x.category === c.key).length;
           const pair = CATEGORY_GRADIENTS[c.key];
           return (
@@ -196,11 +212,13 @@ function LanguageMenu({ onPick }: { onPick?: () => void }) {
 }
 
 export function SiteHeader() {
-  const { t, tx, settings, setSettings, isDark, cart, setCartOpen, setSettingsOpen, mobileOpen, setMobileOpen } = useApp();
+  const { t, tx, setSettings, isDark, cart, setCartOpen, setSettingsOpen, mobileOpen, setMobileOpen } = useApp();
   const pathname = usePathname();
   const [hasCatQuery, setHasCatQuery] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [mega, setMega] = useState<"products" | "categories" | null>(null);
+  const [mega, setMega] = useState<"products" | "categories" | "more" | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [langOpen, setLangOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
 
@@ -215,6 +233,7 @@ export function SiteHeader() {
     const closeMenus = window.setTimeout(() => {
       setLangOpen(false);
       setMega(null);
+      setSearchOpen(false);
       setMobileOpen(false);
       try {
         setHasCatQuery(new URLSearchParams(window.location.search).has("cat"));
@@ -225,6 +244,22 @@ export function SiteHeader() {
     return () => window.clearTimeout(closeMenus);
   }, [pathname, setMobileOpen]);
 
+  useEffect(() => {
+    if (!searchOpen) return;
+    searchInputRef.current?.focus();
+    const onDown = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest("[data-header-search]")) setSearchOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSearchOpen(false); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [searchOpen]);
+
   // Close the dropdown on outside click or Escape (no hover-closing).
   useEffect(() => {
     if (!mega) return;
@@ -233,7 +268,7 @@ export function SiteHeader() {
       if (!target.closest("[data-mega]")) setMega(null);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMega(null);
+      if (e.key === "Escape") { setMega(null); setSearchOpen(false); }
     };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
@@ -290,38 +325,36 @@ export function SiteHeader() {
                 className={`${tabClass("products")} flex items-center gap-1`}
                 aria-expanded={mega === "products"}
                 aria-haspopup="true"
-                onClick={() => setMega((m) => (m === "products" ? null : "products"))}
+                onClick={() => { setSearchOpen(false); setMega((m) => (m === "products" ? null : "products")); }}
               >
                 {t("products")} <ChevronDown className={`h-3.5 w-3.5 transition ${mega === "products" ? "rotate-180" : ""}`} />
               </button>
             </div>
 
+            {ACTIVE_CATEGORIES.length > 0 && (
+              <div className="relative" data-mega>
+                <button
+                  type="button"
+                  className={`${tabClass("categories")} flex items-center gap-1`}
+                  aria-expanded={mega === "categories"}
+                  aria-haspopup="true"
+                  onClick={() => { setSearchOpen(false); setMega((m) => (m === "categories" ? null : "categories")); }}
+                >
+                  {t("categoriesNav")} <ChevronDown className={`h-3.5 w-3.5 transition ${mega === "categories" ? "rotate-180" : ""}`} />
+                </button>
+              </div>
+            )}
+
             <div className="relative" data-mega>
-              <button
-                type="button"
-                className={`${tabClass("categories")} flex items-center gap-1`}
-                aria-expanded={mega === "categories"}
-                aria-haspopup="true"
-                onClick={() => setMega((m) => (m === "categories" ? null : "categories"))}
-              >
-                {t("categoriesNav")} <ChevronDown className={`h-3.5 w-3.5 transition ${mega === "categories" ? "rotate-180" : ""}`} />
+              <button type="button" className={`${tabClass("about")} flex items-center gap-1`} aria-haspopup="true" aria-expanded={mega === "more"} onClick={() => { setSearchOpen(false); setMega((m) => m === "more" ? null : "more"); }}>
+                {tx({ fa: "بیشتر", ar: "المزيد", en: "More" })}
+                <ChevronDown className={`h-3.5 w-3.5 transition ${mega === "more" ? "rotate-180" : ""}`} />
               </button>
             </div>
-
-            {SIMPLE_NAV.map((n) => (
-              <Link key={n.href} href={n.href} className={tabClass(n.tab)}>
-                {t(n.key)}
-              </Link>
-            ))}
           </nav>
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
-          {settings.showClock && (
-            <div className="hidden md:block">
-              <LiveClock />
-            </div>
-          )}
 
           <div className="relative" ref={langRef}>
             <button
@@ -337,6 +370,10 @@ export function SiteHeader() {
             {langOpen && <LanguageMenu onPick={() => setLangOpen(false)} />}
           </div>
 
+          <button type="button" className={`btn-icon ${searchOpen ? "accent-text" : ""}`} data-header-search onClick={() => { setMega(null); setSearchOpen((open) => !open); }} aria-label={tx({ fa: "جستجو", ar: "بحث", en: "Search" })} aria-expanded={searchOpen} aria-controls="site-header-search" title={tx({ fa: "جستجو", ar: "بحث", en: "Search" })}>
+            <Search className="h-[1.1rem] w-[1.1rem]" />
+          </button>
+
           <button
             className="btn-icon hidden sm:inline-flex"
             onClick={() => setSettings({ theme: isDark ? "light" : "dark" })}
@@ -344,10 +381,6 @@ export function SiteHeader() {
             title={t("theme")}
           >
             {isDark ? <Sun className="h-[1.1rem] w-[1.1rem]" /> : <Moon className="h-[1.1rem] w-[1.1rem]" />}
-          </button>
-
-          <button className="btn-icon" onClick={() => setSettingsOpen(true)} aria-label={t("settings")} title={t("settings")}>
-            <Settings2 className="h-[1.1rem] w-[1.1rem]" />
           </button>
 
           <Link href="/account" className="btn-icon hidden sm:inline-flex" aria-label={t("account")} title={t("account")}>
@@ -370,9 +403,17 @@ export function SiteHeader() {
       </div>
 
       {mega && (
-        <div className="mega-enter glass-strong absolute inset-x-0 top-full z-50 mt-2 max-h-[75vh] overflow-y-auto" data-mega>
-          {mega === "products" ? <ProductsMega onPick={() => setMega(null)} /> : <CategoriesMega onPick={() => setMega(null)} />}
+        <div className={`mega-enter glass-strong absolute top-full z-50 mt-2 max-h-[75vh] overflow-y-auto ${mega === "more" ? "end-0 w-64" : "inset-x-0"}`} data-mega>
+          {mega === "products" ? <ProductsMega onPick={() => setMega(null)} /> : mega === "categories" ? <CategoriesMega onPick={() => setMega(null)} /> : <MoreMega onPick={() => setMega(null)} />}
         </div>
+      )}
+
+      {searchOpen && (
+        <form id="site-header-search" action="/search" method="get" role="search" data-header-search className="header-search-panel glass-strong absolute inset-x-0 top-full z-50 mt-2 flex items-center gap-2 p-3">
+          <Search className="ms-2 h-5 w-5 shrink-0 accent-text" aria-hidden="true" />
+          <input ref={searchInputRef} type="search" name="q" autoComplete="off" placeholder={tx({ fa: "جستجوی قالب‌ها و برنامه‌ها...", ar: "ابحث عن القوالب والتطبيقات...", en: "Search themes and apps..." })} className="min-w-0 flex-1 rounded-xl border line bg-[rgb(var(--glass-rgb)/0.6)] px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[hsl(var(--hue)_90%_55%/0.35)]" />
+          <button type="submit" className="btn btn-primary shrink-0" aria-label={tx({ fa: "جستجو", ar: "بحث", en: "Search" })}>{tx({ fa: "جستجو", ar: "بحث", en: "Search" })}</button>
+        </form>
       )}
 
       {mobileOpen && (
@@ -421,22 +462,26 @@ export function SiteHeader() {
                   {t(n.key)}
                 </Link>
               ))}
-              <p className="mt-2 px-1 text-xs font-bold text-muted">{t("categoriesNav")}</p>
-              <div className="grid grid-cols-2 gap-2">
-                {CATEGORIES.map((c) => (
-                  <Link
-                    key={c.key}
-                    href={`/templates?cat=${c.key}`}
-                    onClick={() => setMobileOpen(false)}
-                    className="surface flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold"
-                  >
-                    <CategoryIcon name={c.icon} className="h-4 w-4 accent-text" />
-                    <span className="truncate">{tx(c.label)}</span>
-                  </Link>
-                ))}
-              </div>
-              <Link href="/account" onClick={() => setMobileOpen(false)} className="surface rounded-xl px-4 py-3 text-sm font-semibold">
-                {t("account")}
+              {ACTIVE_CATEGORIES.length > 0 && (
+                <>
+                  <p className="mt-2 px-1 text-xs font-bold text-muted">{t("categoriesNav")}</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {ACTIVE_CATEGORIES.map((c) => (
+                      <Link
+                        key={c.key}
+                        href={`/templates?cat=${c.key}`}
+                        onClick={() => setMobileOpen(false)}
+                        className="surface flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold"
+                      >
+                        <CategoryIcon name={c.icon} className="h-4 w-4 accent-text" />
+                        <span className="truncate">{tx(c.label)}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </>
+              )}
+              <Link href="/account" onClick={() => setMobileOpen(false)} className="btn-icon justify-self-start" aria-label={t("account")} title={t("account")}>
+                <User className="h-[1.1rem] w-[1.1rem]" />
               </Link>
               <button
                 className="btn btn-primary mt-2"

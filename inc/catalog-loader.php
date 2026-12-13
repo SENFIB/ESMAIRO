@@ -65,7 +65,7 @@ function esmairo_product_record_from_post( $post, $kind, $source = array() ) {
     ) );
 
     if ( 'template' === $kind ) {
-        $record['version'] = defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.0';
+        $record['version'] = defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.3.0';
         $record['category'] = sanitize_key( $meta( 'category', $source['category'] ?? 'other' ) );
         $record['variant'] = array( 'fa' => $fa_name, 'ar' => $ar_name, 'en' => $en_name );
         $record['price'] = (float) $meta( 'price_usdt', $source['price'] ?? 8 );
@@ -100,7 +100,9 @@ function esmairo_get_catalog() {
     $templates = array();
     foreach ( $posts as $post ) {
         $source_slug = sanitize_title( get_post_meta( $post->ID, '_esmairo_slug', true ) ?: $post->post_name );
-        $source = $source_templates[ $source_slug ] ?? array();
+        // Only explicitly curated source records are saleable; legacy posts remain preserved as drafts.
+        if ( ! isset( $source_templates[ $source_slug ] ) ) continue;
+        $source = $source_templates[ $source_slug ];
         $templates[] = esmairo_product_record_from_post( $post, 'template', $source );
     }
     $data['templates'] = $templates;
@@ -144,9 +146,42 @@ function esmairo_get_catalog() {
     return $data;
 }
 
+/** Catalog payload for public cards and category navigation; source records remain private for recovery downloads. */
+function esmairo_get_public_catalog() {
+    $data = esmairo_get_catalog();
+    $used = array();
+    foreach ( (array) ( $data['templates'] ?? array() ) as $tpl ) {
+        if ( ! empty( $tpl['category'] ) ) $used[ sanitize_key( $tpl['category'] ) ] = true;
+    }
+    $data['categories'] = array_values( array_filter( (array) ( $data['categories'] ?? array() ), function ( $cat ) use ( $used ) {
+        return isset( $used[ sanitize_key( $cat['key'] ?? '' ) ] );
+    } ) );
+    $public_categories = array();
+    foreach ( $data['categories'] as $category ) $public_categories[ sanitize_key( $category['key'] ?? '' ) ] = $category;
+    $visible = array_fill_keys( array_keys( $used ), true );
+    $groups = array();
+    foreach ( (array) ( $data['groups'] ?? array() ) as $group ) {
+        $group['children'] = array_values( array_filter( (array) ( $group['children'] ?? array() ), function ( $key ) use ( $visible ) {
+            return isset( $visible[ sanitize_key( $key ) ] );
+        } ) );
+        if ( 1 === count( $group['children'] ) ) {
+            $category = $public_categories[ sanitize_key( $group['children'][0] ) ] ?? null;
+            if ( $category && ! empty( $category['intro'] ) ) $group['intro'] = $category['intro'];
+        }
+        if ( ! empty( $group['children'] ) ) $groups[] = $group;
+    }
+    $data['groups'] = $groups;
+    return $data;
+}
+
 function esmairo_find_template( $slug ) {
     foreach ( esmairo_get_catalog()['templates'] as $tpl ) if ( $tpl['slug'] === $slug ) return $tpl;
     return null;
+}
+
+/** Resolve withdrawn themes for administrators and customers holding their existing signed download token. */
+function esmairo_find_downloadable_template( $slug ) {
+    return esmairo_find_template( $slug );
 }
 
 function esmairo_get_hidden_recipient_email() {

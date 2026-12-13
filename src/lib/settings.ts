@@ -26,7 +26,7 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: "light",
-  lang: "fa",
+  lang: "en",
   calendar: "auto",
   fontScale: 50,
   fontFamily: "estedad",
@@ -118,8 +118,7 @@ export const INIT_SCRIPT = `(function(){try{
 var k='${SETTINGS_STORAGE_KEY}';var raw=null;try{raw=localStorage.getItem(k)}catch(e){}
 var s={};try{s=raw?JSON.parse(raw):{}}catch(e){s={}}
 var langs=['fa','ar','en'];
-var nav=(navigator.language||'fa').slice(0,2);
-var lang=langs.indexOf(s.lang)>-1?s.lang:(langs.indexOf(nav)>-1?nav:'fa');
+var lang=langs.indexOf(s.lang)>-1?s.lang:'en';
 var theme=s.theme==='light'||s.theme==='dark'||s.theme==='system'?s.theme:'light';
 var isDark=theme==='dark'||(theme==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
 function num(v,d){return typeof v==='number'&&isFinite(v)?Math.min(100,Math.max(0,v)):d}

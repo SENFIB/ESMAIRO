@@ -183,45 +183,21 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
     wp_add_inline_script( 'jquery', "jQuery(function(\$){\$(document).on('click','.esmairo-pick-media',function(e){e.preventDefault();var b=\$(this),f=wp.media({title:'انتخاب فایل محصول',button:{text:'استفاده از فایل'},multiple:false});f.on('select',function(){var a=f.state().get('selection').first().toJSON();\$('#'+b.data('target')).val(a.url).trigger('change');});f.open();});});" );
 } );
 
-/** Seed the curated product catalog with fully editable WordPress listings. */
-function esmairo_seed_curated_products() {
-    if ( get_option( 'esmairo_curated_seed_v1' ) ) return;
-    $data = esmairo_get_raw_catalog();
-    $counts = array(
-        'medical' => 5, 'gaming' => 2, 'supermarket' => 3, 'restaurant' => 3, 'mechanic' => 3,
-        'salon' => 3, 'fashion' => 3, 'services' => 2, 'news' => 2, 'store' => 3,
-        'herbal' => 2, 'realestate' => 2, 'ash' => 2, 'fastfood' => 2, 'greengrocer' => 2,
-        'shoes' => 2, 'mobile' => 2, 'computer' => 2, 'tech' => 3, 'protein' => 2,
-    );
-    foreach ( $counts as $category => $limit ) {
-        $items = array_values( array_filter( (array) ( $data['templates'] ?? array() ), function ( $item ) use ( $category ) { return ( $item['category'] ?? '' ) === $category; } ) );
-        usort( $items, function ( $a, $b ) { return (int) ! empty( $b['featured'] ) <=> (int) ! empty( $a['featured'] ); } );
-        foreach ( array_slice( $items, 0, $limit ) as $item ) {
-            $slug = sanitize_title( $item['slug'] ?? '' );
-            if ( ! $slug || get_page_by_path( $slug, OBJECT, 'esmairo_template' ) ) continue;
-            $id = wp_insert_post( array(
-                'post_type' => 'esmairo_template', 'post_status' => 'publish',
-                'post_title' => sanitize_text_field( $item['localizedName']['fa'] ?? $item['name'] ?? $slug ),
-                'post_name' => $slug,
-                'post_content' => wp_kses_post( $item['desc']['fa'] ?? '' ),
-                'post_excerpt' => sanitize_text_field( $item['desc']['fa'] ?? '' ),
-                'comment_status' => 'open',
-            ), true );
-            if ( is_wp_error( $id ) ) continue;
-            $m = array(
-                'slug' => $slug, 'category' => $category,
-                'name_en' => $item['name'] ?? $slug,
-                'name_ar' => $item['localizedName']['ar'] ?? $item['name'] ?? $slug,
-                'desc_en' => $item['desc']['en'] ?? '', 'desc_ar' => $item['desc']['ar'] ?? '',
-                'price_usdt' => (string) ( $item['price'] ?? 8 ), 'price_toman' => (string) ( $item['priceToman'] ?? 760000 ),
-                'hue' => (string) ( $item['hue'] ?? 205 ), 'sat' => (string) ( $item['sat'] ?? 65 ), 'tone' => $item['tone'] ?? 'deep',
-                'features_fa' => implode( "\n", array_slice( array_filter( array( $item['desc']['fa'] ?? '', 'طراحی واکنش‌گرا', 'قابل ویرایش با وردپرس و Elementor' ) ), 0, 3 ) ),
-                'features_en' => implode( "\n", array_slice( array_filter( array( $item['desc']['en'] ?? '', 'Responsive design', 'Editable in WordPress and Elementor' ) ), 0, 3 ) ),
-                'features_ar' => implode( "\n", array_slice( array_filter( array( $item['desc']['ar'] ?? '', 'تصميم متجاوب', 'قابل للتحرير في ووردبريس وElementor' ) ), 0, 3 ) ),
-            );
-            foreach ( $m as $key => $value ) update_post_meta( $id, '_esmairo_' . $key, $value );
-        }
+/** Permanently remove the retired default theme records and their comments. */
+function esmairo_purge_retired_theme_catalog() {
+    if ( get_option( 'esmairo_retired_themes_purged_v1' ) ) return;
+    $posts = get_posts( array( 'post_type' => 'esmairo_template', 'post_status' => array( 'publish', 'future', 'draft', 'pending', 'private', 'trash' ), 'numberposts' => -1, 'fields' => 'ids' ) );
+    foreach ( $posts as $post_id ) {
+        wp_delete_post( (int) $post_id, true );
     }
+    update_option( 'esmairo_retired_themes_purged_v1', 1, false );
+}
+add_action( 'init', 'esmairo_purge_retired_theme_catalog', 19 );
+
+/** Seed only the announced apps as drafts until their install files are ready. */
+function esmairo_seed_catalog_apps() {
+    if ( get_option( 'esmairo_catalog_apps_seed_v1' ) ) return;
+    $data = esmairo_get_raw_catalog();
     // Keep the three announced apps as drafts until their install files are uploaded and ready.
     foreach ( (array) ( $data['apps'] ?? array() ) as $app ) {
         $slug = sanitize_title( $app['slug'] ?? '' );
@@ -244,9 +220,9 @@ function esmairo_seed_curated_products() {
             'features_ar' => implode( "\n", array_map( function ( $f ) { return $f['ar'] ?? ''; }, $app['features'] ?? array() ) ),
         ) as $key => $value ) update_post_meta( $id, '_esmairo_' . $key, $value );
     }
-    update_option( 'esmairo_curated_seed_v1', 1, false );
+    update_option( 'esmairo_catalog_apps_seed_v1', 1, false );
 }
-add_action( 'init', 'esmairo_seed_curated_products', 20 );
+add_action( 'init', 'esmairo_seed_catalog_apps', 20 );
 add_action( 'after_switch_theme', function () { flush_rewrite_rules(); } );
 
 /** Add customer star ratings to the standard, moderated WordPress comments. */

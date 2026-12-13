@@ -27,17 +27,7 @@ const ROOT_THEME_FILES = [
   "inc/email-handler.php",
   "inc/theme-downloader.php",
   "inc/elementor-widgets.php",
-  "inc/starter-templates.php",
-  "assets/css/esmairo-demos.css",
   "assets/css/esmairo.css",
-  "assets/js/esmairo-starter-templates.js",
-  "assets/images/demos/README.txt",
-  "assets/images/demos/footwear.svg",
-  "assets/images/demos/fashion.svg",
-  "assets/images/demos/digital.svg",
-  "assets/images/demos/interiors.svg",
-  "assets/images/demos/cafe.svg",
-  "assets/images/demos/agency.svg",
   "assets/js/esmairo-settings.js",
   "assets/fonts/estedad-arabic-variable.woff2",
   "assets/fonts/estedad-latin-variable.woff2",
@@ -64,8 +54,8 @@ const ROOT_THEME_FILES = [
 
 /**
  * Packages the complete root ESMAIRO WordPress theme (self-hosted Estedad variable
- * font, single active footwear catalog entry, native WordPress product management, template
- * review/preview pages, admin price tools, hidden email handler,
+ * font, empty template catalog (no default themes), native WordPress product management,
+ * admin price tools, hidden email handler,
  * crash-free in-memory admin downloader, and 1200x900 screenshot.png).
  */
 function readThemeVersion(cwd: string): string {

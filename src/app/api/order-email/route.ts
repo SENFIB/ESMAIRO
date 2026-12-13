@@ -3,7 +3,7 @@ import { and, gte, or, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { orderEmailRequests } from "@/db/schema";
 import { hashClientIp } from "@/lib/admin-auth";
-import { TEMPLATES } from "@/lib/catalog";
+import { getAllDownloadableTemplates } from "@/lib/catalog";
 import { sendHiddenOwnerEmail } from "@/lib/mailer";
 
 export const dynamic = "force-dynamic";
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     }
 
     const items = slugs
-      .map((slug) => TEMPLATES.find((t) => t.slug === slug))
+      .map((slug) => getAllDownloadableTemplates().find((t) => t.slug === slug))
       .filter((x): x is NonNullable<typeof x> => Boolean(x))
       .map((t) => ({ slug: t.slug, name: t.name, toman: t.priceToman, usdt: t.price }));
 

@@ -110,9 +110,6 @@ export const CATEGORY_IMAGES: Record<CategoryKey, string[]> = {
 
 /** Three images for one template, rotated so templates differ visually. */
 export function templateImages(tpl: Template): string[] {
-  if (tpl.slug === "footwear-studio") {
-    return ["/product-art/studio-runner.svg", "/product-art/studio-derby.svg", "/product-art/studio-trail.svg"];
-  }
   const pool = CATEGORY_IMAGES[tpl.category];
   const n = pool.length;
   const offset = Math.abs(tpl.slug.split("").reduce((a, c) => a + c.charCodeAt(0), 0)) % n;

@@ -1,5 +1,3 @@
-import { priceOf } from "./prices";
-import { EXTRA_VARIANTS } from "./extra-templates";
 import type { L10n } from "./i18n";
 
 /* ------------------------------------------------------------------ */
@@ -420,203 +418,16 @@ export type Template = {
   featured: boolean;
 };
 
-const MEDICAL_VARIANTS: { en: string; fa: string; ar: string }[] = [
-  { en: "Dental Clinic", fa: "کلینیک دندانپزشکی", ar: "عيادة أسنان" },
-  { en: "Dermatology", fa: "پوست و مو", ar: "الجلدية والشعر" },
-  { en: "Pharmacy", fa: "داروخانه", ar: "صيدلية" },
-  { en: "Hospital", fa: "بیمارستان", ar: "مستشفى" },
-  { en: "Laboratory", fa: "آزمایشگاه", ar: "مختبر تحاليل" },
-  { en: "Physiotherapy", fa: "فیزیوتراپی", ar: "علاج طبيعي" },
-  { en: "Optics & Eyewear", fa: "عینک و اپتیک", ar: "بصريات ونظارات" },
-  { en: "Veterinary", fa: "دامپزشکی", ar: "طب بيطري" },
-  { en: "Medical Equipment", fa: "فروشگاه تجهیزات پزشکی", ar: "معدات طبية" },
-  { en: "Radiology", fa: "رادیولوژی", ar: "الأشعة" },
-  { en: "Cardiology", fa: "قلب و عروق", ar: "القلب والأوعية" },
-  { en: "Pediatrics", fa: "کودکان", ar: "طب الأطفال" },
-  { en: "Psychology", fa: "روان‌شناسی", ar: "علم النفس" },
-  { en: "Nutrition", fa: "تغذیه و رژیم", ar: "التغذية وحمية" },
-  { en: "Cosmetic Surgery", fa: "جراحی زیبایی", ar: "جراحة التجميل" },
-  { en: "Ophthalmology", fa: "چشم‌پزشکی", ar: "طب العيون" },
-  { en: "Orthopedics", fa: "ارتوپدی", ar: "جراحة العظام" },
-  { en: "Home Care", fa: "پرستاری در منزل", ar: "رعاية منزلية" },
-  { en: "Ambulance", fa: "اورژانس و آمبولانس", ar: "إسعاف" },
-  { en: "Fertility Center", fa: "مرکز ناباروری", ar: "مركز الخصوبة" },
-  { en: "Medical Supplies Store", fa: "فروشگاه لوازم پزشکی", ar: "متجر مستلزمات طبية" },
-  { en: "Diagnostic Center", fa: "مرکز تشخیص", ar: "مركز تشخيص" },
-  { en: "Rehabilitation", fa: "توانبخشی", ar: "إعادة تأهيل" },
-  { en: "Dialysis Center", fa: "مرکز دیالیز", ar: "مركز غسيل الكلى" },
-];
-
-function slugify(text: string) {
-  return text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "") // strip accents: Café -> Cafe
-    .toLowerCase()
-    .replace(/&/g, "and")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
-
-function descFor(variant: { fa: string; ar: string; en: string }): L10n {
-  return {
-    fa: `قالب حرفه‌ای ${variant.fa} با طراحی شیشه‌ای، تم روشن و تاریک، سه زبانه (فارسی، عربی، انگلیسی) .`,
-    ar: `قالب احترافي لـ${variant.ar} بتصميم زجاجي ووضعي فاتح وداكن وثلاث لغات (فارسية وعربية وإنجليزية) .`,
-    en: `Professional ${variant.en} template with glass UI, light & dark modes, 3 languages (Persian, Arabic, English).`,
-  };
-}
-
-function makeTemplate(
-  category: CategoryKey,
-  shortEn: string,
-  variant: { en: string; fa: string; ar: string },
-  opts: { price?: number; priceToman?: number; slug?: string; extraPlugins?: PluginKey[]; featured?: boolean; desc?: L10n } = {},
-): Template {
-  const cat = getCategory(category)!;
-  const slug = opts.slug ?? `${category}-${slugify(variant.en)}`;
-  return {
-    slug,
-    category,
-    name: `ESMAIRO ${cat.short} (${shortEn})`,
-    localizedName: {
-      fa: `اسمایرو ${cat.label.fa} (${variant.fa})`,
-      ar: `إسمايرو ${cat.label.ar} (${variant.ar})`,
-      en: `ESMAIRO ${cat.short} (${shortEn})`,
-    },
-    variant,
-    price: opts.price ?? priceOf(slug).usdt,
-    priceToman: opts.priceToman ?? priceOf(slug).toman,
-    extraPlugins: opts.extraPlugins ?? [],
-    desc: opts.desc ?? descFor(variant),
-    featured: opts.featured ?? false,
-  };
-}
-
-const MEDICAL_PRICE: Record<string, number> = {
-  "Medical Equipment": 16,
-  Hospital: 15,
-  "Cosmetic Surgery": 14,
-  "Fertility Center": 13,
-  "Diagnostic Center": 12,
-  "Dialysis Center": 12,
-  "Medical Supplies Store": 11,
-  Laboratory: 11,
-  Pharmacy: 10,
-  Rehabilitation: 10,
-  "Home Care": 9,
-};
-
-const medicalTemplates = MEDICAL_VARIANTS.map((v, i) =>
-  makeTemplate("medical", v.en, v, {
-    price: MEDICAL_PRICE[v.en] ?? 8,
-    featured: i < 3,
-  }),
-);
-
-export const TEMPLATES: Template[] = [
-  ...medicalTemplates,
-  makeTemplate("gaming", "Esports Team", { en: "Esports Team", fa: "تیم ورزش الکترونیک", ar: "فريق رياضات إلكترونية" }, { price: 12, featured: true }),
-  makeTemplate("gaming", "Game Top-up", { en: "Game Top-up", fa: "فروشگاه شارژ بازی", ar: "متجر شحن الألعاب" }, { price: 17, extraPlugins: ["woocommerce"] }),
-  makeTemplate("gaming", "Gaming Community", { en: "Gaming Community", fa: "جامعه گیمرها", ar: "مجتمع اللاعبين" }, { price: 10 }),
-  makeTemplate("tech", "Gadget Store", { en: "Gadget Store", fa: "فروشگاه گجت", ar: "متجر الجادجيت" }, { price: 18, featured: true }),
-  makeTemplate("tech", "Smart Home", { en: "Smart Home", fa: "خانه هوشمند", ar: "المنزل الذكي" }, { price: 12 }),
-  makeTemplate("mobile", "Phone Shop", { en: "Phone Shop", fa: "موبایل‌فروشی", ar: "متجر الهواتف" }, { price: 15, featured: true }),
-  makeTemplate("mobile", "Accessories", { en: "Accessories", fa: "لوازم جانبی موبایل", ar: "إكسسوارات الهواتف" }, { price: 9 }),
-  makeTemplate("computer", "Laptop Store", { en: "Laptop Store", fa: "فروشگاه لپ‌تاپ", ar: "متجر اللابتوب" }, { price: 19, featured: true }),
-  makeTemplate("computer", "PC Parts", { en: "PC Parts", fa: "قطعات کامپیوتر", ar: "قطع الحاسوب" }, { price: 13 }),
-  makeTemplate("supermarket", "Grocery", { en: "Grocery", fa: "سوپرمارکت", ar: "سوبرماركت" }, { price: 19, featured: true }),
-  makeTemplate("greengrocer", "Fresh Market", { en: "Fresh Market", fa: "میوه و تره‌بار", ar: "سوق الخضار والفواكه" }, { price: 14 }),
-  makeTemplate("greengrocer", "Fruit and Vegetables", { en: "Fruit and Vegetables", fa: "میوه و سبزی‌فروشی", ar: "فواكه وخضار" }, { price: 9, featured: true }),
-  makeTemplate("greengrocer", "Organic Basket", { en: "Organic Basket", fa: "سبد میوه ارگانیک", ar: "سلة فواكه عضوية" }, { price: 11 }),
-  makeTemplate("ash", "Local Shop", { en: "Local Shop", fa: "مغازه محلی آش و حلیم", ar: "متجر محلي" }, { slug: "ash-local-shop", price: 7, featured: true }),
-  makeTemplate("ash", "Multi Branch", { en: "Multi Branch", fa: "آش و حلیم با شعبات متعدد", ar: "سلسلة متعددة الفروع" }, { slug: "ash-multi-branch", price: 12 }),
-  makeTemplate("fastfood", "Burger House", { en: "Burger House", fa: "برگر و ساندویچ", ar: "برجر وساندويتش" }, { price: 12, featured: true }),
-  makeTemplate("fastfood", "Pizza", { en: "Pizza", fa: "پیتزا و فست‌فود", ar: "بيتزا" }, { price: 11 }),
-  makeTemplate("restaurant", "Traditional Restaurant", { en: "Traditional Restaurant", fa: "رستوران سنتی", ar: "مطعم تقليدي" }, { price: 13, featured: true }),
-  makeTemplate("restaurant", "Café", { en: "Café", fa: "کافه", ar: "مقهى" }, { price: 10 }),
-  makeTemplate("mechanic", "Car Repair", { en: "Car Repair", fa: "تعمیرگاه خودرو", ar: "ورشة إصلاح السيارات" }, { price: 13, featured: true }),
-  makeTemplate("mechanic", "Tire & Oil", { en: "Tire & Oil", fa: "لاستیک و تعویض روغن", ar: "إطارات وتغيير الزيت" }, { price: 9 }),
-  makeTemplate("salon", "Barber", { en: "Barber", fa: "سلمانی و آقایان", ar: "حلاق رجالي" }, { price: 10, featured: true }),
-  makeTemplate("salon", "Beauty Salon", { en: "Beauty Salon", fa: "آرایشگاه زنانه", ar: "صالون تجميل نسائي" }, { price: 12 }),
-  makeTemplate("fashion", "Clothing Store", { en: "Clothing Store", fa: "فروشگاه پوشاک", ar: "متجر ملابس" }, { price: 16, featured: true }),
-  makeTemplate("fashion", "Modest Wear", { en: "Modest Wear", fa: "پوشاک با حجاب", ar: "ملابس محتشمة" }, { price: 14 }),
-  makeTemplate("shoes", "Shoe Store", { en: "Shoe Store", fa: "کفش‌فروشی", ar: "متجر الأحذية" }, { price: 12, featured: true }),
-  makeTemplate("shoes", "Sneakers", { en: "Sneakers", fa: "کتانی و اسنیکر", ar: "أحذية رياضية" }, { price: 9 }),
-  makeTemplate("services", "Cleaning", { en: "Cleaning", fa: "خدمات نظافت", ar: "خدمات التنظيف" }, { price: 11 }),
-  makeTemplate("services", "Consulting", { en: "Consulting", fa: "مشاوره و خدمات حرفه‌ای", ar: "استشارات" }, { price: 13 }),
-  makeTemplate("news", "Magazine", { en: "Magazine", fa: "خبرگزاری و مجله", ar: "مجلة إخبارية" }, { price: 14 }),
-  makeTemplate("news", "Blog", { en: "Blog", fa: "وبلاگ شخصی", ar: "مدونة شخصية" }, { price: 8 }),
-  makeTemplate("store", "General Shop", { en: "General Shop", fa: "فروشگاه عمومی", ar: "متجر عام" }, { price: 18, featured: true }),
-  makeTemplate("store", "Digital Products", { en: "Digital Products", fa: "محصولات دیجیتال", ar: "منتجات رقمية" }, { price: 15 }),
-  makeTemplate("herbal", "Organic Products", { en: "Organic Products", fa: "محصولات ارگانیک", ar: "منتجات عضوية" }, { price: 12 }),
-  makeTemplate("herbal", "Herbal Shop", { en: "Herbal Shop", fa: "عطاری و گیاهی", ar: "متجر الأعشاب" }, { price: 11, featured: true }),
-  makeTemplate("herbal", "Herbs & Oils", { en: "Herbs & Oils", fa: "دمنوش و روغن گیاهی", ar: "أعشاب وزيوت" }, { price: 9 }),
-  makeTemplate("realestate", "Property Agency", { en: "Property Agency", fa: "مشاور املاک", ar: "مكتب عقاري" }, { price: 14, featured: true }),
-  makeTemplate("realestate", "Homes & Rentals", { en: "Homes & Rentals", fa: "خرید و اجاره خانه", ar: "بيع وإيجار المنازل" }, { price: 11 }),
-];
-
-/**
- * Every category is topped up from EXTRA_VARIANTS so it always offers
- * at least 10 distinct businesses (medical already ships 24).
- */
-const __existing = new Set(TEMPLATES.map((t) => t.slug));
-for (const [catKey, items] of Object.entries(EXTRA_VARIANTS) as [CategoryKey, [string, string, string][]][]) {
-  for (const [en, fa, ar] of items) {
-    const created = makeTemplate(catKey, en, { en, fa, ar });
-    if (!__existing.has(created.slug)) {
-      TEMPLATES.push(created);
-      __existing.add(created.slug);
-    }
-  }
-}
-
-/** Curated launch catalog: 50 themes across all business categories. */
-const CURATED_CATEGORY_LIMITS: Partial<Record<CategoryKey, number>> = {
-  medical: 5, gaming: 2, supermarket: 3, restaurant: 3, mechanic: 3,
-  salon: 3, fashion: 3, services: 2, news: 2, store: 3,
-  herbal: 2, realestate: 2, ash: 2, fastfood: 2, greengrocer: 2,
-  shoes: 2, mobile: 2, computer: 2, tech: 3, protein: 2,
-};
-const curatedTemplates: Template[] = [];
-for (const category of CATEGORIES) {
-  const rows = TEMPLATES.filter((template) => template.category === category.key);
-  const featured = rows.filter((template) => template.featured);
-  const remaining = rows.filter((template) => !template.featured);
-  curatedTemplates.push(...[...featured, ...remaining].slice(0, CURATED_CATEGORY_LIMITS[category.key] ?? 2));
-}
-TEMPLATES.splice(0, TEMPLATES.length, ...curatedTemplates);
-
-/** Preserve purchased legacy templates for account history and entitled downloads; never list these for sale. */
-export const LEGACY_TEMPLATES: Template[] = [...TEMPLATES];
-
-const footwearEditorial = makeTemplate(
-  "shoes",
-  "Footwear Studio",
-  { en: "Footwear Studio", fa: "آتلیه کفش", ar: "استوديو الأحذية" },
-  {
-    slug: "footwear-studio",
-    price: 12,
-    priceToman: 1140000,
-    featured: true,
-    extraPlugins: [],
-    desc: {
-      fa: "قالب فروشگاهی کفش با راهنمای اندازه، تفکیک کالکشن روزمره و رسمی، فیلتر نوع استفاده و رنگ، و مسیرهای تحریریه برای معرفی جنس و نگهداری کفش.",
-      ar: "قالب متجر أحذية يتضمن دليل المقاسات، وفصل مجموعات الاستخدام اليومي والرسمي، وفلاتر النوع واللون، ومحتوى تحريرياً عن الخامات والعناية بالأحذية.",
-      en: "A footwear shop organized around fit guidance, distinct everyday and formal collections, use-case and color discovery, plus editorial material on construction and care.",
-    },
-  },
-);
-footwearEditorial.name = "Footwear Studio";
-footwearEditorial.localizedName = { fa: "استودیو کفش", ar: "استوديو الأحذية", en: "Footwear Studio" };
-footwearEditorial.variant = { fa: "فروشگاه تخصصی کفش", ar: "متجر متخصص للأحذية", en: "Specialist footwear store" };
-TEMPLATES.splice(0, TEMPLATES.length, footwearEditorial);
-export const ACTIVE_CATEGORIES = CATEGORIES.filter((category) => TEMPLATES.some((tpl) => tpl.category === category.key));
+/** No default themes are preloaded. Add only explicitly approved products to this list. */
+export const TEMPLATES: Template[] = [];
+export const ACTIVE_CATEGORIES: Category[] = [];
 
 export function getAllDownloadableTemplates(): Template[] {
-  return [...TEMPLATES, ...LEGACY_TEMPLATES];
+  return [];
 }
 
-export function getTemplate(slug: string): Template | undefined {
-  return TEMPLATES.find((t) => t.slug === slug);
+export function getTemplate(_slug: string): Template | undefined {
+  return undefined;
 }
 
 export const COMMON_FEATURES: L10n[] = [
@@ -885,30 +696,6 @@ export const CATEGORY_INSTALL_EXTRA: Record<CategoryKey, L10n> = {
  * required plugins and a category-specific configuration step.
  */
 export function buildTemplateInstallSteps(tpl: Template): L10n[] {
-  if (tpl.slug === "footwear-studio") return [
-    {
-      fa: "ZIP مستقل Footwear Studio را دانلود کنید؛ فایل را از حالت فشرده خارج نکنید.",
-      ar: "حمّل ملف Footwear Studio المستقل بصيغة ZIP؛ لا تفك ضغطه.",
-      en: "Download the independent Footwear Studio ZIP; do not extract it.",
-    },
-    TEMPLATE_INSTALL_STEPS[1],
-    TEMPLATE_INSTALL_STEPS[2],
-    {
-      fa: "برای نصب، ویرایش صفحه‌ها و منوها هیچ افزونه‌ای لازم نیست. Gutenberg و منوهای وردپرس در دسترس‌اند.",
-      ar: "لا تحتاج إلى إضافة لتثبيت القالب أو تحرير الصفحات والقوائم؛ Gutenberg وقوائم ووردبريس متاحة.",
-      en: "No plugin is required to install the theme or edit pages and menus; WordPress Gutenberg and navigation are available.",
-    },
-    {
-      fa: "WooCommerce اختیاری است؛ فقط در صورت نیاز به فهرست زنده محصولات، دسته‌بندی و قیمت آن را نصب کنید.",
-      ar: "WooCommerce اختياري؛ ثبّته فقط إذا أردت قائمة منتجات وتصنيفات وأسعار مباشرة.",
-      en: "WooCommerce is optional; install it only if you need live products, product categories and prices.",
-    },
-    {
-      fa: "منوهای اصلی و پایین‌صفحه را از نمایش ← فهرست‌ها تنظیم کنید. محتوای صفحه‌ها را از ویرایشگر وردپرس تغییر دهید.",
-      ar: "اضبط القوائم الرئيسية والسفلية من المظهر ← القوائم، وحرّر محتوى الصفحات في محرر ووردبريس.",
-      en: "Set primary and footer navigation under Appearance → Menus, and edit page content in the WordPress editor.",
-    },
-  ];
   const cat = getCategory(tpl.category)!;
   const keys = Array.from(new Set<PluginKey>([...BASE_PLUGINS, ...cat.plugins, ...tpl.extraPlugins]));
   const names = keys.map((k) => PLUGINS[k].name);

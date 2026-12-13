@@ -30,6 +30,7 @@
     navInstall: { fa: 'آموزش نصب', ar: 'دليل التثبيت', en: 'Install Guide' },
     navContact: { fa: 'تماس با ما', ar: 'اتصل بنا', en: 'Contact' },
     navAbout: { fa: 'درباره ما', ar: 'من نحن', en: 'About us' },
+    moreMenu: { fa: 'بیشتر', ar: 'المزيد', en: 'More' },
     aboutIntro: { fa: 'ESMAIRO برای ساخت و ارائه ابزارهای دیجیتال کاربردی، قالب‌های وردپرس و برنامه‌های قابل‌اعتماد فعالیت می‌کند.', ar: 'تعمل ESMAIRO على تطوير أدوات رقمية عملية وقوالب ووردبريس وتطبيقات موثوقة.', en: 'ESMAIRO builds practical digital tools, WordPress themes and reliable applications.' },
     searchAllPlaceholder: { fa: 'جستجوی سراسر سایت...', ar: 'ابحث في الموقع بالكامل...', en: 'Search the entire site...' },
     lineScriptsTitle: { fa: 'اسکریپت‌ها و کدها', ar: 'السكريبتات والأكواد', en: 'Scripts & Code' },
@@ -69,9 +70,9 @@
     productLinesTitle: { fa: 'محصولات ESMAIRO', ar: 'منتجات ESMAIRO', en: 'ESMAIRO Products' },
     lineWpThemes: { fa: 'قالب وردپرس', ar: 'قوالب ووردبريس', en: 'WordPress Themes' },
     lineWpDesc: {
-      fa: '۵۰ قالب گزیده و قابل‌سفارشی‌سازی برای کسب‌وکارهای مختلف، با صفحهٔ اختصاصی، پیش‌نمایش تعاملی و دانلود مستقیم.',
-      ar: '٥٠ قالباً مختاراً وقابلاً للتخصيص لمجالات متعددة، مع معاينة تفاعلية وتنزيل مباشر.',
-      en: '50 curated, editable WordPress themes with dedicated product pages, an interactive preview and an install guide.'
+      fa: 'قالب‌های منتشرشدهٔ وردپرس را با جزئیات، قیمت و فایل دانلود در کاتالوگ ببینید.',
+      ar: 'تعرّف على قوالب ووردبريس المنشورة وتفاصيلها وأسعارها وملفات تنزيلها في الكتالوج.',
+      en: 'Browse published WordPress themes, their details, prices and downloads in the catalog.'
     },
     lineAppsDesc: {
       fa: 'برنامه‌های ویندوز و موبایل ESMAIRO با دانلود مستقیم و راهنمای نصب تصویری.',
@@ -513,7 +514,7 @@
       + '<span class="esm-tpl-tag">' + escapeHtml(c ? tx(c.label) : tpl.category) + '</span>'
       + '</div>'
       + '<div><h3 style="margin:0;font-size:.98rem;font-weight:800"><a href="' + escapeHtml(productUrl) + '">' + escapeHtml(tplTitle(tpl)) + '</a></h3>'
-      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.0') + '</small>'
+      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.3.0') + '</small>'
       + '<p class="esm-muted" style="margin:.25rem 0 0;font-size:.8rem;line-height:1.6">' + escapeHtml(tx(tpl.desc)) + '</p></div>'
       + '<div class="esm-card-foot">'
       + '<span class="esm-price esm-accent esm-price-display">' + priceMarkup(tpl, pr) + '</span>'
@@ -777,15 +778,58 @@
     var megaProducts = document.getElementById('esm-mega-products');
     var megaCategories = document.getElementById('esm-mega-categories');
     var langMenu = document.getElementById('esm-lang-menu');
+    var searchPanel = document.querySelector('[data-esm-search-panel]');
 
     function closeMegas() {
       if (megaProducts) megaProducts.classList.remove('open');
       if (megaCategories) megaCategories.classList.remove('open');
+      var moreMenu = document.querySelector('[data-esm-more-menu]');
+      if (moreMenu) moreMenu.hidden = true;
+      var moreToggle = document.querySelector('[data-esm-more-toggle]');
+      if (moreToggle) moreToggle.setAttribute('aria-expanded', 'false');
     }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && searchPanel && !searchPanel.hidden) {
+        searchPanel.hidden = true;
+        var toggle = document.querySelector('[data-esm-search-toggle]');
+        if (toggle) { toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
+      }
+    });
 
     document.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
+
+      var searchToggle = t.closest('[data-esm-search-toggle]');
+      if (searchToggle && searchPanel) {
+        var searchWillOpen = searchPanel.hidden;
+        searchPanel.hidden = !searchWillOpen;
+        searchToggle.setAttribute('aria-expanded', searchWillOpen ? 'true' : 'false');
+        closeMegas();
+        if (searchWillOpen) { var searchInput = searchPanel.querySelector('input[type="search"]'); if (searchInput) searchInput.focus(); }
+        return;
+      }
+      if (searchPanel && !searchPanel.contains(t) && !t.closest('[data-esm-search-toggle]') && !searchPanel.hidden) {
+        searchPanel.hidden = true;
+        var searchBtn = document.querySelector('[data-esm-search-toggle]');
+        if (searchBtn) searchBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      var moreToggle = t.closest('[data-esm-more-toggle]');
+      var moreMenu = document.querySelector('[data-esm-more-menu]');
+      if (moreToggle && moreMenu) {
+        var moreWillOpen = moreMenu.hidden;
+        closeMegas();
+        moreMenu.hidden = !moreWillOpen;
+        moreToggle.setAttribute('aria-expanded', moreWillOpen ? 'true' : 'false');
+        return;
+      }
+      if (moreMenu && !moreMenu.contains(t) && !t.closest('[data-esm-more-toggle]')) {
+        moreMenu.hidden = true;
+        var moreBtn = document.querySelector('[data-esm-more-toggle]');
+        if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
+      }
 
       var mobileToggle = t.closest('[data-esm-mobile-toggle]');
       var mobileMenu = document.querySelector('[data-esm-mobile-menu]');

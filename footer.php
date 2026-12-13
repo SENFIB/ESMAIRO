@@ -1,12 +1,9 @@
 <?php if ( ! defined( 'ABSPATH' ) ) { exit; }
-if ( esmairo_starter_demo() ) : $esd_demo = esmairo_starter_demo(); $esd_lang = esmairo_starter_language(); $esd_copy = $esd_demo['locales'][ $esd_lang ]; ?>
-<footer class="esd-site-footer"><a class="esd-brand-mark" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( $esd_copy['name'] ); ?></a><p><?php echo esc_html( $esd_copy['footer'] ); ?></p><div class="esd-footer-langs"><?php foreach ( array( 'en' => 'English', 'fa' => 'فارسی', 'ar' => 'العربية' ) as $esd_code => $esd_label ) : ?><a href="<?php echo esc_url( esmairo_starter_translation_url_for( get_theme_mod( 'esmairo_active_starter_demo', '' ), $esd_code, 'home' ) ); ?>" lang="<?php echo esc_attr( $esd_code ); ?>"><?php echo esc_html( $esd_label ); ?></a><?php endforeach; ?></div></footer>
-<?php else :
 $tpl_url     = add_query_arg( array( 'esmairo_page' => 'templates' ), home_url( '/' ) );
 $apps_url    = add_query_arg( array( 'esmairo_page' => 'apps' ), home_url( '/' ) );
 $install_url = add_query_arg( array( 'esmairo_page' => 'install' ), home_url( '/' ) );
 $contact_url = add_query_arg( array( 'esmairo_page' => 'contact' ), home_url( '/' ) );
-$catalog = function_exists( 'esmairo_get_catalog' ) ? esmairo_get_catalog() : array( 'apps' => array() );
+$catalog = function_exists( 'esmairo_get_public_catalog' ) ? esmairo_get_public_catalog() : array( 'apps' => array() );
 ?>
 <?php if ( ! function_exists( 'elementor_theme_do_location' ) || ! elementor_theme_do_location( 'footer' ) ) : ?>
 <footer class="esm-footer esm-page-w">
@@ -119,8 +116,6 @@ $catalog = function_exists( 'esmairo_get_catalog' ) ? esmairo_get_catalog() : ar
     <div id="esm-preview-body" class="esm-drawer-body"></div>
   </div>
 </div>
-<?php endif; ?>
-
 <?php wp_footer(); ?>
 </body>
 </html>

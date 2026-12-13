@@ -34,6 +34,22 @@ function esmairo_handle_admin_posts() {
     check_admin_referer( 'esmairo_admin_save' );
     $action = sanitize_text_field( wp_unslash( $_POST['esmairo_admin_action'] ) );
 
+    if ( 'purge_template_catalog' === $action ) {
+        $posts = get_posts( array(
+            'post_type' => 'esmairo_template',
+            'post_status' => array( 'publish', 'future', 'draft', 'pending', 'private', 'trash' ),
+            'numberposts' => -1,
+            'fields' => 'ids',
+        ) );
+        $deleted = 0;
+        foreach ( $posts as $post_id ) {
+            if ( wp_delete_post( (int) $post_id, true ) ) $deleted++;
+        }
+        update_option( 'esmairo_retired_themes_purged_v1', 1, false );
+        delete_option( 'esmairo_legacy_catalog_withdrawn_v1' );
+        return sprintf( '%d قالب قدیمی به‌همراه دیدگاه‌های متصل، برای همیشه حذف شد.', $deleted );
+    }
+
     if ( 'save_prices' === $action && isset( $_POST['prices'] ) && is_array( $_POST['prices'] ) ) {
         $overrides = esmairo_get_price_overrides();
         $discounts = esmairo_get_discount_overrides();
@@ -115,11 +131,18 @@ function esmairo_render_admin_page() {
       <?php endif; ?>
 
       <p style="display:flex;gap:8px;flex-wrap:wrap">
-        <a class="button button-primary" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_template' ) ); ?>">مدیریت، افزودن یا حذف قالب‌ها</a>
+        <a class="button button-primary" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_template' ) ); ?>">مدیریت قالب‌ها</a>
         <a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_app' ) ); ?>">مدیریت برنامه‌ها و بارگذاری فایل نصب</a>
         <a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_script' ) ); ?>">مدیریت اسکریپت‌ها و کدها</a>
         <a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_plugin' ) ); ?>">مدیریت افزونه‌های WordPress</a>
       </p>
+      <form method="post" onsubmit="return confirm('این کار همهٔ قالب‌های ESMAIRO و دیدگاه‌های متصل را برای همیشه حذف می‌کند و قابل بازگشت نیست. ادامه می‌دهید؟');" style="max-width:760px;margin:12px 0 20px;padding:12px 14px;border:1px solid #dba617;background:#fff8e5;border-radius:8px">
+        <?php wp_nonce_field( 'esmairo_admin_save' ); ?>
+        <input type="hidden" name="esmairo_admin_action" value="purge_template_catalog">
+        <strong>حذف کامل قالب‌های قدیمی</strong>
+        <p style="margin:6px 0 10px;color:#646970">حذف دائمی همهٔ نوشته‌های قالب و دیدگاه‌های آن‌ها از پایگاه داده؛ قابل بازگشت نیست.</p>
+        <button type="submit" class="button button-secondary">حذف دائمی همهٔ قالب‌ها</button>
+      </form>
       <h2 class="nav-tab-wrapper">
         <a href="<?php echo esc_url( $base . '&tab=prices' ); ?>" class="nav-tab <?php echo 'prices' === $tab ? 'nav-tab-active' : ''; ?>">قیمت‌گذاری، تخفیف و دانلود ادمین</a>
         <a href="<?php echo esc_url( $base . '&tab=emails' ); ?>" class="nav-tab <?php echo 'emails' === $tab ? 'nav-tab-active' : ''; ?>">ایمیل‌های دریافتی و تنظیمات</a>

@@ -57,18 +57,16 @@ with zipfile.ZipFile(OUTPUT) as archive:
         raise SystemExit("Packaged style.css version does not match VERSION")
     if "esmairo-theme/screenshot.png" not in names:
         raise SystemExit("Theme package is missing screenshot.png")
-    for required in ("inc/starter-templates.php", "assets/css/esmairo-demos.css", "assets/js/esmairo-starter-templates.js"):
-        if f"esmairo-theme/{required}" not in names:
-            raise SystemExit(f"Theme package is missing multi-demo importer file: {required}")
-    for demo_art in ("footwear.svg", "fashion.svg", "digital.svg", "interiors.svg", "cafe.svg", "agency.svg"):
-        if f"esmairo-theme/assets/images/demos/{demo_art}" not in names:
-            raise SystemExit(f"Theme package is missing local demo artwork: {demo_art}")
-    importer = archive.read("esmairo-theme/inc/starter-templates.php").decode("utf-8")
-    for slug in ("footwear-studio", "atelier-form", "signal-supply", "form-hearth", "slow-table", "north-creative"):
-        if f"'{slug}' => array(" not in importer:
-            raise SystemExit(f"Theme package is missing the {slug} demo")
-    if importer.count("'fa' => array(") < 6 or importer.count("'ar' => array(") < 6:
-        raise SystemExit("Each starter demo must include Persian and Arabic content")
+    removed_demo_paths = (
+        "inc/starter-templates.php",
+        "assets/css/esmairo-demos.css",
+        "assets/js/esmairo-starter-templates.js",
+    )
+    for removed in removed_demo_paths:
+        if f"esmairo-theme/{removed}" in names:
+            raise SystemExit(f"Removed starter-demo file is still packaged: {removed}")
+    if any(name.startswith("esmairo-theme/assets/images/demos/") for name in names):
+        raise SystemExit("Starter-demo artwork must not be included in the theme package")
     for platform in ("wordpress", "android", "windows"):
         for step in range(1, 5):
             expected = f"esmairo-theme/assets/images/guides/{platform}/step-{step}.svg"

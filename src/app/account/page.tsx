@@ -5,7 +5,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Check, Download, KeyRound, LogOut, MessageSquare, Save, Search, Settings2, ShieldCheck, ShoppingBag } from "lucide-react";
 import { useApp } from "@/components/app-provider";
 import { PageHero } from "@/components/ui";
-import { TEMPLATES } from "@/lib/catalog";
+import { getAllDownloadableTemplates } from "@/lib/catalog";
 
 export default function AccountPage() {
   const { t, tx, setSettingsOpen, setCartOpen, cart, isAdmin, setIsAdmin, resolvedPrice, setPriceOverride } = useApp();
@@ -20,7 +20,7 @@ export default function AccountPage() {
 
   const visibleTemplates = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return TEMPLATES.filter(
+    return getAllDownloadableTemplates().filter(
       (tpl) =>
         !q ||
         tpl.name.toLowerCase().includes(q) ||

@@ -1,5 +1,5 @@
 <?php if ( ! defined( 'ABSPATH' ) ) { exit; }
-$catalog = function_exists( 'esmairo_get_catalog' ) ? esmairo_get_catalog() : array( 'groups' => array(), 'categories' => array(), 'templates' => array(), 'apps' => array() );
+$catalog = function_exists( 'esmairo_get_public_catalog' ) ? esmairo_get_public_catalog() : array( 'groups' => array(), 'categories' => array(), 'templates' => array(), 'apps' => array() );
 $cur_page = isset( $_GET['esmairo_page'] ) ? sanitize_key( wp_unslash( $_GET['esmairo_page'] ) ) : 'home';
 $cur_cat  = isset( $_GET['cat'] ) ? sanitize_key( wp_unslash( $_GET['cat'] ) ) : '';
 $active_tab = 'home';
@@ -30,9 +30,6 @@ $account_url = is_user_logged_in()
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
-<?php if ( esmairo_starter_demo() ) : $esd_demo = esmairo_starter_demo(); $esd_lang = esmairo_starter_language(); $esd_copy = $esd_demo['locales'][ $esd_lang ]; $esd_page_id = get_queried_object_id(); $esd_page_key = $esd_page_id ? get_post_meta( $esd_page_id, '_esmairo_starter_key', true ) : 'home'; ?>
-<header class="esd-site-header"><a class="esd-brand" href="<?php echo esc_url( esmairo_starter_translation_url_for( get_theme_mod( 'esmairo_active_starter_demo', '' ), $esd_lang, 'home' ) ); ?>"><span class="esd-brand-mark"><?php echo esc_html( $esd_copy['name'] ); ?></span></a><nav aria-label="<?php esc_attr_e( 'Main navigation', 'esmairo' ); ?>"><?php foreach ( array( 'home', 'special', 'about', 'contact' ) as $esd_key ) : ?><a href="<?php echo esc_url( esmairo_starter_translation_url_for( get_theme_mod( 'esmairo_active_starter_demo', '' ), $esd_lang, $esd_key ) ); ?>"><?php echo esc_html( $esd_copy['nav'][ $esd_key ] ); ?></a><?php endforeach; ?></nav><div class="esd-language-switch" aria-label="<?php esc_attr_e( 'Choose language', 'esmairo' ); ?>"><?php foreach ( array( 'en' => 'EN', 'fa' => 'فا', 'ar' => 'ع' ) as $esd_code => $esd_label ) : ?><a href="<?php echo esc_url( esmairo_starter_translation_url_for( get_theme_mod( 'esmairo_active_starter_demo', '' ), $esd_code, $esd_page_key ?: 'home' ) ); ?>" lang="<?php echo esc_attr( $esd_code ); ?>" hreflang="<?php echo esc_attr( $esd_code ); ?>"<?php echo $esd_lang === $esd_code ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $esd_label ); ?></a><?php endforeach; ?></div></header>
-<?php else : ?>
 <?php if ( ! function_exists( 'elementor_theme_do_location' ) || ! elementor_theme_do_location( 'header' ) ) : ?>
 <header class="esm-header esm-page-w">
   <div class="esm-glass-strong esm-header-bar">
@@ -71,13 +68,20 @@ $account_url = is_user_logged_in()
         <?php else : ?>
           <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="esm-nav-btn <?php echo 'home' === $active_tab ? 'active' : ''; ?>" data-esm-tab="home" data-i18n="navHome">خانه</a>
           <button type="button" class="esm-nav-btn <?php echo 'products' === $active_tab ? 'active' : ''; ?>" data-esm-tab="products" data-esm-mega-toggle="products"><span data-i18n="navProducts">محصولات</span> ▾</button>
-          <button type="button" class="esm-nav-btn <?php echo 'categories' === $active_tab ? 'active' : ''; ?>" data-esm-tab="categories" data-esm-mega-toggle="categories"><span data-i18n="navCategories">دسته‌بندی</span> ▾</button>
-          <a href="<?php echo esc_url( $install_url ); ?>" class="esm-nav-btn <?php echo 'install' === $active_tab ? 'active' : ''; ?>" data-esm-tab="install" data-i18n="navInstall">آموزش نصب</a>
-          <?php if ( current_user_can( 'manage_options' ) ) : ?>
-            <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_template' ) ); ?>" class="esm-nav-btn esm-accent">مدیریت محصولات</a>
+          <?php if ( ! empty( $catalog['categories'] ) ) : ?>
+            <button type="button" class="esm-nav-btn <?php echo 'categories' === $active_tab ? 'active' : ''; ?>" data-esm-tab="categories" data-esm-mega-toggle="categories"><span data-i18n="navCategories">دسته‌بندی</span> ▾</button>
           <?php endif; ?>
-          <a href="<?php echo esc_url( $contact_url ); ?>" class="esm-nav-btn <?php echo 'contact' === $active_tab ? 'active' : ''; ?>" data-esm-tab="contact" data-i18n="navContact">تماس با ما</a>
-          <a href="<?php echo esc_url( $about_url ); ?>" class="esm-nav-btn" data-i18n="navAbout">درباره ما</a>
+          <div class="esm-nav-more">
+            <button type="button" class="esm-nav-btn" data-esm-more-toggle aria-expanded="false" aria-haspopup="true"><span data-i18n="moreMenu">بیشتر</span><span aria-hidden="true">⌄</span></button>
+            <div class="esm-nav-more-menu esm-glass-strong" data-esm-more-menu hidden>
+              <a href="<?php echo esc_url( $install_url ); ?>" data-esm-tab="install" data-i18n="navInstall">آموزش نصب</a>
+              <a href="<?php echo esc_url( $contact_url ); ?>" data-esm-tab="contact" data-i18n="navContact">تماس با ما</a>
+              <a href="<?php echo esc_url( $about_url ); ?>" data-i18n="navAbout">درباره ما</a>
+              <?php if ( current_user_can( 'manage_options' ) ) : ?>
+                <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_template' ) ); ?>" class="esm-accent">مدیریت محصولات</a>
+              <?php endif; ?>
+            </div>
+          </div>
 
         <?php endif; ?>
       </nav>
@@ -85,15 +89,13 @@ $account_url = is_user_logged_in()
 
     <div class="esm-tools">
       <button type="button" class="esm-icon-btn esm-mobile-toggle" data-esm-mobile-toggle aria-label="باز کردن فهرست">☰</button>
-      <form class="esm-global-search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
-        <input type="search" name="s" class="esm-input" data-i18n-placeholder="searchAllPlaceholder" placeholder="جستجوی سراسر سایت..." aria-label="جستجوی سراسر سایت">
-        <button class="esm-icon-btn" type="submit" aria-label="جستجو">⌕</button>
-      </form>
+      <button type="button" class="esm-icon-btn" data-esm-search-toggle aria-label="جستجو" aria-expanded="false" aria-controls="esm-global-search" title="جستجو">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
       <span class="esm-clock" data-esm-clock></span>
 
       <a class="esm-account-link" href="<?php echo esc_url( $account_url ); ?>" aria-label="حساب کاربری" data-i18n-aria-label="accountTitle" data-i18n-title="accountTitle" title="حساب کاربری">
         <span class="esm-account-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.8"/><path d="M4.8 20c.5-3.3 3.2-5.2 7.2-5.2s6.7 1.9 7.2 5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18.2 4.5l.55 1.4 1.4.55-1.4.55-.55 1.4-.55-1.4-1.4-.55 1.4-.55.55-1.4Z" fill="currentColor"/></svg></span>
-        <span class="esm-account-label" data-i18n="accountTitle">حساب کاربری</span>
       </a>
 
       <div class="esm-lang-wrap">
@@ -127,6 +129,10 @@ $account_url = is_user_logged_in()
       <a href="<?php echo esc_url( $about_url ); ?>" data-i18n="navAbout">درباره ما</a>
     <?php endif; ?>
   </div>
+  <form id="esm-global-search" class="esm-search-panel esm-glass-strong" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>" data-esm-search-panel hidden>
+    <input type="search" name="s" class="esm-input" data-i18n-placeholder="searchAllPlaceholder" placeholder="جستجوی سراسر سایت..." aria-label="جستجوی سراسر سایت">
+    <button class="esm-icon-btn" type="submit" aria-label="جستجو"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </form>
 
   <!-- Products Dropdown ONLY -->
   <div id="esm-mega-products" class="esm-glass-strong esm-mega" data-esm-mega-box>
@@ -171,5 +177,4 @@ $account_url = is_user_logged_in()
     </div>
   </div>
 </header>
-<?php endif; ?>
 <?php endif; ?>

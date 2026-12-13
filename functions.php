@@ -10,15 +10,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $esmairo_version_file = get_template_directory() . '/VERSION';
-$esmairo_version = is_readable( $esmairo_version_file ) ? trim( file_get_contents( $esmairo_version_file ) ) : '2.2.0';
-define( 'ESMAIRO_VERSION', preg_match( '/^\d+\.\d+\.\d+$/', $esmairo_version ) ? $esmairo_version : '2.2.0' );
+$esmairo_version = is_readable( $esmairo_version_file ) ? trim( file_get_contents( $esmairo_version_file ) ) : '2.3.0';
+define( 'ESMAIRO_VERSION', preg_match( '/^\d+\.\d+\.\d+$/', $esmairo_version ) ? $esmairo_version : '2.3.0' );
 
 require_once get_template_directory() . '/inc/catalog-loader.php';
 require_once get_template_directory() . '/inc/catalog-products.php';
 require_once get_template_directory() . '/inc/admin-settings.php';
 require_once get_template_directory() . '/inc/email-handler.php';
 require_once get_template_directory() . '/inc/theme-downloader.php';
-require_once get_template_directory() . '/inc/starter-templates.php';
 
 /** Send conservative browser security headers on public pages; TLS policy remains host-controlled. */
 add_action( 'send_headers', function () {
@@ -97,7 +96,7 @@ add_action( 'wp_enqueue_scripts', function () {
     wp_enqueue_style( 'esmairo-main', get_template_directory_uri() . '/assets/css/esmairo.css', array( 'esmairo-root' ), ESMAIRO_VERSION );
     wp_enqueue_script( 'esmairo-settings', get_template_directory_uri() . '/assets/js/esmairo-settings.js', array(), ESMAIRO_VERSION, false );
 
-    $catalog = esmairo_get_catalog();
+    $catalog = esmairo_get_public_catalog();
     $wp_page = isset( $_GET['esmairo_page'] ) ? sanitize_key( wp_unslash( $_GET['esmairo_page'] ) ) : 'home';
     $wp_cat  = isset( $_GET['cat'] ) ? sanitize_key( wp_unslash( $_GET['cat'] ) ) : 'all';
     $wp_slug = isset( $_GET['slug'] ) ? sanitize_key( wp_unslash( $_GET['slug'] ) ) : '';

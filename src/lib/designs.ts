@@ -1,5 +1,5 @@
 import type { L10n } from "./i18n";
-import { getCategory, LEGACY_TEMPLATES, TEMPLATES, type CategoryKey, type PluginKey, type Template } from "./catalog";
+import { getCategory, TEMPLATES, type CategoryKey, type PluginKey, type Template } from "./catalog";
 
 /* ------------------------------------------------------------------ */
 /* Section kinds available to templates (not every template gets all)   */
@@ -730,43 +730,19 @@ function poolPick(pool: L10n[], idx: number, count: number): L10n[] {
 
 export function getDesign(tpl: Template): Design {
   const cat = getCategory(tpl.category)!;
-  const sameCat = [...LEGACY_TEMPLATES, ...TEMPLATES].filter((x) => x.category === tpl.category);
+  const sameCat = TEMPLATES.filter((x) => x.category === tpl.category);
   const idx = Math.max(0, sameCat.findIndex((x) => x.slug === tpl.slug));
   const cycle = LAYOUT_CYCLE[tpl.category];
-  const layout: LayoutKey = tpl.slug === "footwear-studio" ? "shoes" : cycle[idx % cycle.length];
+  const layout: LayoutKey = cycle[idx % cycle.length];
   const baseDef = LAYOUTS[layout];
-  const isFootwearStudio = tpl.slug === "footwear-studio";
-  const def: LayoutDef = isFootwearStudio ? {
-    ...baseDef,
-    name: { fa: "تحریریه کفش", ar: "تحرير الأحذية", en: "Footwear editorial shop" },
-    tone: "light", hue: 155, sat: 30,
-    sections: ["search", "products", "gallery", "latest", "best", "posts", "contact"],
-    plugins: [],
-    pool: [
-      { fa: "راهنمای اندازه‌گیری پا با تبدیل سایز", ar: "دليل قياس القدم وتحويل المقاسات", en: "Foot measurement guide with size conversion" },
-      { fa: "مرتب‌سازی کفش بر اساس کاربرد و فرم پا", ar: "فرز الأحذية حسب الاستخدام وشكل القدم", en: "Filter footwear by use and foot profile" },
-      { fa: "نمایش جنس رویه، آستر و زیره", ar: "عرض خامة الجزء العلوي والبطانة والنعل", en: "Upper, lining and outsole material details" },
-      { fa: "کالکشن مجزا برای روزمره و رسمی", ar: "تشكيلات مستقلة لليومي والرسمي", en: "Separate everyday and formal edits" },
-      { fa: "راهنمای نگهداری چرم و پارچه", ar: "دليل العناية بالجلد والقماش", en: "Leather and textile care notes" },
-      { fa: "مقایسه فرم پنجه و ارتفاع پاشنه", ar: "مقارنة شكل المقدمة وارتفاع الكعب", en: "Compare toe shape and heel height" },
-    ],
-  } : baseDef;
-  const content: ContentPool = isFootwearStudio ? {
-    hero: { fa: "هر قدم، انتخابی سنجیده", ar: "كل خطوة باختيار مدروس", en: "Every step, considered" },
-    cta: { fa: "راهنمای انتخاب کفش", ar: "دليل اختيار الحذاء", en: "Find your fit" },
-    items: [
-      { fa: "کفش روزمره و پیاده‌روی", ar: "أحذية يومية وللمشي", en: "Everyday & walking" },
-      { fa: "کفش رسمی و چرمی", ar: "أحذية رسمية وجلدية", en: "Formal & leather" },
-      { fa: "کفش مسیر و فضای باز", ar: "أحذية المسارات والهواء الطلق", en: "Trail & outdoor" },
-      { fa: "صندل و کفش تابستانی", ar: "صنادل وأحذية صيفية", en: "Sandals & summer" },
-    ],
-  } : CONTENT[tpl.category];
+  const def = baseDef;
+  const content: ContentPool = CONTENT[tpl.category];
 
-  const hue = isFootwearStudio ? def.hue : (def.hue + ((idx * 17) % 31) - 15 + 360) % 360;
-  const sat = isFootwearStudio ? def.sat : Math.max(14, Math.min(85, def.sat + ((idx % 3) - 1) * 7));
+  const hue = (def.hue + ((idx * 17) % 31) - 15 + 360) % 360;
+  const sat = Math.max(14, Math.min(85, def.sat + ((idx % 3) - 1) * 7));
 
   // Different templates get different sizes/orders of the same layout.
-  const shift = isFootwearStudio ? 0 : (idx * 3) % def.sections.length;
+  const shift = (idx * 3) % def.sections.length;
   const sized = def.sections.map((_, i) => def.sections[(i + shift) % def.sections.length]);
   const drop = idx % 2 === 1 ? sized.length - 1 : sized.length; // some layouts ship one section less
   const sections = sized.slice(0, drop);
@@ -795,14 +771,7 @@ export function getDesign(tpl: Template): Design {
   }));
   const picked = poolPick(def.pool, idx, 3 + (idx % 2));
 
-  const features: L10n[] = isFootwearStudio ? [
-    { fa: "کاتالوگ محصولات از داده واقعی WooCommerce؛ بدون نمونه‌محصول ساختگی", ar: "كتالوج المنتجات من بيانات WooCommerce الفعلية دون منتجات تجريبية", en: "Product cards read real WooCommerce products; no fabricated sample inventory" },
-    { fa: "جستجوی مدل و فیلتر دسته‌بندی زنده از دسته‌های ووکامرس", ar: "بحث عن الموديل وتصفية مباشرة من تصنيفات WooCommerce", en: "Live model search and category filters from the store's WooCommerce taxonomy" },
-    { fa: "جدیدترین‌ها و پرفروش‌ها بر اساس اطلاعات فروشگاه", ar: "الأحدث والأكثر مبيعاً وفق بيانات المتجر", en: "Latest and best-selling lists use the store's own product and sales data" },
-    { fa: "تصاویر برداری اختصاصی و همراه فایل ZIP", ar: "رسومات متجهية أصلية ومضمّنة في ملف ZIP", en: "Original vector artwork bundled locally in the theme ZIP" },
-    { fa: "WooCommerce اختیاری است؛ بدون آن قالب ویرایش‌پذیر باقی می‌ماند", ar: "WooCommerce اختياري؛ ويبقى القالب قابلاً للتحرير بدونه", en: "WooCommerce is optional; the editable WordPress theme works without it" },
-    { fa: "پیش‌نمایش فارسی، عربی و انگلیسی؛ ترجمه کامل سایت نصب‌شده وعده داده نمی‌شود", ar: "معاينة بالفارسية والعربية والإنجليزية؛ لا ندّعي ترجمة كاملة للموقع المثبت", en: "Persian, Arabic and English preview copy; full installed-site translation is not claimed" },
-  ] : [
+  const features: L10n[] = [
     {
       fa: `چیدمان ${def.name.fa} با بخش‌های ${sectionsText.fa}`,
       ar: `تصميم ${def.name.ar} مع أقسام ${sectionsText.ar}`,
@@ -810,26 +779,10 @@ export function getDesign(tpl: Template): Design {
     },
     ...own.slice(0, 2),
     ...picked.slice(0, 2),
-    {
-      fa: "دو تم روشن و تاریک",
-      ar: "وضعان فاتح وداكن",
-      en: "Light and dark themes",
-    },
-    {
-      fa: "سه زبان فارسی، عربی و انگلیسی با چیدمان راست‌چین و چپ‌چین",
-      ar: "ثلاث لغات مع اتجاه RTL وLTR",
-      en: "Persian, Arabic and English with RTL and LTR layouts",
-    },
-    {
-      fa: "تقویم شمسی، قمری و میلادی",
-      ar: "تقويم شمسي وهجري وميلادي",
-      en: "Jalali, Hijri and Gregorian calendars",
-    },
-    {
-      fa: "ساختار سئوپسند صفحه و هدرهای امنیتی استاندارد (تنظیم خود سایت)",
-      ar: "بنية صفحة صديقة للسيو وترويسات أمان قياسية (إعداد الموقع نفسه)",
-      en: "SEO-friendly page structure and standard security headers (configured by the site itself)",
-    },
+    { fa: "دو تم روشن و تاریک", ar: "وضعان فاتح وداكن", en: "Light and dark themes" },
+    { fa: "سه زبان فارسی، عربی و انگلیسی با چیدمان راست‌چین و چپ‌چین", ar: "ثلاث لغات مع اتجاه RTL وLTR", en: "Persian, Arabic and English with RTL and LTR layouts" },
+    { fa: "تقویم شمسی، قمری و میلادی", ar: "تقويم شمسي وهجري وميلادي", en: "Jalali, Hijri and Gregorian calendars" },
+    { fa: "ساختار سئوپسند صفحه و هدرهای امنیتی استاندارد (تنظیم خود سایت)", ar: "بنية صفحة صديقة للسيو وترويسات أمان قياسية (إعداد الموقع نفسه)", en: "SEO-friendly page structure and standard security headers (configured by the site itself)" },
   ];
 
   const poolText = {
@@ -838,11 +791,7 @@ export function getDesign(tpl: Template): Design {
     en: picked.map((p) => p.en).join(", "),
   };
 
-  const seo: L10n = isFootwearStudio ? {
-    fa: "قالب مستقل وردپرس برای فروشگاه کفش؛ فهرست محصولات، جستجو، دسته‌ها، قیمت و پرفروش‌ها به WooCommerce نصب‌شده متصل می‌شوند. WooCommerce اختیاری است و این ZIP به ESMAIRO درخواست شبکه نمی‌فرستد. تصاویر برداری داخل ZIP هستند.",
-    ar: "قالب ووردبريس مستقل لمتجر أحذية؛ ترتبط المنتجات والبحث والتصنيفات والأسعار والأكثر مبيعاً بـWooCommerce المثبت. WooCommerce اختياري ولا يرسل ملف ZIP طلبات إلى ESMAIRO. الرسومات المتجهية مضمّنة.",
-    en: "An independent WordPress theme for a footwear store. Products, search, categories, prices and best sellers connect to the site's WooCommerce installation. WooCommerce is optional, the ZIP makes no ESMAIRO network calls, and its vector artwork is bundled locally.",
-  } : {
+  const seo: L10n = {
     fa: `قالب ${tpl.localizedName.fa} برای ${tpl.variant.fa} طراحی شده است و چیدمان ${def.name.fa} دارد. بخش‌های این قالب شامل ${sectionsText.fa} است. امکانات شاخص آن: ${poolText.fa}. دو تم روشن و تاریک، سه زبان فارسی، عربی و انگلیسی و تقویم شمسی، قمری و میلادی در آن فعال است. فایل قالب، افزونه‌های لازم و راهنمای نصب مخصوص همین قالب در این صفحه قرار دارد.`,
     ar: `قالب ${tpl.localizedName.ar} مصمم لـ${tpl.variant.ar} ويعتمد تصميم ${def.name.ar}. تتضمن أقسامه ${sectionsText.ar}. أبرز مزاياه: ${poolText.ar}. يحتوي على وضعين فاتح وداكن وثلاث لغات وتقويم شمسي وهجري وميلادي. ملف القالب والإضافات اللازمة ودليل التثبيت الخاص به موجودة في هذه الصفحة.`,
     en: `${tpl.localizedName.en} is built for ${tpl.variant.en} using a ${def.name.en} layout. Its sections include ${sectionsText.en}. Key capabilities: ${poolText.en}. It ships with light and dark themes, Persian/Arabic/English languages and Jalali, Hijri and Gregorian calendars. The template file, required plugins and its own install guide are all on this page.`,

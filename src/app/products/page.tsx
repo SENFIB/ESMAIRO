@@ -5,7 +5,7 @@ import { ArrowLeft, LayoutGrid, Smartphone } from "lucide-react";
 import { useApp } from "@/components/app-provider";
 import { CategoryIcon, AppIcon } from "@/components/icons";
 import { PageHero } from "@/components/ui";
-import { APPS, CATEGORIES, TEMPLATES } from "@/lib/catalog";
+import { APPS, ACTIVE_CATEGORIES, TEMPLATES } from "@/lib/catalog";
 
 export default function ProductsPage() {
   const { t, tx } = useApp();
@@ -44,7 +44,7 @@ export default function ProductsPage() {
             })}
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
-            {CATEGORIES.map((c) => (
+            {ACTIVE_CATEGORIES.map((c) => (
               <Link
                 key={c.key}
                 href={`/templates?cat=${c.key}`}

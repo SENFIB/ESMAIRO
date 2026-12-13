@@ -373,7 +373,7 @@ function esmairo_build_single_template_files( $tpl ) {
     $acc2_val   = "hsl({$hue2} {$sat2}% " . ( $deep ? '52%' : '56%' ) . ')';
     $soft_val   = "hsl({$hue} {$sat}% " . ( $deep ? '62% / 0.16' : '48% / 0.10' ) . ')';
     $line_val   = $deep ? "hsl({$hue} 20% 22%)" : "hsl({$hue} 25% 88%)";
-    $theme_version = defined( 'ESMAIRO_VERSION' ) && preg_match( '/^\d+\.\d+\.\d+$/', ESMAIRO_VERSION ) ? ESMAIRO_VERSION : '2.2.0';
+    $theme_version = defined( 'ESMAIRO_VERSION' ) && preg_match( '/^\d+\.\d+\.\d+$/', ESMAIRO_VERSION ) ? ESMAIRO_VERSION : '2.3.0';
 
     $style_css = <<<CSS
 /*
@@ -656,7 +656,7 @@ JS;
 }
 
 function esmairo_stream_template_zip( $slug ) {
-    $tpl = esmairo_find_template( $slug );
+    $tpl = esmairo_find_downloadable_template( $slug );
     if ( ! $tpl ) {
         wp_die( 'قالب مورد نظر پیدا نشد.', 'Not Found', array( 'response' => 404 ) );
     }
