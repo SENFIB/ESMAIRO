@@ -141,24 +141,30 @@ export default function AccountPage() {
         </div>
 
         {!isAdmin ? (
-          <form onSubmit={loginAdmin} className="flex flex-wrap items-center gap-3">
+          <form onSubmit={loginAdmin} className="grid w-full max-w-xl gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
             <input
               type="password"
+              name="admin-passcode"
+              autoComplete="current-password"
               required
               dir="ltr"
               value={passcode}
               onChange={(e) => setPasscode(e.target.value)}
-              placeholder="esmairo-admin"
-              className="field max-w-xs"
-              aria-label="Admin passcode"
+              placeholder={tx({ fa: "رمز ورود مدیر", ar: "رمز دخول المدير", en: "Admin passcode" })}
+              className="field min-w-0"
+              aria-label={tx({ fa: "رمز ورود مدیر", ar: "رمز دخول المدير", en: "Admin passcode" })}
+              aria-invalid={authErr}
+              aria-describedby={authErr ? "admin-auth-error" : undefined}
             />
-            <button type="submit" className="btn btn-primary" disabled={busy}>
+            <button type="submit" className="btn btn-primary justify-center" disabled={busy}>
               <KeyRound className="h-4 w-4" />
-              {tx({ fa: "ورود ادمین", ar: "دخول المدير", en: "Admin Sign In" })}
+              {busy
+                ? tx({ fa: "در حال بررسی...", ar: "جارٍ التحقق...", en: "Verifying..." })
+                : tx({ fa: "ورود امن مدیر", ar: "دخول آمن للمدير", en: "Secure Admin Sign In" })}
             </button>
             {authErr && (
-              <span className="text-xs font-semibold text-red-600 dark:text-red-400">
-                {tx({ fa: "رمز اشتباه است.", ar: "الرمز غير صحيح.", en: "Invalid passcode." })}
+              <span id="admin-auth-error" role="alert" className="text-xs font-semibold text-red-600 dark:text-red-400 sm:col-span-2">
+                {tx({ fa: "رمز ورود نادرست است. دوباره تلاش کنید.", ar: "رمز الدخول غير صحيح. حاول مرة أخرى.", en: "That passcode is incorrect. Please try again." })}
               </span>
             )}
           </form>
