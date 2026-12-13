@@ -27,7 +27,17 @@ const ROOT_THEME_FILES = [
   "inc/email-handler.php",
   "inc/theme-downloader.php",
   "inc/elementor-widgets.php",
+  "inc/starter-templates.php",
+  "assets/css/esmairo-demos.css",
   "assets/css/esmairo.css",
+  "assets/js/esmairo-starter-templates.js",
+  "assets/images/demos/README.txt",
+  "assets/images/demos/footwear.svg",
+  "assets/images/demos/fashion.svg",
+  "assets/images/demos/digital.svg",
+  "assets/images/demos/interiors.svg",
+  "assets/images/demos/cafe.svg",
+  "assets/images/demos/agency.svg",
   "assets/js/esmairo-settings.js",
   "assets/fonts/estedad-arabic-variable.woff2",
   "assets/fonts/estedad-latin-variable.woff2",
@@ -54,20 +64,37 @@ const ROOT_THEME_FILES = [
 
 /**
  * Packages the complete root ESMAIRO WordPress theme (self-hosted Estedad variable
- * font, curated 50-template catalog, native WordPress product management, template
+ * font, single active footwear catalog entry, native WordPress product management, template
  * review/preview pages, admin price tools, hidden email handler,
  * crash-free in-memory admin downloader, and 1200x900 screenshot.png).
  */
+function readThemeVersion(cwd: string): string {
+  const version = readFileSync(path.join(cwd, "VERSION"), "utf8").trim();
+  if (!/^\d+\.\d+\.\d+$/.test(version)) {
+    throw new Error("VERSION must contain a semantic version such as 2.2.1");
+  }
+  return version;
+}
+
 export function buildMainWordPressThemeZip(): Uint8Array {
   const cwd = process.cwd();
+  const version = readThemeVersion(cwd);
   const entries: ZipEntry[] = [];
 
   for (const rel of ROOT_THEME_FILES) {
     const abs = path.join(cwd, rel);
     if (existsSync(abs)) {
+      let content = readFileSync(abs);
+      if (rel === "style.css") {
+        const css = content.toString("utf8");
+        if (!/^Theme Name:\s*.+$/m.test(css) || !/^Version:\s*.+$/m.test(css)) {
+          throw new Error("style.css must contain valid Theme Name and Version headers");
+        }
+        content = Buffer.from(css.replace(/^Version:\s*[^\r\n]+/m, `Version: ${version}`), "utf8");
+      }
       entries.push({
         name: `esmairo-theme/${rel}`,
-        content: readFileSync(abs),
+        content,
       });
     }
   }

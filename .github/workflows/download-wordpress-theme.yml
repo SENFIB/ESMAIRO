@@ -1,14 +1,22 @@
-name: Download ESMAIRO WordPress theme
+name: Build multi-demo ESMAIRO WordPress theme
 
 on:
   workflow_dispatch:
   push:
     paths:
       - "*.php"
+      - "style.css"
+      - "readme.txt"
+      - "screenshot.png"
       - "assets/**"
       - "inc/**"
+      - "assets/images/demos/**"
+      - "assets/js/esmairo-starter-templates.js"
+      - "assets/css/esmairo-demos.css"
       - "src/lib/wp-main-theme.ts"
+      - "VERSION"
       - "scripts/build-wp-theme-zip.py"
+      - "scripts/sync-theme-version.mjs"
       - "artifacts/esmairo-wordpress-theme.zip"
       - ".github/workflows/download-wordpress-theme.yml"
 
@@ -22,12 +30,14 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Synchronize theme version from VERSION
+        run: node scripts/sync-theme-version.mjs
       - name: Build and verify WordPress theme ZIP
         run: python3 scripts/build-wp-theme-zip.py
       - name: Upload the WordPress theme ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: esmairo-wordpress-theme
+          name: esmairo-multi-demo-wordpress-theme
           path: artifacts/esmairo-wordpress-theme.zip
           if-no-files-found: error
           retention-days: 30

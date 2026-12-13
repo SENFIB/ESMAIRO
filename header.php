@@ -30,6 +30,9 @@ $account_url = is_user_logged_in()
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
+<?php if ( esmairo_starter_demo() ) : $esd_demo = esmairo_starter_demo(); $esd_lang = esmairo_starter_language(); $esd_copy = $esd_demo['locales'][ $esd_lang ]; $esd_page_id = get_queried_object_id(); $esd_page_key = $esd_page_id ? get_post_meta( $esd_page_id, '_esmairo_starter_key', true ) : 'home'; ?>
+<header class="esd-site-header"><a class="esd-brand" href="<?php echo esc_url( esmairo_starter_translation_url_for( get_theme_mod( 'esmairo_active_starter_demo', '' ), $esd_lang, 'home' ) ); ?>"><span class="esd-brand-mark"><?php echo esc_html( $esd_copy['name'] ); ?></span></a><nav aria-label="<?php esc_attr_e( 'Main navigation', 'esmairo' ); ?>"><?php foreach ( array( 'home', 'special', 'about', 'contact' ) as $esd_key ) : ?><a href="<?php echo esc_url( esmairo_starter_translation_url_for( get_theme_mod( 'esmairo_active_starter_demo', '' ), $esd_lang, $esd_key ) ); ?>"><?php echo esc_html( $esd_copy['nav'][ $esd_key ] ); ?></a><?php endforeach; ?></nav><div class="esd-language-switch" aria-label="<?php esc_attr_e( 'Choose language', 'esmairo' ); ?>"><?php foreach ( array( 'en' => 'EN', 'fa' => 'فا', 'ar' => 'ع' ) as $esd_code => $esd_label ) : ?><a href="<?php echo esc_url( esmairo_starter_translation_url_for( get_theme_mod( 'esmairo_active_starter_demo', '' ), $esd_code, $esd_page_key ?: 'home' ) ); ?>" lang="<?php echo esc_attr( $esd_code ); ?>" hreflang="<?php echo esc_attr( $esd_code ); ?>"<?php echo $esd_lang === $esd_code ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $esd_label ); ?></a><?php endforeach; ?></div></header>
+<?php else : ?>
 <?php if ( ! function_exists( 'elementor_theme_do_location' ) || ! elementor_theme_do_location( 'header' ) ) : ?>
 <header class="esm-header esm-page-w">
   <div class="esm-glass-strong esm-header-bar">
@@ -168,4 +171,5 @@ $account_url = is_user_logged_in()
     </div>
   </div>
 </header>
+<?php endif; ?>
 <?php endif; ?>

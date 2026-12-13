@@ -18,6 +18,7 @@ require_once get_template_directory() . '/inc/catalog-products.php';
 require_once get_template_directory() . '/inc/admin-settings.php';
 require_once get_template_directory() . '/inc/email-handler.php';
 require_once get_template_directory() . '/inc/theme-downloader.php';
+require_once get_template_directory() . '/inc/starter-templates.php';
 
 /** Send conservative browser security headers on public pages; TLS policy remains host-controlled. */
 add_action( 'send_headers', function () {
