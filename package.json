@@ -7,7 +7,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "theme:sync-version": "node scripts/sync-theme-version.mjs"
+    "theme:sync-version": "node scripts/sync-theme-version.mjs",
+    "package:footwear": "tsx scripts/package-footwear.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
@@ -37,6 +38,7 @@
     "eslint-config-next": "16.4.6",
     "postcss": "8.5.23",
     "tailwindcss": "4.1.17",
+    "tsx": "^4.23.16",
     "typescript": "5.9.3"
   }
 }

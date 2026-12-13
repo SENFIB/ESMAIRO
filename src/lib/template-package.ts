@@ -12,9 +12,9 @@ const HTML_LANG: Record<Lang, string> = { fa: "fa", ar: "ar", en: "en" };
 function themeVersion(): string {
   try {
     const version = readFileSync(path.join(process.cwd(), "VERSION"), "utf8").trim();
-    return /^\d+\.\d+\.\d+$/.test(version) ? version : "2.2.0";
+    return /^\d+\.\d+\.\d+$/.test(version) ? version : "2.2.1";
   } catch {
-    return "2.2.0";
+    return "2.2.1";
   }
 }
 
@@ -26,11 +26,19 @@ function escapePhpSingle(value: string) {
   return value.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
 
+function bundledImage(tpl: Template, image: string, mode: "php" | "html"): string {
+  if (tpl.slug !== "footwear-studio" || !image.includes("/product-art/")) return image;
+  const filename = path.basename(image);
+  if (mode === "php") return `<?php echo esc_url( get_theme_file_uri( 'assets/images/products/${filename}' ) ); ?>`;
+  return `./assets/images/products/${filename}`;
+}
+
 /** Static, self-contained standalone preview HTML (included as bonus inside ZIP). */
 export function templateHtml(tpl: Template, lang: Lang): string {
   const cat = getCategory(tpl.category)!;
   const d = getDesign(tpl);
-  const [hero, img2, img3] = templateImages(tpl);
+  const [rawHero, rawImg2, rawImg3] = templateImages(tpl);
+  const [hero, img2, img3] = [rawHero, rawImg2, rawImg3].map((image) => bundledImage(tpl, image, "html"));
   const t = (v: { fa: string; ar: string; en: string }) => v[lang];
   const title = t(tpl.localizedName);
   const sections = d.sections
@@ -321,8 +329,44 @@ html[dir="ltr"] body { direction: ltr; unicode-bidi: normal; text-align: left; }
 function functionsPhp(tpl: Template) {
   const d = getDesign(tpl);
   const cat = getCategory(tpl.category)!;
-  const plugins = Array.from(new Set([...BASE_PLUGINS, ...d.plugins]));
+  const plugins = tpl.slug === "footwear-studio" ? [] : Array.from(new Set([...BASE_PLUGINS, ...d.plugins]));
   const td = `esmairo-${tpl.slug}`;
+  const footwearSetup = tpl.slug === "footwear-studio" ? `
+add_action( 'after_switch_theme', function () {
+    $page_specs = array(
+        'home' => array( 'Home', '' ),
+        'about' => array( 'About the store', '<!-- wp:heading --><h2 class="wp-block-heading">A considered footwear edit</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Introduce your shop, the brands and makers you carry, delivery details and the people behind the collection. Replace this starter copy in the WordPress editor.</p><!-- /wp:paragraph -->' ),
+        'size-guide' => array( 'Fit and size guide', '<!-- wp:heading --><h2 class="wp-block-heading">Choose a comfortable fit</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Measure both feet while standing and use the larger measurement. Add your own brand-specific size chart and product fit notes here; sizing varies between manufacturers.</p><!-- /wp:paragraph -->' ),
+        'contact' => array( 'Contact', '[footwear_contact_form]' ),
+    );
+    $page_ids = array();
+    foreach ( $page_specs as $slug => $spec ) {
+        $page = get_page_by_path( $slug, OBJECT, 'page' );
+        if ( $page ) { $page_ids[ $slug ] = (int) $page->ID; continue; }
+        $id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => $spec[0], 'post_name' => $slug, 'post_content' => $spec[1] ), true );
+        if ( ! is_wp_error( $id ) ) $page_ids[ $slug ] = (int) $id;
+    }
+    if ( isset( $page_ids['home'] ) && 'posts' === get_option( 'show_on_front' ) && ! get_option( 'page_on_front' ) ) {
+        update_option( 'show_on_front', 'page' );
+        update_option( 'page_on_front', $page_ids['home'] );
+    }
+    $locations = get_nav_menu_locations();
+    if ( empty( $locations['primary'] ) ) {
+        $menu_id = wp_create_nav_menu( 'Footwear Studio' );
+        if ( ! is_wp_error( $menu_id ) ) {
+            foreach ( array( 'about', 'size-guide', 'contact' ) as $slug ) {
+                if ( isset( $page_ids[ $slug ] ) ) wp_update_nav_menu_item( $menu_id, 0, array( 'menu-item-object-id' => $page_ids[ $slug ], 'menu-item-object' => 'page', 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish' ) );
+            }
+            $locations['primary'] = $menu_id;
+            set_theme_mod( 'nav_menu_locations', $locations );
+        }
+    }
+} );
+
+add_shortcode( 'footwear_contact_form', function () {
+    return '<form class="esm-card esm-form" data-esm-ajax-form><label>Your name<input class="esm-input" type="text" name="name" autocomplete="name" required></label><label>Email or phone<input class="esm-input" type="text" name="phone" required></label><label>Message<textarea class="esm-input" name="note" rows="4" required></textarea></label><input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;opacity:0;height:0;width:0"><button type="submit" class="esm-btn">Send message</button><div class="esm-form-msg" data-esm-form-msg></div></form>';
+} );
+` : "";
   return `<?php
 /**
  * ${tpl.name} — Complete Production WordPress Theme by ESMAIRO.
@@ -354,7 +398,7 @@ add_action( 'after_setup_theme', function () {
         'footer'  => __( 'منوی فوتر / Footer Menu', '${td}' ),
     ) );
 } );
-
+${footwearSetup}
 add_action( 'widgets_init', function () {
     register_sidebar( array(
         'name'          => __( 'نوار کناری / Sidebar', '${td}' ),
@@ -513,9 +557,9 @@ function headerPhp(tpl: Template) {
       if ( has_nav_menu( 'primary' ) ) {
           wp_nav_menu( array( 'theme_location' => 'primary', 'container' => false ) );
       } else {
-          echo '<ul><li><a href="' . esc_url( home_url( '/' ) ) . '">خانه</a></li>'
-             . '<li><a href="#${d.sections[0] ?? "services"}">${escapeHtml(SECTION_TITLES[d.sections[0] ?? "services"].fa)}</a></li>'
-             . '<li><a href="#contact">تماس با ما</a></li></ul>';
+          echo '<ul><li><a href="' . esc_url( home_url( '/' ) ) . '">${tpl.slug === "footwear-studio" ? "Home" : "خانه"}</a></li>'
+             . '<li><a href="#${d.sections[0] ?? "services"}">${escapeHtml(tpl.slug === "footwear-studio" ? SECTION_TITLES[d.sections[0] ?? "services"].en : SECTION_TITLES[d.sections[0] ?? "services"].fa)}</a></li>'
+             . '<li><a href="#contact">${tpl.slug === "footwear-studio" ? "Contact" : "تماس با ما"}</a></li></ul>';
       }
       ?>
     </nav>
@@ -576,9 +620,42 @@ function footerPhp(tpl: Template) {
 
 function renderSectionPhp(kind: SectionKind, tpl: Template): string {
   const d = getDesign(tpl);
-  const imgs = templateImages(tpl);
-  const title = escapePhpSingle(SECTION_TITLES[kind].fa);
+  const imgs = templateImages(tpl).map((image) => bundledImage(tpl, image, "php"));
+  const title = escapePhpSingle(tpl.slug === "footwear-studio" ? SECTION_TITLES[kind].en : SECTION_TITLES[kind].fa);
   const items = d.content.items;
+
+  if (tpl.slug === "footwear-studio" && kind === "search") {
+    return `    <section id="search" class="esm-section">
+      <div class="esm-sec-head"><h2>${escapePhpSingle("پیدا کردن مدل مناسب")}</h2></div>
+      <?php if ( class_exists( 'WooCommerce' ) ) : ?>
+      <form class="esm-card esm-grid-2" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>" style="align-items:end">
+        <label>جستجوی مدل <input class="esm-input" type="search" name="shoe_search" value="<?php echo isset( $_GET['shoe_search'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['shoe_search'] ) ) ) : ''; ?>" placeholder="مثلاً کفش پیاده‌روی"></label>
+        <label>گروه کفش <select class="esm-input" name="shoe_cat"><option value="">همه گروه‌ها</option><?php $shoe_cats = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => true ) ); if ( ! is_wp_error( $shoe_cats ) ) foreach ( $shoe_cats as $shoe_cat ) : ?><option value="<?php echo esc_attr( $shoe_cat->slug ); ?>" <?php selected( isset( $_GET['shoe_cat'] ) ? sanitize_title( wp_unslash( $_GET['shoe_cat'] ) ) : '', $shoe_cat->slug ); ?>><?php echo esc_html( $shoe_cat->name ); ?></option><?php endforeach; ?></select></label>
+        <button class="esm-btn" type="submit">نمایش کفش‌ها</button>
+      </form>
+      <?php else : ?><p class="esm-card">جستجوی محصولات با نصب WooCommerce فعال می‌شود. محتوای این قالب بدون آن نیز قابل ویرایش است.</p><?php endif; ?>
+    </section>`;
+  }
+
+  if (tpl.slug === "footwear-studio" && ["products", "latest", "best"].includes(kind)) {
+    const order = kind === "latest" ? "'date'" : kind === "best" ? "'meta_value_num'" : "'menu_order'";
+    const meta = kind === "best" ? "'meta_key' => '_total_sales', " : "";
+    return `    <section id="${kind}" class="esm-section">
+      <div class="esm-sec-head"><h2>${title}</h2></div>
+      <?php if ( class_exists( 'WooCommerce' ) ) :
+        $shoe_args = array( 'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 8, 's' => isset( $_GET['shoe_search'] ) ? sanitize_text_field( wp_unslash( $_GET['shoe_search'] ) ) : '', ${meta}'orderby' => ${order}, 'order' => 'DESC' );
+        $shoe_cat = isset( $_GET['shoe_cat'] ) ? sanitize_title( wp_unslash( $_GET['shoe_cat'] ) ) : '';
+        if ( $shoe_cat ) $shoe_args['tax_query'] = array( array( 'taxonomy' => 'product_cat', 'field' => 'slug', 'terms' => $shoe_cat ) );
+        $shoe_products = new WP_Query( $shoe_args );
+        if ( $shoe_products->have_posts() ) : ?><div class="esm-grid">
+        <?php while ( $shoe_products->have_posts() ) : $shoe_products->the_post(); $shoe_product = wc_get_product( get_the_ID() ); if ( ! $shoe_product ) continue; ?>
+          <article class="esm-card"><a href="<?php the_permalink(); ?>"><?php if ( has_post_thumbnail() ) { the_post_thumbnail( 'woocommerce_thumbnail', array( 'class' => 'esm-card-img' ) ); } ?><h3><?php the_title(); ?></h3></a>
+          <p class="esm-muted"><?php echo esc_html( wp_strip_all_tags( $shoe_product->get_short_description() ) ); ?></p>
+          <div class="esm-accent"><?php echo wp_kses_post( $shoe_product->get_price_html() ); ?></div></article>
+        <?php endwhile; ?></div><?php wp_reset_postdata(); else : ?><p class="esm-card">محصولی در این گروه پیدا نشد. دسته‌های محصول را در پیشخوان تنظیم کنید.</p><?php endif; ?>
+      <?php else : ?><p class="esm-card">برای نمایش محصولات واقعی، WooCommerce را از مخزن وردپرس نصب کنید؛ این افزونه اختیاری است و قالب به ESMAIRO وصل نمی‌شود.</p><?php endif; ?>
+    </section>`;
+  }
 
   if (kind === "offer") {
     const offerCards = items
@@ -721,7 +798,7 @@ function renderSectionPhp(kind: SectionKind, tpl: Template): string {
 function frontPagePhp(tpl: Template) {
   const d = getDesign(tpl);
   const cat = getCategory(tpl.category)!;
-  const heroImg = templateImages(tpl)[0];
+  const heroImg = bundledImage(tpl, templateImages(tpl)[0], "php");
   const sectionsPhp = d.sections.map((kind) => renderSectionPhp(kind, tpl)).join("\n");
 
   return `<?php
@@ -742,11 +819,11 @@ if ( is_page() && have_posts() ) {
     <?php else : ?>
       <section class="esm-hero">
         <div>
-          <span class="esm-tag">${escapeHtml(cat.label.fa)}</span>
-          <h1><?php echo esc_html( get_theme_mod( 'esm_hero_title', '${escapePhpSingle(tpl.variant.fa)}' ) ); ?></h1>
-          <p class="esm-muted"><?php echo esc_html( get_theme_mod( 'esm_hero_subtitle', '${escapePhpSingle(d.content.hero.fa)}' ) ); ?></p>
+          <span class="esm-tag">${escapeHtml(tpl.slug === "footwear-studio" ? "Footwear · New collection" : cat.label.fa)}</span>
+          <h1><?php echo esc_html( get_theme_mod( 'esm_hero_title', '${escapePhpSingle(tpl.slug === "footwear-studio" ? "Every step, considered" : tpl.variant.fa)}' ) ); ?></h1>
+          <p class="esm-muted"><?php echo esc_html( get_theme_mod( 'esm_hero_subtitle', '${escapePhpSingle(tpl.slug === "footwear-studio" ? d.content.hero.en : d.content.hero.fa)}' ) ); ?></p>
           <div class="esm-actions">
-            <a class="esm-btn" href="#contact"><?php echo esc_html( get_theme_mod( 'esm_hero_cta', '${escapePhpSingle(d.content.cta.fa)}' ) ); ?></a>
+            <a class="esm-btn" href="#contact"><?php echo esc_html( get_theme_mod( 'esm_hero_cta', '${escapePhpSingle(tpl.slug === "footwear-studio" ? d.content.cta.en : d.content.cta.fa)}' ) ); ?></a>
             <a class="esm-btn esm-btn-ghost" href="#${d.sections[0] ?? "contact"}">${escapeHtml(SECTION_TITLES[d.sections[0] ?? "services"].fa)}</a>
           </div>
         </div>
@@ -986,14 +1063,14 @@ function themeJs(tpl: Template) {
 export function readmeTxt(tpl: Template): { readme: string; licenseNote: string } {
   const cat = getCategory(tpl.category)!;
   const d = getDesign(tpl);
-  const plugins = Array.from(new Set([...BASE_PLUGINS, ...d.plugins])).map((p) => `- ${PLUGINS[p].name}`);
+  const plugins = tpl.slug === "footwear-studio" ? [] : Array.from(new Set([...BASE_PLUGINS, ...d.plugins])).map((p) => `- ${PLUGINS[p].name}`);
   return {
     readme: `${tpl.name} (${tpl.localizedName.fa})
 ==========================================
 Slug: ${tpl.slug}
 Category: ${cat.short} (${cat.label.fa})
 Layout: ${d.layoutName.en}
-Languages: Persian (fa), Arabic (ar), English (en) + RTL/LTR
+${tpl.slug === "footwear-studio" ? "Languages: Preview descriptions are supplied in fa/ar/en; the installed WordPress theme does not ship a live language switch or complete site translations. WordPress follows the language selected during site setup." : "Languages: Persian (fa), Arabic (ar), English (en) + RTL/LTR"}
 
 Installation
 ------------
@@ -1002,10 +1079,7 @@ Installation
 3. Customize texts, phone, address and hours in Appearance > Customize > تنظیمات قالب ESMAIRO.
 4. Optional: edit any page visually with Elementor (widgets under "ESMAIRO").
 
-Recommended plugins
--------------------
-${plugins.join("\n")}
-
+${tpl.slug === "footwear-studio" ? "Plugin notes\n-------------\nNo plugin is required for theme installation or editing. Gutenberg is built into WordPress. WooCommerce is optional and supplies live products, categories, search and price data; without it, the theme displays a setup note rather than sample inventory. Elementor is optional.\n\nMedia and network\n------------------\nThe footwear illustrations are original local SVG assets included in this ZIP. The theme does not load product photos from a third-party CDN and does not require a connection to ESMAIRO.\n" : `Recommended plugins\n-------------------\n${plugins.join("\\n")}\n`}
 Website: https://esmairo.com
 `,
     licenseNote: `License: commercial single-site license by ESMAIRO.\nTemplate: ${tpl.name} (${tpl.slug})\n`,
@@ -1029,7 +1103,9 @@ export function templateFiles(tpl: Template): { name: string; content: string | 
   const { readme, licenseNote } = readmeTxt(tpl);
   const d = getDesign(tpl);
   const brandedScreenshot = path.join(process.cwd(), "screenshot.png");
-  const screenshot = existsSync(brandedScreenshot) ? readFileSync(brandedScreenshot) : createThemeScreenshotPng(d.hue, d.sat, d.tone === "deep");
+  const screenshot = tpl.slug === "footwear-studio"
+    ? createThemeScreenshotPng(d.hue, d.sat, d.tone === "deep")
+    : existsSync(brandedScreenshot) ? readFileSync(brandedScreenshot) : createThemeScreenshotPng(d.hue, d.sat, d.tone === "deep");
   return [
     { name: "style.css", content: styleCss(tpl) },
     { name: "rtl.css", content: rtlCss() },
@@ -1050,6 +1126,10 @@ export function templateFiles(tpl: Template): { name: string; content: string | 
     { name: "screenshot.png", content: screenshot },
     { name: "assets/js/theme.js", content: themeJs(tpl) },
     ...loadBundledFonts(),
+    ...(tpl.slug === "footwear-studio" ? ["studio-runner.svg", "studio-derby.svg", "studio-trail.svg"].map((file) => ({
+      name: `assets/images/products/${file}`,
+      content: readFileSync(path.join(process.cwd(), "public", "product-art", file), "utf8"),
+    })) : []),
     { name: "preview.html", content: templateHtml(tpl, "fa") },
     { name: "preview-ar.html", content: templateHtml(tpl, "ar") },
     { name: "preview-en.html", content: templateHtml(tpl, "en") },

@@ -1,0 +1,46 @@
+name: Download Footwear Studio WordPress theme
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/download-footwear-studio.yml"
+      - "package.json"
+      - "scripts/package-footwear.ts"
+      - "src/lib/catalog.ts"
+      - "src/lib/designs.ts"
+      - "src/lib/media.ts"
+      - "src/lib/prices.ts"
+      - "src/lib/i18n.ts"
+      - "src/lib/png.ts"
+      - "src/lib/extra-templates.ts"
+      - "src/lib/template-package.ts"
+      - "src/lib/zip.ts"
+      - "assets/fonts/**"
+      - "public/product-art/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-upload:
+    name: Build downloadable WordPress ZIP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build and verify product ZIP
+        run: npm run package:footwear
+      - name: Upload ZIP as a downloadable Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: footwear-studio-wordpress-zip
+          path: artifacts/footwear-studio.zip
+          if-no-files-found: error
+          retention-days: 30

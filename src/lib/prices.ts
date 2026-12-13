@@ -18,6 +18,9 @@
 export type PricePair = { usdt: number; toman: number };
 
 export const PRICES: Record<string, PricePair> = {
+  /* Active launch product */
+  "footwear-studio": { usdt: 12, toman: 1_140_000 },
+
   /* پزشکی */
   "medical-dental-clinic": { usdt: 8, toman: 760_000 },
   "medical-dermatology": { usdt: 8, toman: 760_000 },

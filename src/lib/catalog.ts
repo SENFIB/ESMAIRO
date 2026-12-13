@@ -585,6 +585,36 @@ for (const category of CATEGORIES) {
 }
 TEMPLATES.splice(0, TEMPLATES.length, ...curatedTemplates);
 
+/** Preserve purchased legacy templates for account history and entitled downloads; never list these for sale. */
+export const LEGACY_TEMPLATES: Template[] = [...TEMPLATES];
+
+const footwearEditorial = makeTemplate(
+  "shoes",
+  "Footwear Studio",
+  { en: "Footwear Studio", fa: "آتلیه کفش", ar: "استوديو الأحذية" },
+  {
+    slug: "footwear-studio",
+    price: 12,
+    priceToman: 1140000,
+    featured: true,
+    extraPlugins: [],
+    desc: {
+      fa: "قالب فروشگاهی کفش با راهنمای اندازه، تفکیک کالکشن روزمره و رسمی، فیلتر نوع استفاده و رنگ، و مسیرهای تحریریه برای معرفی جنس و نگهداری کفش.",
+      ar: "قالب متجر أحذية يتضمن دليل المقاسات، وفصل مجموعات الاستخدام اليومي والرسمي، وفلاتر النوع واللون، ومحتوى تحريرياً عن الخامات والعناية بالأحذية.",
+      en: "A footwear shop organized around fit guidance, distinct everyday and formal collections, use-case and color discovery, plus editorial material on construction and care.",
+    },
+  },
+);
+footwearEditorial.name = "Footwear Studio";
+footwearEditorial.localizedName = { fa: "استودیو کفش", ar: "استوديو الأحذية", en: "Footwear Studio" };
+footwearEditorial.variant = { fa: "فروشگاه تخصصی کفش", ar: "متجر متخصص للأحذية", en: "Specialist footwear store" };
+TEMPLATES.splice(0, TEMPLATES.length, footwearEditorial);
+export const ACTIVE_CATEGORIES = CATEGORIES.filter((category) => TEMPLATES.some((tpl) => tpl.category === category.key));
+
+export function getAllDownloadableTemplates(): Template[] {
+  return [...TEMPLATES, ...LEGACY_TEMPLATES];
+}
+
 export function getTemplate(slug: string): Template | undefined {
   return TEMPLATES.find((t) => t.slug === slug);
 }
@@ -855,6 +885,30 @@ export const CATEGORY_INSTALL_EXTRA: Record<CategoryKey, L10n> = {
  * required plugins and a category-specific configuration step.
  */
 export function buildTemplateInstallSteps(tpl: Template): L10n[] {
+  if (tpl.slug === "footwear-studio") return [
+    {
+      fa: "ZIP مستقل Footwear Studio را دانلود کنید؛ فایل را از حالت فشرده خارج نکنید.",
+      ar: "حمّل ملف Footwear Studio المستقل بصيغة ZIP؛ لا تفك ضغطه.",
+      en: "Download the independent Footwear Studio ZIP; do not extract it.",
+    },
+    TEMPLATE_INSTALL_STEPS[1],
+    TEMPLATE_INSTALL_STEPS[2],
+    {
+      fa: "برای نصب، ویرایش صفحه‌ها و منوها هیچ افزونه‌ای لازم نیست. Gutenberg و منوهای وردپرس در دسترس‌اند.",
+      ar: "لا تحتاج إلى إضافة لتثبيت القالب أو تحرير الصفحات والقوائم؛ Gutenberg وقوائم ووردبريس متاحة.",
+      en: "No plugin is required to install the theme or edit pages and menus; WordPress Gutenberg and navigation are available.",
+    },
+    {
+      fa: "WooCommerce اختیاری است؛ فقط در صورت نیاز به فهرست زنده محصولات، دسته‌بندی و قیمت آن را نصب کنید.",
+      ar: "WooCommerce اختياري؛ ثبّته فقط إذا أردت قائمة منتجات وتصنيفات وأسعار مباشرة.",
+      en: "WooCommerce is optional; install it only if you need live products, product categories and prices.",
+    },
+    {
+      fa: "منوهای اصلی و پایین‌صفحه را از نمایش ← فهرست‌ها تنظیم کنید. محتوای صفحه‌ها را از ویرایشگر وردپرس تغییر دهید.",
+      ar: "اضبط القوائم الرئيسية والسفلية من المظهر ← القوائم، وحرّر محتوى الصفحات في محرر ووردبريس.",
+      en: "Set primary and footer navigation under Appearance → Menus, and edit page content in the WordPress editor.",
+    },
+  ];
   const cat = getCategory(tpl.category)!;
   const keys = Array.from(new Set<PluginKey>([...BASE_PLUGINS, ...cat.plugins, ...tpl.extraPlugins]));
   const names = keys.map((k) => PLUGINS[k].name);
