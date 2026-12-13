@@ -8,7 +8,7 @@ if (!/^\d+\.\d+\.\d+$/.test(currentVersion)) {
 
 // The checked-in VERSION is the release baseline. On CI, use the workflow run sequence
 // as the patch number, so every new run gets a normal X.Y.Z version (never concatenated).
-// Run 16 starts the 2.2.1 series; later runs become 2.2.2, 2.2.3, and so on.
+// Run 18 starts the 2.2.1 series; later runs become 2.2.2, 2.2.3, and so on.
 const runNumber = process.argv[2];
 let version = currentVersion;
 if (runNumber !== undefined) {
