@@ -30,6 +30,14 @@ if ( 'home' === $view && is_page() && have_posts() ) {
   <?php if ( $use_custom_page ) : ?>
     <article <?php post_class(); ?>><?php the_content(); ?></article>
 
+  <?php elseif ( is_search() ) : ?>
+    <section class="esm-glass-strong esm-hero"><h1 data-i18n="searchResultsTitle">نتایج جستجو</h1><p class="esm-muted"><span data-i18n="searchFor">جستجو برای:</span> <?php echo esc_html( get_search_query() ); ?></p></section>
+    <section class="esm-section"><div class="esm-grid-3">
+      <?php if ( have_posts() ) : while ( have_posts() ) : the_post(); ?>
+        <article class="esm-glass esm-card"><?php if ( has_post_thumbnail() ) : ?><a href="<?php the_permalink(); ?>"><?php the_post_thumbnail( 'medium', array( 'class' => 'esm-card-img' ) ); ?></a><?php endif; ?><h2 style="font-size:1.1rem"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2><p class="esm-muted"><?php echo esc_html( wp_trim_words( get_the_excerpt() ?: get_the_content(), 32 ) ); ?></p><a class="esm-accent" href="<?php the_permalink(); ?>" data-i18n="readMore">ادامه مطلب</a></article>
+      <?php endwhile; the_posts_pagination(); else : ?><p class="esm-muted" data-i18n="searchNoResults">موردی پیدا نشد. واژهٔ دیگری را جستجو کنید.</p><?php endif; ?>
+    </div></section>
+
   <?php elseif ( 'templates' === $view ) : ?>
     <!-- DEDICATED CATEGORY / TEMPLATES PAGE -->
     <section class="esm-glass-strong esm-hero">
@@ -75,7 +83,7 @@ if ( 'home' === $view && is_page() && have_posts() ) {
       <h1 data-i18n="apps">برنامه‌ها</h1>
       <p class="esm-muted" style="max-width:42rem;margin:0" data-i18n="appsHeroSub">برنامه‌های ویندوز و موبایل ESMAIRO با دانلود مستقیم و راهنمای نصب.</p>
     </section>
-    <section class="esm-section">
+    <?php if ( ! empty( $catalog['apps'] ) ) : ?><section class="esm-section">
       <div class="esm-grid-3">
         <?php foreach ( $catalog['apps'] as $app ) : ?>
           <article class="esm-glass esm-card">
@@ -93,36 +101,46 @@ if ( 'home' === $view && is_page() && have_posts() ) {
           </article>
         <?php endforeach; ?>
       </div>
-    </section>
+    </section><?php endif; ?>
 
   <?php elseif ( 'install' === $view ) : ?>
-    <!-- PURE INSTALL GUIDE PAGE (ZERO CATEGORIES) -->
     <section class="esm-glass-strong esm-hero">
       <span class="esm-pill" data-i18n="installEyebrow">راهنمای کامل</span>
       <h1 data-i18n="navInstall">آموزش نصب</h1>
-      <p class="esm-muted" style="max-width:42rem;margin:0" data-i18n="installHeroSub">راهنمای نصب قالب‌ها در وردپرس و نصب برنامه‌ها در ویندوز و اندروید.</p>
+      <p class="esm-muted" style="max-width:42rem;margin:0" data-i18n="installSelectPlatform">مسیر موردنیاز را انتخاب کنید تا آموزش اختصاصی آن نمایش داده شود.</p>
     </section>
     <section class="esm-section">
-      <div class="esm-glass esm-card esm-security-notice" role="note"><strong data-i18n="installSecurityTitle">یادآوری امنیتی</strong><p data-i18n="installSecurityNotice">هشدار امنیتی: خاموش‌کردن این قابلیت‌ها ریسک بدافزار و سرقت اطلاعات را بالا می‌برد. اگر فایل را از منبع رسمی نگرفته‌اید یا دلیل هشدار را نمی‌دانید، نصب را متوقف کنید و با پشتیبانی تماس بگیرید. ESMAIRO توصیه می‌کند محافظت را روشن نگه دارید.</p></div>
-      <h2 class="esm-install-subtitle" data-i18n="installAppsTitle">نصب برنامه‌ها در ویندوز و اندروید</h2>
-      <div class="esm-grid-3 esm-install-guides">
-        <article class="esm-glass esm-card esm-install-guide">
-          <h3 style="margin:0" data-i18n="installWpTitle">۱. نصب قالب روی وردپرس</h3>
-          <ol class="esm-guide-steps"><li data-i18n="installWp1">فایل ZIP قالب را بدون استخراج ذخیره کنید.</li><li data-i18n="installWp2">در پیشخوان به نمایش &gt; پوسته‌ها &gt; افزودن &gt; بارگذاری پوسته بروید.</li><li data-i18n="installWp3">ZIP را بارگذاری، نصب و فعال کنید.</li><li data-i18n="installWp4">اطلاعات کسب‌وکار را از سفارشی‌سازی یا Elementor ویرایش کنید.</li></ol>
-        </article>
-        <article class="esm-glass esm-card esm-install-guide">
-          <h3>Windows 11 · Smart App Control</h3>
-          <figure class="esm-guide-figure"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/guides/windows-app-browser-control.png' ); ?>" alt="تصویر واقعی بخش App &amp; browser control در Windows Security" data-i18n-alt="installWindowsImageAlt" loading="lazy"><figcaption><span data-i18n="installSourceMicrosoft">تصویر واقعی از مستندات Microsoft Support</span> · <a href="https://support.microsoft.com/en-us/windows/security/windows-security/app-browser-control-in-the-windows-security-app" target="_blank" rel="noopener noreferrer" data-i18n="installOfficialGuide">راهنمای رسمی</a></figcaption></figure>
-          <ol class="esm-guide-steps"><li data-i18n="installWinStep">Windows 11: Open Windows Security &gt; App &amp; browser control &gt; Smart App Control settings. Only choose Off after verifying the installer.</li></ol>
-        </article>
-        <article class="esm-glass esm-card esm-install-guide">
-          <h3>Android · Google Play Protect</h3>
-          <figure class="esm-guide-figure"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/guides/android-play-protect.png' ); ?>" alt="تصویر راهنمای تنظیمات Google Play Protect در اندروید" data-i18n-alt="installAndroidImageAlt" loading="lazy"><figcaption><span data-i18n="installSourceGoogle">تصویر راهنمای رابط Play Protect</span> · <a href="https://support.google.com/android/answer/2812853?hl=fa" target="_blank" rel="noopener noreferrer" data-i18n="installOfficialGuide">راهنمای رسمی</a></figcaption></figure>
-          <ol class="esm-guide-steps"><li data-i18n="installAndStep">Play Store &gt; profile &gt; Play Protect &gt; Settings. Disable scanning only for a verified APK and switch it back on immediately.</li></ol>
-        </article>
+      <div class="esm-preview-group esm-install-choice" role="tablist" aria-label="Installation platform">
+        <button class="esm-preview-control is-active" type="button" data-install-choice="wordpress" data-i18n="installWpTitle">WordPress</button>
+        <button class="esm-preview-control" type="button" data-install-choice="android" data-i18n="installAndroidTitle">Android</button>
+        <button class="esm-preview-control" type="button" data-install-choice="windows" data-i18n="installWindowsTitle">Windows</button>
       </div>
+      <?php foreach ( array( 'wordpress', 'android', 'windows' ) as $guide_platform ) :
+        $guide_steps = array(
+          'wordpress' => array( array( 'installWp1', 'فایل ZIP قالب را دریافت و ذخیره کنید.' ), array( 'installWp2', 'وارد پیشخوان وردپرس شوید.' ), array( 'installWp3', 'از نمایش ← پوسته‌ها ← افزودن، فایل ZIP را بارگذاری کنید.' ), array( 'installWp4', 'پوسته را فعال و صفحات سایت را بررسی کنید.' ) ),
+          'android' => array( array( 'guideAndroid1', 'فایل نصب را فقط از منبع رسمی دریافت کنید.' ), array( 'guideAndroid2', 'فایل APK را از اعلان دانلود یا پوشهٔ دریافت‌ها باز کنید.' ), array( 'guideAndroid3', 'نام برنامه و مجوزهای درخواست‌شده را بررسی و نصب را تأیید کنید.' ), array( 'guideAndroid4', 'پس از اتمام نصب، برنامه را اجرا کنید.' ) ),
+          'windows' => array( array( 'guideWindows1', 'نصب‌کننده را فقط از منبع رسمی دریافت کنید.' ), array( 'guideWindows2', 'پوشهٔ دریافت‌ها را باز و فایل را بررسی کنید.' ), array( 'guideWindows3', 'نصب‌کننده را اجرا و پیام امنیتی را بررسی کنید؛ محافظت را خاموش نکنید.' ), array( 'guideWindows4', 'مراحل نصب را کامل و برنامه را از منوی Start اجرا کنید.' ) ),
+        );
+      ?>
+      <section class="esm-install-platform" data-install-panel="<?php echo esc_attr( $guide_platform ); ?>" <?php echo 'wordpress' !== $guide_platform ? 'hidden' : ''; ?>>
+        <h2 class="esm-install-subtitle" data-i18n="installTitle_<?php echo esc_attr( $guide_platform ); ?>"><?php echo esc_html( ucfirst( $guide_platform ) ); ?></h2>
+        <div class="esm-grid-2 esm-install-guides">
+        <?php foreach ( $guide_steps[ $guide_platform ] as $step_index => $step ) : ?>
+          <article class="esm-glass esm-card esm-install-guide">
+            <figure class="esm-guide-figure"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/guides/' . $guide_platform . '/step-' . ( $step_index + 1 ) . '.svg' ); ?>" alt="" loading="lazy"><figcaption data-i18n="<?php echo esc_attr( $step[0] ); ?>"><?php echo esc_html( $step[1] ); ?></figcaption></figure>
+          </article>
+        <?php endforeach; ?>
+        </div>
+      </section>
+      <?php endforeach; ?>
     </section>
 
+  <?php elseif ( 'about' === $view ) : ?>
+    <section class="esm-glass-strong esm-hero">
+      <span class="esm-pill">ESMAIRO</span>
+      <h1 data-i18n="navAbout">درباره ما</h1>
+      <p class="esm-muted" style="max-width:44rem;margin:0" data-i18n="aboutIntro">ESMAIRO برای ساخت و ارائه ابزارهای دیجیتال کاربردی، قالب‌های وردپرس و برنامه‌های قابل‌اعتماد فعالیت می‌کند.</p>
+    </section>
   <?php elseif ( 'contact' === $view ) : ?>
     <!-- CLEAN EMAIL-ONLY CONTACT PAGE -->
     <section class="esm-glass-strong esm-hero">
@@ -153,14 +171,14 @@ if ( 'home' === $view && is_page() && have_posts() ) {
       </p>
       <div class="esm-actions">
         <a href="<?php echo esc_url( $tpl_url ); ?>" class="esm-btn" data-i18n="heroCtaTemplates">مشاهده قالب‌ها</a>
-        <a href="<?php echo esc_url( $apps_url ); ?>" class="esm-btn esm-btn-ghost" data-i18n="apps">برنامه‌ها</a>
+        <?php if ( $apps_count ) : ?><a href="<?php echo esc_url( $apps_url ); ?>" class="esm-btn esm-btn-ghost" data-i18n="apps">برنامه‌ها</a><?php endif; ?>
         <?php if ( current_user_can( 'manage_options' ) ) : ?>
           <a href="<?php echo esc_url( admin_url( 'admin.php?page=esmairo-settings' ) ); ?>" class="esm-btn esm-btn-ghost" data-i18n="heroAdminBtn">مدیریت قیمت‌ها (ادمین)</a>
         <?php endif; ?>
       </div>
       <div class="esm-stats">
         <div class="esm-surface esm-stat"><strong class="esm-accent"><?php echo $tpl_count; ?></strong><span data-i18n="statTemplates">قالب آماده</span></div>
-        <div class="esm-surface esm-stat"><strong class="esm-accent"><?php echo $apps_count; ?></strong><span data-i18n="statApps">برنامه</span></div>
+        <?php if ( $apps_count ) : ?><div class="esm-surface esm-stat"><strong class="esm-accent"><?php echo $apps_count; ?></strong><span data-i18n="statApps">برنامه</span></div><?php endif; ?>
         <div class="esm-surface esm-stat"><strong class="esm-accent">3</strong><span data-i18n="statLangs">زبان</span></div>
         <div class="esm-surface esm-stat"><strong class="esm-accent"><?php echo $cat_count; ?></strong><span data-i18n="statCategories">دسته‌بندی</span></div>
       </div>
@@ -175,11 +193,11 @@ if ( 'home' === $view && is_page() && have_posts() ) {
           <p class="esm-muted" style="margin:0;font-size:.9rem" data-i18n="lineWpDesc">۵۰ قالب گزیده و قابل‌سفارشی‌سازی برای کسب‌وکارهای مختلف، با صفحهٔ اختصاصی، پیش‌نمایش تعاملی و دانلود مستقیم.</p>
           <a href="<?php echo esc_url( $tpl_url ); ?>" class="esm-accent" style="margin-top:auto;font-weight:700;font-size:.88rem" data-i18n="viewAllArrow">مشاهده همه ←</a>
         </div>
-        <div class="esm-glass esm-card">
+        <?php if ( $apps_count ) : ?><div class="esm-glass esm-card">
           <h3 style="margin:0;font-size:1.15rem" data-i18n="apps">برنامه‌ها</h3>
           <p class="esm-muted" style="margin:0;font-size:.9rem" data-i18n="lineAppsDesc">برنامه‌های ویندوز و موبایل ESMAIRO با دانلود مستقیم و راهنمای نصب تصویری.</p>
           <a href="<?php echo esc_url( $apps_url ); ?>" class="esm-accent" style="margin-top:auto;font-weight:700;font-size:.88rem" data-i18n="viewAllArrow">مشاهده همه ←</a>
-        </div>
+        </div><?php endif; ?>
       </div>
     </section>
 
@@ -205,8 +223,8 @@ if ( 'home' === $view && is_page() && have_posts() ) {
       <div id="esm-category-explorer"></div>
     </section>
 
-    <!-- Apps Overview -->
-    <section class="esm-section">
+    <!-- Apps Overview, hidden until a real installer is published -->
+    <?php if ( $apps_count ) : ?><section class="esm-section">
       <div class="esm-sec-head">
         <h2 data-i18n="apps">برنامه‌ها</h2>
         <a href="<?php echo esc_url( $apps_url ); ?>" class="esm-accent" style="font-size:.88rem;font-weight:700" data-i18n="viewAllArrow">مشاهده همه ←</a>
@@ -228,7 +246,18 @@ if ( 'home' === $view && is_page() && have_posts() ) {
           </article>
         <?php endforeach; ?>
       </div>
-    </section>
+    </section><?php endif; ?>
+
+    <?php foreach ( array( 'scripts' => 'lineScriptsTitle', 'plugins' => 'linePluginsTitle' ) as $addon_type => $addon_i18n ) : if ( ! empty( $catalog[ $addon_type ] ) ) : ?>
+      <section class="esm-section"><div class="esm-sec-head"><h2 data-i18n="<?php echo esc_attr( $addon_i18n ); ?>"><?php echo 'scripts' === $addon_type ? 'اسکریپت‌ها و کدها' : 'افزونه‌های WordPress'; ?></h2></div><div class="esm-grid-3">
+        <?php foreach ( $catalog[ $addon_type ] as $addon ) : ?><article class="esm-glass esm-card">
+          <?php if ( ! empty( $addon['previewImage'] ) ) : ?><img class="esm-card-img" src="<?php echo esc_url( $addon['previewImage'] ); ?>" alt="" loading="lazy"><?php endif; ?>
+          <strong data-i18n-fa="<?php echo esc_attr( $addon['localizedName']['fa'] ?? '' ); ?>" data-i18n-ar="<?php echo esc_attr( $addon['localizedName']['ar'] ?? '' ); ?>" data-i18n-en="<?php echo esc_attr( $addon['localizedName']['en'] ?? '' ); ?>"><?php echo esc_html( $addon['localizedName']['fa'] ?? '' ); ?></strong>
+          <p class="esm-muted" data-i18n-fa="<?php echo esc_attr( $addon['desc']['fa'] ?? '' ); ?>" data-i18n-ar="<?php echo esc_attr( $addon['desc']['ar'] ?? '' ); ?>" data-i18n-en="<?php echo esc_attr( $addon['desc']['en'] ?? '' ); ?>"><?php echo esc_html( $addon['desc']['fa'] ?? '' ); ?></p>
+          <a class="esm-btn esm-btn-sm" href="<?php echo esc_url( $addon['download'] ); ?>" download data-i18n="downloadProduct">دریافت محصول</a>
+        </article><?php endforeach; ?>
+      </div></section>
+    <?php endif; endforeach; ?>
 
   <?php endif; ?>
 </main>

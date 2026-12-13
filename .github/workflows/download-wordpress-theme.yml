@@ -4,19 +4,26 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - artifacts/esmairo-wordpress-theme.zip
-      - .github/workflows/download-wordpress-theme.yml
+      - "*.php"
+      - "assets/**"
+      - "inc/**"
+      - "src/lib/wp-main-theme.ts"
+      - "scripts/build-wp-theme-zip.py"
+      - "artifacts/esmairo-wordpress-theme.zip"
+      - ".github/workflows/download-wordpress-theme.yml"
 
 permissions:
   contents: read
 
 jobs:
   publish-theme-package:
-    name: Publish installable theme archive
+    name: Build and publish installable theme archive
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Check out source
         uses: actions/checkout@v4
+      - name: Build and verify WordPress theme ZIP
+        run: python3 scripts/build-wp-theme-zip.py
       - name: Upload the WordPress theme ZIP
         uses: actions/upload-artifact@v4
         with:

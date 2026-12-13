@@ -102,7 +102,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:22px 20px;text-a
 </div>
 ${sections}
 <section><div class="sec-head"><h2>${t(SECTION_TITLES.gallery)}</h2></div><div class="gallery"><img src="${img2}" alt=""><img src="${img3}" alt=""></div></section>
-<footer>© ${new Date().getFullYear()} ${escapeHtml(title)}</footer>
+<footer>© ${new Date().getFullYear()} ESMAIRO</footer>
 </body>
 </html>`;
 }
@@ -367,7 +367,7 @@ add_action( 'widgets_init', function () {
 } );
 
 add_action( 'wp_enqueue_scripts', function () {
-    wp_enqueue_style( '${td}-style', get_stylesheet_uri(), array(), ESMAIRO_THEME_VERSION );
+    if ( 'template' === get_theme_mod( 'esm_visual_mode', 'template' ) ) { wp_enqueue_style( '${td}-style', get_stylesheet_uri(), array(), ESMAIRO_THEME_VERSION ); }
     wp_enqueue_script( '${td}-js', get_template_directory_uri() . '/assets/js/theme.js', array(), ESMAIRO_THEME_VERSION, true );
     wp_localize_script( '${td}-js', 'ESMAIRO_TPL', array(
         'ajaxUrl' => admin_url( 'admin-ajax.php' ),
@@ -393,6 +393,8 @@ add_action( 'customize_register', function ( $wp_customize ) {
         $wp_customize->add_setting( $id, array( 'default' => $meta[1], 'sanitize_callback' => 'sanitize_text_field' ) );
         $wp_customize->add_control( $id, array( 'label' => $meta[0], 'section' => 'esm_brand_options', 'type' => 'text' ) );
     }
+    $wp_customize->add_setting( 'esm_visual_mode', array( 'default' => 'template', 'sanitize_callback' => function ( $value ) { return in_array( $value, array( 'template', 'current' ), true ) ? $value : 'template'; } ) );
+    $wp_customize->add_control( 'esm_visual_mode', array( 'label' => 'ظاهر سایت', 'description' => 'برای حفظ سبک فعلی وردپرس، استایل اختصاصی این قالب را خاموش کنید؛ برای ظاهر قالب محصول، حالت قالب را انتخاب کنید.', 'section' => 'esm_brand_options', 'type' => 'select', 'choices' => array( 'current' => 'حفظ ظاهر فعلی وردپرس', 'template' => 'استفاده از ظاهر قالب نصب‌شده' ) ) );
 } );
 
 /* Working AJAX Booking / Contact / Order Form (delivers to WordPress admin email) */
@@ -562,7 +564,7 @@ function footerPhp(tpl: Template) {
         <p class="esm-muted" style="font-size:.86rem;margin:.4rem 0">ساعات کاری: <?php echo esc_html( get_theme_mod( 'esm_hours', 'همه‌روزه ۹ تا ۲۱' ) ); ?></p>
       </div>
     </div>
-    <p class="esm-footer-copy">&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?> — <?php echo esc_html( '${escapePhpSingle(tpl.localizedName.fa)}' ); ?></p>
+    <p class="esm-footer-copy">&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> ESMAIRO</p>
   </div>
 </footer>
 <?php endif; ?>

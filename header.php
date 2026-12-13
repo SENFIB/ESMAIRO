@@ -7,13 +7,14 @@ if ( 'templates' === $cur_page && '' !== $cur_cat ) {
     $active_tab = 'categories';
 } elseif ( in_array( $cur_page, array( 'templates', 'template', 'apps' ), true ) ) {
     $active_tab = 'products';
-} elseif ( in_array( $cur_page, array( 'install', 'contact' ), true ) ) {
+} elseif ( in_array( $cur_page, array( 'install', 'contact', 'about' ), true ) ) {
     $active_tab = $cur_page;
 }
 $tpl_url     = add_query_arg( array( 'esmairo_page' => 'templates' ), home_url( '/' ) );
 $apps_url    = add_query_arg( array( 'esmairo_page' => 'apps' ), home_url( '/' ) );
 $install_url = add_query_arg( array( 'esmairo_page' => 'install' ), home_url( '/' ) );
 $contact_url = add_query_arg( array( 'esmairo_page' => 'contact' ), home_url( '/' ) );
+$about_url   = add_query_arg( array( 'esmairo_page' => 'about' ), home_url( '/' ) );
 $tpl_count   = count( $catalog['templates'] );
 $apps_count  = count( $catalog['apps'] );
 $account_url = is_user_logged_in()
@@ -69,16 +70,22 @@ $account_url = is_user_logged_in()
           <button type="button" class="esm-nav-btn <?php echo 'products' === $active_tab ? 'active' : ''; ?>" data-esm-tab="products" data-esm-mega-toggle="products"><span data-i18n="navProducts">محصولات</span> ▾</button>
           <button type="button" class="esm-nav-btn <?php echo 'categories' === $active_tab ? 'active' : ''; ?>" data-esm-tab="categories" data-esm-mega-toggle="categories"><span data-i18n="navCategories">دسته‌بندی</span> ▾</button>
           <a href="<?php echo esc_url( $install_url ); ?>" class="esm-nav-btn <?php echo 'install' === $active_tab ? 'active' : ''; ?>" data-esm-tab="install" data-i18n="navInstall">آموزش نصب</a>
-          <a href="<?php echo esc_url( $contact_url ); ?>" class="esm-nav-btn <?php echo 'contact' === $active_tab ? 'active' : ''; ?>" data-esm-tab="contact" data-i18n="navContact">تماس با ما</a>
           <?php if ( current_user_can( 'manage_options' ) ) : ?>
             <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_template' ) ); ?>" class="esm-nav-btn esm-accent">مدیریت محصولات</a>
           <?php endif; ?>
+          <a href="<?php echo esc_url( $contact_url ); ?>" class="esm-nav-btn <?php echo 'contact' === $active_tab ? 'active' : ''; ?>" data-esm-tab="contact" data-i18n="navContact">تماس با ما</a>
+          <a href="<?php echo esc_url( $about_url ); ?>" class="esm-nav-btn" data-i18n="navAbout">درباره ما</a>
+
         <?php endif; ?>
       </nav>
     </div>
 
     <div class="esm-tools">
       <button type="button" class="esm-icon-btn esm-mobile-toggle" data-esm-mobile-toggle aria-label="باز کردن فهرست">☰</button>
+      <form class="esm-global-search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+        <input type="search" name="s" class="esm-input" data-i18n-placeholder="searchAllPlaceholder" placeholder="جستجوی سراسر سایت..." aria-label="جستجوی سراسر سایت">
+        <button class="esm-icon-btn" type="submit" aria-label="جستجو">⌕</button>
+      </form>
       <span class="esm-clock" data-esm-clock></span>
 
       <a class="esm-account-link" href="<?php echo esc_url( $account_url ); ?>" aria-label="حساب کاربری" data-i18n-aria-label="accountTitle" data-i18n-title="accountTitle" title="حساب کاربری">
@@ -111,9 +118,10 @@ $account_url = is_user_logged_in()
     <?php else : ?>
       <a href="<?php echo esc_url( home_url( '/' ) ); ?>">خانه</a>
       <a href="<?php echo esc_url( $tpl_url ); ?>">قالب‌ها</a>
-      <a href="<?php echo esc_url( $apps_url ); ?>">برنامه‌ها</a>
+      <?php if ( $apps_count ) : ?><a href="<?php echo esc_url( $apps_url ); ?>" data-i18n="apps">برنامه‌ها</a><?php endif; ?>
       <a href="<?php echo esc_url( $install_url ); ?>">راهنمای نصب</a>
-      <a href="<?php echo esc_url( $contact_url ); ?>">تماس با ما</a>
+      <a href="<?php echo esc_url( $contact_url ); ?>" data-i18n="navContact">تماس با ما</a>
+      <a href="<?php echo esc_url( $about_url ); ?>" data-i18n="navAbout">درباره ما</a>
     <?php endif; ?>
   </div>
 
@@ -128,6 +136,7 @@ $account_url = is_user_logged_in()
         >قالب‌های وردپرس (<?php echo $tpl_count; ?> قالب)</strong>
         <span class="esm-muted" style="font-size:.8rem" data-i18n="megaTplDesc">مشاهده، پیش‌نمایش و دانلود قالب‌های آماده برای هر کسب‌وکار.</span>
       </a>
+      <?php if ( $apps_count ) : ?>
       <a href="<?php echo esc_url( $apps_url ); ?>" class="esm-surface esm-card">
         <strong
           data-i18n-fa="<?php echo esc_attr( 'برنامه‌ها (' . $apps_count . ' برنامه)' ); ?>"
@@ -136,6 +145,7 @@ $account_url = is_user_logged_in()
         >برنامه‌ها (<?php echo $apps_count; ?> برنامه)</strong>
         <span class="esm-muted" style="font-size:.8rem" data-i18n="megaAppsDesc">برنامه‌های ویندوز و موبایل ESMAIRO با راهنمای نصب تصویری.</span>
       </a>
+      <?php endif; ?>
     </div>
   </div>
 

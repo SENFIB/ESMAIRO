@@ -115,6 +115,36 @@ add_action( 'wp_enqueue_scripts', function () {
     ) );
 } );
 
+
+add_filter( 'wp_sitemaps_post_types', function ( $post_types ) {
+    unset( $post_types['esmairo_script'], $post_types['esmairo_plugin'] );
+    return $post_types;
+} );
+
+add_action( 'template_redirect', function () {
+    if ( is_singular( array( 'esmairo_script', 'esmairo_plugin' ) ) ) {
+        $post_id = get_queried_object_id();
+        if ( 'publish' !== get_post_status( $post_id ) || ! get_post_meta( $post_id, '_esmairo_download_url', true ) || ! get_post_meta( $post_id, '_esmairo_name_en', true ) || ! get_post_meta( $post_id, '_esmairo_name_ar', true ) || ! get_post_meta( $post_id, '_esmairo_desc_en', true ) || ! get_post_meta( $post_id, '_esmairo_desc_ar', true ) ) {
+            wp_safe_redirect( home_url( '/' ), 302 );
+            exit;
+        }
+    }
+} );
+
+
+/** Keep the two important information links at the end of custom primary menus too. */
+add_filter( 'wp_nav_menu_items', function ( $items, $args ) {
+    if ( empty( $args->theme_location ) || 'primary' !== $args->theme_location ) return $items;
+    $contact = esc_url( add_query_arg( array( 'esmairo_page' => 'contact' ), home_url( '/' ) ) );
+    $about = esc_url( add_query_arg( array( 'esmairo_page' => 'about' ), home_url( '/' ) ) );
+    $items = preg_replace_callback( "~<li\\b[^>]*>.*?</li>~si", function ( $match ) {
+        return ( false !== strpos( $match[0], 'esmairo_page=contact' ) || false !== strpos( $match[0], 'esmairo_page=about' ) ) ? '' : $match[0];
+    }, $items );
+    $items .= '<li class="menu-item menu-item-esmairo-contact"><a href="' . $contact . '" data-i18n="navContact">تماس با ما</a></li>';
+    $items .= '<li class="menu-item menu-item-esmairo-about"><a href="' . $about . '" data-i18n="navAbout">درباره ما</a></li>';
+    return $items;
+}, 20, 2 );
+
 add_action( 'elementor/theme/register_locations', function ( $manager ) {
     $manager->register_all_core_location();
 } );

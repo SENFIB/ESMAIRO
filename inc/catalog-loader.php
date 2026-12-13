@@ -42,12 +42,12 @@ function esmairo_product_record_from_post( $post, $kind, $source = array() ) {
     };
     $slug = sanitize_title( $meta( 'slug', $post->post_name ) );
     $fa_name = get_the_title( $post );
-    $en_name = $meta( 'name_en', $source['name'] ?? $fa_name );
-    $ar_name = $meta( 'name_ar', $source['localizedName']['ar'] ?? $en_name );
+    $en_name = $meta( 'name_en', $source['localizedName']['en'] ?? $source['name'] ?? ( 'template' === $kind ? 'WordPress Theme' : 'Product' ) );
+    $ar_name = $meta( 'name_ar', $source['localizedName']['ar'] ?? ( 'template' === $kind ? 'قالب ووردبريس' : 'منتج' ) );
     $content = trim( wp_strip_all_tags( $post->post_content ) );
     $fa_desc = $content ?: ( $source['desc']['fa'] ?? '' );
-    $en_desc = $meta( 'desc_en', $source['desc']['en'] ?? $fa_desc );
-    $ar_desc = $meta( 'desc_ar', $source['desc']['ar'] ?? $fa_desc );
+    $en_desc = $meta( 'desc_en', $source['desc']['en'] ?? ( 'template' === $kind ? 'A customizable WordPress theme for your business.' : 'Product details are being prepared.' ) );
+    $ar_desc = $meta( 'desc_ar', $source['desc']['ar'] ?? ( 'template' === $kind ? 'قالب ووردبريس قابل للتخصيص لنشاطك التجاري.' : 'يجري إعداد تفاصيل المنتج.' ) );
     $image = get_the_post_thumbnail_url( $post, 'large' );
     $record = array_merge( $source, array(
         'slug' => $slug,
@@ -117,6 +117,20 @@ function esmairo_get_catalog() {
         $apps[] = $app;
     }
     $data['apps'] = $apps;
+
+    foreach ( array( 'scripts' => 'esmairo_script', 'plugins' => 'esmairo_plugin' ) as $bucket => $post_type ) {
+        $data[ $bucket ] = array();
+        $items = get_posts( array( 'post_type' => $post_type, 'post_status' => 'publish', 'numberposts' => 100, 'orderby' => 'date', 'order' => 'DESC' ) );
+        foreach ( $items as $post ) {
+            $file = esc_url_raw( get_post_meta( $post->ID, '_esmairo_download_url', true ) );
+            if ( ! $file ) continue; // Never surface a published placeholder without its actual product file.
+            // Require all public-facing translations before the product appears in the catalog.
+            if ( ! get_post_meta( $post->ID, '_esmairo_name_en', true ) || ! get_post_meta( $post->ID, '_esmairo_name_ar', true ) || ! get_post_meta( $post->ID, '_esmairo_desc_en', true ) || ! get_post_meta( $post->ID, '_esmairo_desc_ar', true ) ) continue;
+            $record = esmairo_product_record_from_post( $post, 'app' );
+            $record['download'] = $file;
+            $data[ $bucket ][] = $record;
+        }
+    }
 
     $overrides = esmairo_get_price_overrides();
     $discounts = esmairo_get_discount_overrides();

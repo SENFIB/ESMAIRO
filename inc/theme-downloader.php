@@ -488,7 +488,7 @@ CSS;
         . "    register_sidebar( array( 'name' => 'نوار کناری', 'id' => 'sidebar-1', 'before_widget' => '<section class=\"esm-card\" style=\"margin-bottom:1rem\">', 'after_widget' => '</section>', 'before_title' => '<h3>', 'after_title' => '</h3>' ) );\n"
         . "} );\n"
         . "add_action( 'wp_enqueue_scripts', function () {\n"
-        . "    wp_enqueue_style( '{$root}-style', get_stylesheet_uri(), array(), ESMAIRO_THEME_VERSION );\n"
+        . "    if ( 'template' === get_theme_mod( 'esm_visual_mode', 'template' ) ) { wp_enqueue_style( '{$root}-style', get_stylesheet_uri(), array(), ESMAIRO_THEME_VERSION ); }\n"
         . "    wp_enqueue_script( '{$root}-js', get_template_directory_uri() . '/assets/js/theme.js', array(), ESMAIRO_THEME_VERSION, true );\n"
         . "    wp_localize_script( '{$root}-js', 'ESMAIRO_TPL', array( 'ajaxUrl' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'esm_tpl_form' ) ) );\n"
         . "} );\n"
@@ -506,6 +506,8 @@ CSS;
         . "        \$wp_customize->add_setting( \$id, array( 'default' => \$meta[1], 'sanitize_callback' => 'sanitize_text_field' ) );\n"
         . "        \$wp_customize->add_control( \$id, array( 'label' => \$meta[0], 'section' => 'esm_brand_options', 'type' => 'text' ) );\n"
         . "    }\n"
+        . "    \$wp_customize->add_setting( 'esm_visual_mode', array( 'default' => 'template', 'sanitize_callback' => function ( \$value ) { return in_array( \$value, array( 'template', 'current' ), true ) ? \$value : 'template'; } ) );\n"
+        . "    \$wp_customize->add_control( 'esm_visual_mode', array( 'label' => 'ظاهر سایت', 'description' => 'برای حفظ سبک فعلی وردپرس، استایل اختصاصی این قالب را خاموش کنید؛ برای ظاهر قالب محصول، حالت قالب را انتخاب کنید.', 'section' => 'esm_brand_options', 'type' => 'select', 'choices' => array( 'current' => 'حفظ ظاهر فعلی وردپرس', 'template' => 'استفاده از ظاهر قالب نصب‌شده' ) ) );\n"
         . "} );\n"
         . "function esm_tpl_handle_form() {\n"
         . "    check_ajax_referer( 'esm_tpl_form', 'nonce' );\n"
@@ -559,7 +561,7 @@ CSS;
         . "<div><strong><?php bloginfo( 'name' ); ?></strong><p class=\"esm-muted\" style=\"font-size:.88rem\"><?php bloginfo( 'description' ); ?></p></div>"
         . "<div><strong>دسترسی سریع</strong><?php wp_nav_menu( array( 'theme_location' => 'footer', 'container' => false, 'fallback_cb' => false ) ); ?></div>"
         . "<div><strong>اطلاعات تماس</strong><p class=\"esm-muted\" style=\"font-size:.86rem;margin:.35rem 0\">تلفن: <?php echo esc_html( get_theme_mod( 'esm_phone', '021-00000000' ) ); ?></p><p class=\"esm-muted\" style=\"font-size:.86rem;margin:.35rem 0\">آدرس: <?php echo esc_html( get_theme_mod( 'esm_address', 'تهران، خیابان اصلی' ) ); ?></p><p class=\"esm-muted\" style=\"font-size:.86rem;margin:.35rem 0\">ساعات کاری: <?php echo esc_html( get_theme_mod( 'esm_hours', 'همه‌روزه ۹ تا ۲۱' ) ); ?></p></div>"
-        . "</div><p class=\"esm-footer-copy\">&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?> — {$n_esc}</p></div></footer>\n<?php endif; ?>\n<?php wp_footer(); ?>\n</body></html>\n";
+        . "</div><p class=\"esm-footer-copy\">&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> ESMAIRO</p></div></footer>\n<?php endif; ?>\n<?php wp_footer(); ?>\n</body></html>\n";
 
     $sections_markup = '';
     foreach ( $sections as $kind ) {

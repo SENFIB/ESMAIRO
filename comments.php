@@ -6,8 +6,8 @@ if ( post_password_required() ) return;
 <div id="comments" class="esm-comments-shell">
   <?php if ( have_comments() ) : ?>
     <div class="esm-comments-heading">
-      <div><span class="esm-pill">COMMUNITY</span><h3><?php echo esc_html( sprintf( _n( '%s customer review', '%s customer reviews', get_comments_number(), 'esmairo' ), number_format_i18n( get_comments_number() ) ) ); ?></h3></div>
-      <span class="esm-muted">نظرها پس از بررسی مدیر نمایش داده می‌شوند.</span>
+      <div><span class="esm-pill" data-i18n="communityLabel">گفت‌وگو</span><h3 data-comment-count="<?php echo esc_attr( get_comments_number() ); ?>"><?php echo esc_html( number_format_i18n( get_comments_number() ) ); ?> دیدگاه</h3></div>
+      <span class="esm-muted" data-i18n="reviewsModerated">نظرها پس از بررسی مدیر نمایش داده می‌شوند.</span>
     </div>
     <ol class="esm-review-list">
       <?php wp_list_comments( array( 'style' => 'ol', 'short_ping' => true, 'avatar_size' => 48, 'max_depth' => 3 ) ); ?>
@@ -16,7 +16,7 @@ if ( post_password_required() ) return;
   <?php endif; ?>
 
   <?php if ( ! comments_open() && get_comments_number() ) : ?>
-    <p class="esm-muted">دیدگاه‌های این محصول بسته شده‌اند.</p>
+    <p class="esm-muted" data-i18n="reviewsClosed">دیدگاه‌های این محصول بسته شده‌اند.</p>
   <?php elseif ( comments_open() ) : ?>
     <div class="esm-review-form-card">
       <?php comment_form( array(

@@ -117,6 +117,8 @@ function esmairo_render_admin_page() {
       <p style="display:flex;gap:8px;flex-wrap:wrap">
         <a class="button button-primary" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_template' ) ); ?>">مدیریت، افزودن یا حذف قالب‌ها</a>
         <a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_app' ) ); ?>">مدیریت برنامه‌ها و بارگذاری فایل نصب</a>
+        <a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_script' ) ); ?>">مدیریت اسکریپت‌ها و کدها</a>
+        <a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_plugin' ) ); ?>">مدیریت افزونه‌های WordPress</a>
       </p>
       <h2 class="nav-tab-wrapper">
         <a href="<?php echo esc_url( $base . '&tab=prices' ); ?>" class="nav-tab <?php echo 'prices' === $tab ? 'nav-tab-active' : ''; ?>">قیمت‌گذاری، تخفیف و دانلود ادمین</a>
@@ -286,3 +288,19 @@ add_action( 'woocommerce_process_product_meta', function ( $post_id ) {
         update_post_meta( $post_id, '_esmairo_usdt_price', sanitize_text_field( wp_unslash( $_POST['_esmairo_usdt_price'] ) ) );
     }
 } );
+
+/** Branded, responsive admin styling with an optional per-user light/dark theme. */
+add_action( 'admin_enqueue_scripts', function () {
+    $css = '.wp-admin{--esm-admin-bg:#f2f6fc;--esm-admin-card:#fff;--esm-admin-text:#14243b;--esm-admin-line:#dbe5f1;background:var(--esm-admin-bg)!important;color:var(--esm-admin-text)}.wp-admin #wpcontent{background:var(--esm-admin-bg)}.wp-admin .wrap{max-width:1500px}.wp-admin .wrap>h1{font-weight:800;color:#0b376f}.wp-admin .postbox,.wp-admin .notice,.wp-admin .widefat,.wp-admin .form-table,.wp-admin .card,.wp-admin .stuffbox{background:var(--esm-admin-card);border-color:var(--esm-admin-line);border-radius:12px;box-shadow:0 8px 26px #0b244710}.wp-admin .button-primary{background:#0759a5;border-color:#0759a5}.wp-admin input,.wp-admin select,.wp-admin textarea{border-radius:7px}.wp-admin #esmairo-admin-theme-toggle{margin-inline-start:8px}.wp-admin.esmairo-admin-dark{--esm-admin-bg:#0b1424;--esm-admin-card:#142238;--esm-admin-text:#e5edf8;--esm-admin-line:#2c405c;color-scheme:dark}.wp-admin.esmairo-admin-dark #adminmenuback,.wp-admin.esmairo-admin-dark #adminmenuwrap,.wp-admin.esmairo-admin-dark #adminmenu{background:#08101d}.wp-admin.esmairo-admin-dark #adminmenu a,.wp-admin.esmairo-admin-dark #adminmenu .wp-submenu a,.wp-admin.esmairo-admin-dark #wpadminbar{color:#e5edf8}.wp-admin.esmairo-admin-dark .wrap>h1,.wp-admin.esmairo-admin-dark .wrap h2,.wp-admin.esmairo-admin-dark .wrap h3,.wp-admin.esmairo-admin-dark label,.wp-admin.esmairo-admin-dark .description,.wp-admin.esmairo-admin-dark .form-table th{color:var(--esm-admin-text)}.wp-admin.esmairo-admin-dark input:not([type=checkbox]):not([type=radio]),.wp-admin.esmairo-admin-dark select,.wp-admin.esmairo-admin-dark textarea,.wp-admin.esmairo-admin-dark .widefat td,.wp-admin.esmairo-admin-dark .widefat th{background:#0d192b;color:#e5edf8;border-color:#344864}.wp-admin.esmairo-admin-dark .notice{color:#e5edf8}.wp-admin #esmairo-product-data .form-table th{width:230px}@media(max-width:782px){.wp-admin #esmairo-product-data .form-table th{width:auto}}';
+    wp_add_inline_style( 'common', $css );
+} );
+add_action( 'admin_footer', function () {
+    ?>
+    <script>(function(){var key='esmairo-admin-theme-v1',body=document.body;if(!body)return;function setTheme(dark){body.classList.toggle('esmairo-admin-dark',dark);try{localStorage.setItem(key,dark?'dark':'light')}catch(e){}}try{setTheme(localStorage.getItem(key)==='dark')}catch(e){}document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#wp-admin-bar-esmairo-admin-theme-toggle')){e.preventDefault();setTheme(!body.classList.contains('esmairo-admin-dark'))}})})();</script>
+    <?php
+} );
+
+add_action( 'admin_bar_menu', function ( $admin_bar ) {
+    if ( ! current_user_can( 'manage_options' ) ) return;
+    $admin_bar->add_node( array( 'id' => 'esmairo-admin-theme-toggle', 'title' => '<span class="ab-icon dashicons dashicons-art"></span><span class="ab-label">ESMAIRO · تم روشن / تیره</span>', 'href' => '#', 'meta' => array( 'title' => 'Toggle ESMAIRO admin appearance' ) ) );
+}, 90 );

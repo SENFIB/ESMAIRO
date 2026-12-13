@@ -29,6 +29,16 @@
     navCategories: { fa: 'دسته‌بندی', ar: 'التصنيفات', en: 'Categories' },
     navInstall: { fa: 'آموزش نصب', ar: 'دليل التثبيت', en: 'Install Guide' },
     navContact: { fa: 'تماس با ما', ar: 'اتصل بنا', en: 'Contact' },
+    navAbout: { fa: 'درباره ما', ar: 'من نحن', en: 'About us' },
+    aboutIntro: { fa: 'ESMAIRO برای ساخت و ارائه ابزارهای دیجیتال کاربردی، قالب‌های وردپرس و برنامه‌های قابل‌اعتماد فعالیت می‌کند.', ar: 'تعمل ESMAIRO على تطوير أدوات رقمية عملية وقوالب ووردبريس وتطبيقات موثوقة.', en: 'ESMAIRO builds practical digital tools, WordPress themes and reliable applications.' },
+    searchAllPlaceholder: { fa: 'جستجوی سراسر سایت...', ar: 'ابحث في الموقع بالكامل...', en: 'Search the entire site...' },
+    lineScriptsTitle: { fa: 'اسکریپت‌ها و کدها', ar: 'السكريبتات والأكواد', en: 'Scripts & Code' },
+    linePluginsTitle: { fa: 'افزونه‌های WordPress', ar: 'إضافات ووردبريس', en: 'WordPress Plugins' },
+    downloadProduct: { fa: 'دریافت محصول', ar: 'تنزيل المنتج', en: 'Download product' },
+    searchResultsTitle: { fa: 'نتایج جستجو', ar: 'نتائج البحث', en: 'Search results' },
+    searchFor: { fa: 'جستجو برای:', ar: 'البحث عن:', en: 'Search for:' },
+    searchNoResults: { fa: 'موردی پیدا نشد. واژهٔ دیگری را جستجو کنید.', ar: 'لم يتم العثور على نتائج. جرّب كلمة أخرى.', en: 'No results found. Try another search term.' },
+    readMore: { fa: 'ادامه مطلب', ar: 'اقرأ المزيد', en: 'Read more' },
     accountTitle: { fa: 'حساب کاربری', ar: 'الحساب', en: 'Account' },
     navAdminPrices: { fa: 'مدیریت قیمت‌ها', ar: 'إدارة الأسعار', en: 'Price Manager' },
     language: { fa: 'زبان', ar: 'اللغة', en: 'Language' },
@@ -88,6 +98,25 @@
       en: 'ESMAIRO apps for Windows and mobile with direct download and install guides.'
     },
     installEyebrow: { fa: 'راهنمای کامل', ar: 'دليل كامل', en: 'Complete Guide' },
+    installSelectPlatform: { fa: 'مسیر موردنیاز را انتخاب کنید تا آموزش اختصاصی آن نمایش داده شود.', ar: 'اختر المسار لعرض دليل التثبيت الخاص به.', en: 'Choose a platform to view its dedicated installation guide.' },
+    installWpTitle: { fa: 'WordPress', ar: 'ووردبريس', en: 'WordPress' },
+    installAndroidTitle: { fa: 'Android', ar: 'أندرويد', en: 'Android' },
+    installWindowsTitle: { fa: 'Windows', ar: 'ويندوز', en: 'Windows' },
+    installTitle_wordpress: { fa: 'نصب پوسته در WordPress', ar: 'تثبيت قالب ووردبريس', en: 'Install a WordPress theme' },
+    installTitle_android: { fa: 'نصب برنامه در Android', ar: 'تثبيت تطبيق أندرويد', en: 'Install an Android app' },
+    installTitle_windows: { fa: 'نصب برنامه در Windows', ar: 'تثبيت تطبيق ويندوز', en: 'Install a Windows app' },
+    installWp1: { fa: 'فایل ZIP قالب را دریافت و ذخیره کنید.', ar: 'نزّل ملف القالب ZIP واحفظه.', en: 'Download and save the theme ZIP file.' },
+    installWp2: { fa: 'وارد پیشخوان وردپرس شوید.', ar: 'سجّل الدخول إلى لوحة تحكم ووردبريس.', en: 'Sign in to the WordPress dashboard.' },
+    installWp3: { fa: 'از نمایش ← پوسته‌ها ← افزودن، فایل ZIP را بارگذاری کنید.', ar: 'من المظهر ← القوالب ← أضف جديداً، ارفع ملف ZIP.', en: 'Go to Appearance → Themes → Add New and upload the ZIP.' },
+    installWp4: { fa: 'پوسته را فعال و صفحات سایت را بررسی کنید.', ar: 'فعّل القالب وتحقق من صفحات الموقع.', en: 'Activate the theme and review your site pages.' },
+    guideAndroid1: { fa: 'فایل نصب را فقط از منبع رسمی دریافت کنید.', ar: 'نزّل ملف التثبيت من مصدر رسمي فقط.', en: 'Download the installer only from an official source.' },
+    guideAndroid2: { fa: 'فایل APK را از اعلان دانلود یا پوشهٔ دریافت‌ها باز کنید.', ar: 'افتح ملف APK من الإشعار أو مجلد التنزيلات.', en: 'Open the APK from the download notification or Downloads folder.' },
+    guideAndroid3: { fa: 'نام برنامه و مجوزهای درخواست‌شده را بررسی و نصب را تأیید کنید.', ar: 'تحقق من اسم التطبيق والأذونات ثم أكّد التثبيت.', en: 'Verify the app name and requested permissions, then confirm installation.' },
+    guideAndroid4: { fa: 'پس از اتمام نصب، برنامه را اجرا کنید.', ar: 'بعد اكتمال التثبيت، افتح التطبيق.', en: 'When installation finishes, open the app.' },
+    guideWindows1: { fa: 'نصب‌کننده را فقط از منبع رسمی دریافت کنید.', ar: 'نزّل برنامج التثبيت من مصدر رسمي فقط.', en: 'Download the installer only from an official source.' },
+    guideWindows2: { fa: 'پوشهٔ دریافت‌ها را باز و فایل را بررسی کنید.', ar: 'افتح مجلد التنزيلات وتحقق من الملف.', en: 'Open Downloads and verify the file.' },
+    guideWindows3: { fa: 'نصب‌کننده را اجرا و پیام امنیتی را بررسی کنید؛ محافظت را خاموش نکنید.', ar: 'شغّل المثبّت واقرأ تنبيه الأمان؛ لا تعطّل الحماية.', en: 'Run the installer and review security prompts; do not disable protection.' },
+    guideWindows4: { fa: 'مراحل نصب را کامل و برنامه را از منوی Start اجرا کنید.', ar: 'أكمل خطوات التثبيت وشغّل التطبيق من قائمة ابدأ.', en: 'Complete setup and launch the app from the Start menu.' },
     installHeroSub: {
       fa: 'راهنمای نصب قالب‌ها در وردپرس و نصب برنامه‌ها در ویندوز و اندروید.',
       ar: 'دليل تثبيت القوالب في ووردبريس وتثبيت التطبيقات على ويندوز وأندرويد.',
@@ -177,6 +206,23 @@
     cartEmpty: { fa: 'سبد خرید شما خالی است.', ar: 'سلة الشراء فارغة.', en: 'Your cart is empty.' },
     cartTotal: { fa: 'جمع کل', ar: 'المجموع', en: 'Total' },
     previewTitle: { fa: 'پیش‌نمایش قالب', ar: 'معاينة القالب', en: 'Template Preview' },
+    communityLabel: { fa: 'گفت‌وگو', ar: 'المجتمع', en: 'Community' },
+    reviewsModerated: { fa: 'نظرها پس از بررسی مدیر نمایش داده می‌شوند.', ar: 'تظهر المراجعات بعد مراجعة المدير.', en: 'Reviews are shown after moderation.' },
+    reviewsClosed: { fa: 'دیدگاه‌های این محصول بسته شده‌اند.', ar: 'التعليقات على هذا المنتج مغلقة.', en: 'Comments for this product are closed.' },
+    ratingTitle: { fa: 'امتیاز قالب', ar: 'تقييم القالب', en: 'Theme rating' },
+    previewBadge: { fa: 'پیش‌نمایش ESMAIRO', ar: 'معاينة ESMAIRO', en: 'ESMAIRO Preview' },
+    previewControls: { fa: 'تنظیمات پیش‌نمایش', ar: 'إعدادات المعاينة', en: 'Preview controls' },
+    deviceSize: { fa: 'اندازه دستگاه', ar: 'حجم الجهاز', en: 'Device size' },
+    textDirection: { fa: 'جهت متن', ar: 'اتجاه النص', en: 'Text direction' },
+    colorScheme: { fa: 'رنگ‌بندی', ar: 'نظام الألوان', en: 'Color scheme' },
+    addToCart: { fa: 'افزودن به سبد خرید', ar: 'أضف إلى السلة', en: 'Add to cart' },
+    detailPreviewTitle: { fa: 'پیش‌نمایش تعاملی', ar: 'معاينة تفاعلية', en: 'Interactive preview' },
+    previewDescription: { fa: 'پیش‌نمایش را در اندازه‌های مختلف، راست‌چین یا چپ‌چین و تم روشن یا تیره امتحان کنید.', ar: 'جرّب المعاينة بأحجام واتجاهات وأوضاع ألوان مختلفة.', en: 'Try the preview at different sizes, text directions and color themes.' },
+    sizeDesktop: { fa: 'دسکتاپ', ar: 'سطح المكتب', en: 'Desktop' },
+    sizeTablet: { fa: 'تبلت', ar: 'جهاز لوحي', en: 'Tablet' },
+    sizeMobile: { fa: 'موبایل', ar: 'الهاتف', en: 'Mobile' },
+    optLight: { fa: 'روشن', ar: 'فاتح', en: 'Light' },
+    optDark: { fa: 'تاریک', ar: 'داكن', en: 'Dark' },
     noResults: { fa: 'قالبی پیدا نشد.', ar: 'لم يتم العثور على قوالب.', en: 'No templates found.' },
     backCategories: { fa: '↩ دسته‌بندی‌ها', ar: '↩ التصنيفات', en: '← Categories' },
     viewTemplatesArrow: { fa: 'مشاهده قالب‌ها ←', ar: 'عرض القوالب ←', en: 'View templates →' },
@@ -252,6 +298,10 @@
       var txt = tr(el.getAttribute('data-i18n-alt'));
       if (txt) el.setAttribute('alt', txt);
     });
+    document.querySelectorAll('[data-i18n-alt-fa]').forEach(function (el) {
+      var txt = el.getAttribute('data-i18n-alt-' + lang) || el.getAttribute('data-i18n-alt-fa');
+      if (txt !== null) el.setAttribute('alt', txt);
+    });
     document.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) {
       var txt = tr(el.getAttribute('data-i18n-aria-label'));
       if (txt) el.setAttribute('aria-label', txt);
@@ -264,7 +314,26 @@
       var badge = el.parentNode.querySelector('[data-esm-discount-badge]');
       if (badge) { badge.textContent = '−' + new Intl.NumberFormat(state.lang === 'fa' ? 'fa-IR' : state.lang === 'ar' ? 'ar-SA' : 'en-US').format(product.discountPercent) + '%'; badge.hidden = !product.discountPercent; }
     });
+    localizeProductReviews(lang);
     localizePageNumbers();
+  }
+
+  function localizeProductReviews(lang) {
+    var t = {
+      fa: { reply: 'تجربه‌تان را با دیگران به‌اشتراک بگذارید', notes: 'ایمیل شما منتشر نمی‌شود. نظرها پس از تأیید مدیر نمایش داده می‌شوند.', comment: 'دیدگاه شما', author: 'نام', email: 'ایمیل (منتشر نمی‌شود)', rating: 'امتیاز شما', ratingHint: 'برای ثبت نظر، امتیاز را هم انتخاب کنید.', submit: 'ثبت نظر و امتیاز', closed: 'دیدگاه‌های این محصول بسته شده‌اند.', heading: 'نظرها پس از بررسی مدیر نمایش داده می‌شوند.' },
+      ar: { reply: 'شارك تجربتك مع الآخرين', notes: 'لن يظهر بريدك الإلكتروني. تُعرض التعليقات بعد موافقة المدير.', comment: 'تعليقك', author: 'الاسم', email: 'البريد الإلكتروني (لن يُنشر)', rating: 'تقييمك', ratingHint: 'اختر تقييماً لإرسال تعليقك.', submit: 'إرسال التقييم والتعليق', closed: 'التعليقات على هذا المنتج مغلقة.', heading: 'تظهر التعليقات بعد مراجعة المدير.' },
+      en: { reply: 'Share your experience with others', notes: 'Your email will not be published. Reviews appear after moderation.', comment: 'Your review', author: 'Name', email: 'Email (not published)', rating: 'Your rating', ratingHint: 'Choose a rating to submit your review.', submit: 'Submit review and rating', closed: 'Comments for this product are closed.', heading: 'Reviews appear after moderation.' }
+    }[lang] || null;
+    if (!t) return;
+    var setText=function(sel,text){var el=document.querySelector(sel);if(el)el.textContent=text;};
+    var reply=document.querySelector('#reply-title');if(reply){if(reply.firstChild&&reply.firstChild.nodeType===3)reply.firstChild.nodeValue=t.reply+' ';else reply.insertBefore(document.createTextNode(t.reply+' '),reply.firstChild);}
+    setText('.comment-notes',t.notes);setText('.comment-form-comment label',t.comment);setText('.comment-form-author label',t.author);setText('.comment-form-email label',t.email);setText('.comment-form-rating legend',t.rating);setText('.comment-form-rating small',t.ratingHint);setText('#submit',t.submit);setText('.esm-comments-heading .esm-muted',t.heading);
+    var ta=document.querySelector('#comment');if(ta)ta.setAttribute('placeholder',t.comment+'…');
+    var closed=document.querySelector('.esm-comments-shell > .esm-muted');if(closed)closed.textContent=t.closed;
+    document.querySelectorAll('[data-comment-count]').forEach(function(el){var n=Number(el.getAttribute('data-comment-count'))||0;var count=new Intl.NumberFormat(lang==='fa'?'fa-IR':lang==='ar'?'ar-SA':'en-US').format(n);el.textContent=lang==='en'?(count+(n===1?' review':' reviews')):lang==='ar'?(count+' مراجعة'):(count+' دیدگاه');});
+    document.querySelectorAll('[data-rating-value]').forEach(function(el){var n=el.getAttribute('data-rating-value');el.textContent=lang==='en'?(n+' of 5 stars'):lang==='ar'?(n+' من 5 نجوم'):(n+' از ۵ ستاره');});
+    document.querySelectorAll('.nav-previous a').forEach(function(el){el.textContent=lang==='en'?'Older reviews':lang==='ar'?'المراجعات الأقدم':'نظرهای قدیمی‌تر';});
+    document.querySelectorAll('.nav-next a').forEach(function(el){el.textContent=lang==='en'?'Newer reviews':lang==='ar'?'المراجعات الأحدث':'نظرهای جدیدتر';});
   }
 
   function applySettings() {
@@ -272,6 +341,7 @@
     var isDark = state.theme === 'dark' || (state.theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     root.lang = state.lang;
     root.dir = state.lang === 'en' ? 'ltr' : 'rtl';
+    document.body && document.body.setAttribute('dir', root.dir);
     root.classList.toggle('dark', isDark);
     root.dataset.density = state.compact ? 'compact' : 'comfortable';
     root.dataset.anim = state.animations ? 'on' : 'off';
@@ -742,6 +812,9 @@
         return;
       }
       if (!t.closest('.esm-lang-wrap') && langMenu) langMenu.classList.remove('open');
+
+      var guideChoice = t.closest('[data-install-choice]');
+      if (guideChoice) { var choice=guideChoice.getAttribute('data-install-choice'); document.querySelectorAll('[data-install-choice]').forEach(function(b){b.classList.toggle('is-active',b===guideChoice);}); document.querySelectorAll('[data-install-panel]').forEach(function(panel){panel.hidden=panel.getAttribute('data-install-panel')!==choice;}); return; }
 
       var pickLang = t.closest('[data-esm-pick-lang]');
       if (pickLang) {
