@@ -84,6 +84,41 @@ function esmairo_starter_page_map() {
     return is_array( $map ) ? $map : array();
 }
 
+function esmairo_starter_asset_data( $demo_slug ) {
+    $demos = esmairo_starter_templates();
+    if ( ! isset( $demos[ $demo_slug ] ) ) return array( 'url' => '', 'id' => 0 );
+    $media = get_option( 'esmairo_starter_media_map', array() );
+    $attachment_id = isset( $media[ $demo_slug ] ) ? (int) $media[ $demo_slug ] : 0;
+    $attachment_url = $attachment_id ? wp_get_attachment_url( $attachment_id ) : false;
+    if ( $attachment_url ) return array( 'url' => $attachment_url, 'id' => $attachment_id );
+    return array( 'url' => get_template_directory_uri() . '/assets/images/demos/' . $demos[ $demo_slug ]['asset'], 'id' => 0 );
+}
+
+function esmairo_starter_import_demo_image( $demo_slug ) {
+    $demos = esmairo_starter_templates();
+    if ( ! isset( $demos[ $demo_slug ] ) ) return new WP_Error( 'invalid_demo_asset', __( 'The selected design artwork was not found.', 'esmairo' ) );
+    $media = get_option( 'esmairo_starter_media_map', array() );
+    if ( ! empty( $media[ $demo_slug ] ) && get_post( (int) $media[ $demo_slug ] ) ) return (int) $media[ $demo_slug ];
+    $source = get_template_directory() . '/assets/images/demos/' . $demos[ $demo_slug ]['asset'];
+    if ( ! is_readable( $source ) ) return new WP_Error( 'missing_demo_asset', __( 'A bundled demo image is missing.', 'esmairo' ) );
+    $svg = file_get_contents( $source );
+    if ( false === $svg || ! preg_match( '/^\\s*<svg\\b/i', $svg ) || preg_match( '/<script\\b|\\bon[a-z]+\\s*=|(?:href|src)\\s*=\\s*[\"\\\']\\s*(?:https?:|javascript:|data:)/i', $svg ) ) {
+        return new WP_Error( 'unsafe_demo_asset', __( 'A bundled demo image failed its safety check.', 'esmairo' ) );
+    }
+    $allow_bundled_svg = function ( $mimes ) { if ( current_user_can( 'manage_options' ) ) $mimes['svg'] = 'image/svg+xml'; return $mimes; };
+    add_filter( 'upload_mimes', $allow_bundled_svg );
+    $upload = wp_upload_bits( 'esmairo-' . sanitize_file_name( $demo_slug ) . '.svg', null, $svg );
+    remove_filter( 'upload_mimes', $allow_bundled_svg );
+    if ( ! empty( $upload['error'] ) ) return new WP_Error( 'demo_image_upload_failed', $upload['error'] );
+    $attachment_id = wp_insert_attachment( array( 'post_mime_type' => 'image/svg+xml', 'post_title' => $demos[ $demo_slug ]['locales']['en']['name'] . ' Demo Artwork', 'post_status' => 'inherit', 'post_content' => '' ), $upload['file'], 0, true );
+    if ( is_wp_error( $attachment_id ) ) { if ( file_exists( $upload['file'] ) ) wp_delete_file( $upload['file'] ); return $attachment_id; }
+    update_post_meta( $attachment_id, '_wp_attachment_image_alt', $demos[ $demo_slug ]['locales']['en']['name'] . ' original demo artwork' );
+    update_post_meta( $attachment_id, '_esmairo_starter_demo', $demo_slug );
+    $media[ $demo_slug ] = (int) $attachment_id;
+    update_option( 'esmairo_starter_media_map', $media, false );
+    return (int) $attachment_id;
+}
+
 function esmairo_starter_translation_url( $lang ) {
     $lang = in_array( $lang, array( 'en', 'fa', 'ar' ), true ) ? $lang : 'en';
     $demo = esmairo_starter_demo();
@@ -103,7 +138,8 @@ function esmairo_starter_page_content( $demo_slug, $lang, $page_key ) {
     if ( ! isset( $demos[ $demo_slug ] ) || ! isset( $demos[ $demo_slug ]['locales'][ $lang ] ) ) return '';
     $demo = $demos[ $demo_slug ];
     $copy = $demo['locales'][ $lang ];
-    $asset = esc_url( get_template_directory_uri() . '/assets/images/demos/' . $demo['asset'] );
+    $asset_data = esmairo_starter_asset_data( $demo_slug );
+    $asset = esc_url( $asset_data['url'] );
     $cards_html = function ( $cards ) {
         $html = '<div class="esd-cards">';
         foreach ( (array) $cards as $i => $card ) {
@@ -142,7 +178,8 @@ function esmairo_starter_elementor_data( $demo_slug, $lang, $page_key ) {
     if ( ! isset( $demos[ $demo_slug ]['locales'][ $lang ] ) ) return array();
     $demo = $demos[ $demo_slug ];
     $copy = $demo['locales'][ $lang ];
-    $asset = get_template_directory_uri() . '/assets/images/demos/' . $demo['asset'];
+    $asset_data = esmairo_starter_asset_data( $demo_slug );
+    $asset = $asset_data['url'];
     $blocks = array();
     $id = function ( $suffix ) use ( $demo_slug, $lang, $page_key ) { return substr( md5( $demo_slug . '|' . $lang . '|' . $page_key . '|' . $suffix ), 0, 8 ); };
     $widget = function ( $type, $settings, $suffix ) use ( $id ) { return array( 'id' => $id( $suffix ), 'elType' => 'widget', 'widgetType' => $type, 'settings' => $settings, 'elements' => array() ); };
@@ -150,7 +187,7 @@ function esmairo_starter_elementor_data( $demo_slug, $lang, $page_key ) {
         $widget( 'heading', array( 'title' => $copy['hero'], 'header_size' => 'h1', 'css_classes' => 'esd-elementor-title' ), 'hero-heading' ),
         $widget( 'text-editor', array( 'editor' => '<p>' . esc_html( $copy['intro'] ) . '</p>' ), 'hero-copy' ),
         $widget( 'button', array( 'text' => $copy['cta'], 'link' => array( 'url' => '#esd-sections' ), 'button_type' => 'info' ), 'hero-button' ),
-        $widget( 'image', array( 'image' => array( 'url' => $asset, 'id' => 0 ), 'image_size' => 'full', 'css_classes' => 'esd-elementor-art' ), 'hero-image' ),
+        $widget( 'image', array( 'image' => array( 'url' => $asset, 'id' => $asset_data['id'] ), 'image_size' => 'full', 'css_classes' => 'esd-elementor-art' ), 'hero-image' ),
     ) );
     if ( 'contact' === $page_key ) {
         $contact_html = do_shortcode( esmairo_starter_page_content( $demo_slug, $lang, 'contact' ) );
@@ -213,6 +250,8 @@ function esmairo_starter_import( $slug, $mode ) {
     $demos = esmairo_starter_templates();
     if ( ! isset( $demos[ $slug ] ) ) return new WP_Error( 'invalid_demo', __( 'The selected starter design is not available.', 'esmairo' ) );
     if ( ! in_array( $mode, array( 'merge', 'replace' ), true ) ) $mode = 'merge';
+    $image_id = esmairo_starter_import_demo_image( $slug );
+    if ( is_wp_error( $image_id ) ) return $image_id;
     $old_demo = get_theme_mod( 'esmairo_active_starter_demo', '' );
     if ( 'replace' === $mode && $old_demo ) {
         $old_ids = get_posts( array( 'post_type' => 'page', 'post_status' => array( 'publish', 'draft', 'private', 'pending' ), 'numberposts' => 300, 'fields' => 'ids', 'meta_key' => '_esmairo_starter_demo', 'meta_value' => $old_demo ) );
@@ -237,6 +276,7 @@ function esmairo_starter_import( $slug, $mode ) {
                 update_post_meta( $page_id, '_esmairo_starter_demo', $slug );
                 update_post_meta( $page_id, '_esmairo_starter_language', $lang );
                 update_post_meta( $page_id, '_esmairo_starter_key', $key );
+                if ( 'home' === $key ) set_post_thumbnail( $page_id, $image_id );
                 $created_ids[] = (int) $page_id;
                 update_post_meta( $page_id, '_elementor_data', wp_slash( wp_json_encode( esmairo_starter_elementor_data( $slug, $lang, $key ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ) );
                 update_post_meta( $page_id, '_elementor_edit_mode', 'builder' );
