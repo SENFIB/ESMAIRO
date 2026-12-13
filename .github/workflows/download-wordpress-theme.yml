@@ -28,7 +28,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
       - name: Synchronize theme version from VERSION
-        run: node scripts/sync-theme-version.mjs "$GITHUB_RUN_NUMBER"
+        run: node scripts/sync-theme-version.mjs
       - name: Build and verify WordPress theme ZIP
         run: python3 scripts/build-wp-theme-zip.py
       - name: Unpack installable theme for a single-level Actions artifact

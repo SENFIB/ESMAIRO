@@ -6,20 +6,8 @@ if (!/^\d+\.\d+\.\d+$/.test(currentVersion)) {
   throw new Error("VERSION must be a semantic version, for example 2.2.1");
 }
 
-// The checked-in VERSION is the release baseline. On CI, use the workflow run sequence
-// as the patch number, so every new run gets a normal X.Y.Z version (never concatenated).
-// Run 18 starts the 2.2.1 series; later runs become 2.2.2, 2.2.3, and so on.
-const runNumber = process.argv[2];
-let version = currentVersion;
-if (runNumber !== undefined) {
-  if (!/^\d+$/.test(runNumber) || Number(runNumber) < 1 || !Number.isSafeInteger(Number(runNumber))) {
-    throw new Error("Build run number must be a positive safe integer");
-  }
-  const [major, minor, patch] = currentVersion.split(".").map(Number);
-  const buildPatch = Math.max(patch, Number(runNumber) - 15);
-  version = `${major}.${minor}.${buildPatch}`;
-  writeFileSync(versionPath, `${version}\n`);
-}
+// VERSION is the release baseline and stays identical in source, CI, and the ZIP.
+const version = currentVersion;
 
 function update(path, transform) {
   const file = new URL(`../${path}`, import.meta.url);
