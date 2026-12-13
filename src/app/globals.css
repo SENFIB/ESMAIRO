@@ -1,0 +1,424 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ */
+/* Theme tokens (light is default, .dark is applied on <html>)          */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --fs: 16px;
+  --hue: 210;
+  --glass-blur: 24px;
+  --glass-alpha: 0.55;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --font-body: "Estedad", "Shabnam", system-ui, -apple-system, sans-serif;
+  --page-max: 1180px;
+
+  --bg-1: #eef8ff;
+  --bg-2: #d5ecfc;
+  --bg-3: #f7fbff;
+  --text: #0a1c2d;
+  --muted: #557086;
+  --glass-rgb: 255 255 255;
+  --glass-border: rgb(255 255 255 / 0.75);
+  --shadow: 0 24px 60px -24px rgb(14 116 190 / 0.35);
+  --line: rgb(14 116 190 / 0.14);
+  color-scheme: light;
+}
+
+:root.dark {
+  --bg-1: #04070e;
+  --bg-2: #0a1322;
+  --bg-3: #050a13;
+  --text: #eef4fb;
+  --muted: #94a7bd;
+  --glass-rgb: 13 22 38;
+  --glass-border: rgb(148 197 255 / 0.14);
+  --shadow: 0 30px 70px -30px rgb(0 0 0 / 0.85), 0 8px 30px -20px rgb(56 148 255 / 0.35);
+  --line: rgb(148 197 255 / 0.1);
+  color-scheme: dark;
+}
+
+/* Modern dark backdrop: deep navy with soft blue aurora glows */
+.dark body {
+  background:
+    radial-gradient(1000px 600px at 15% -10%, hsl(var(--hue) 100% 55% / 0.22), transparent 60%),
+    radial-gradient(900px 550px at 110% 0%, hsl(calc(var(--hue) + 35) 100% 60% / 0.14), transparent 55%),
+    radial-gradient(800px 600px at 50% 115%, hsl(calc(var(--hue) - 20) 100% 40% / 0.12), transparent 60%),
+    linear-gradient(180deg, var(--bg-3), var(--bg-1) 45%, var(--bg-2));
+}
+
+html {
+  font-size: var(--fs);
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--text);
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 500px at 10% -10%, hsl(var(--hue) 100% 75% / 0.45), transparent 60%),
+    radial-gradient(800px 500px at 110% 10%, hsl(calc(var(--hue) + 25) 100% 70% / 0.35), transparent 60%),
+    linear-gradient(180deg, var(--bg-3), var(--bg-1) 40%, var(--bg-2));
+  background-attachment: fixed;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Animations switch (settings) */
+[data-anim="off"] *,
+[data-anim="off"] *::before,
+[data-anim="off"] *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Component layer: utilities (Tailwind) can always override these.    */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+  /* Glass system */
+  .glass {
+    background: rgb(var(--glass-rgb) / var(--glass-alpha));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow);
+    border-radius: var(--radius);
+  }
+
+  .glass-strong {
+    background: rgb(var(--glass-rgb) / min(1, calc(var(--glass-alpha) + 0.25)));
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.4)) saturate(180%);
+    backdrop-filter: blur(calc(var(--glass-blur) * 1.4)) saturate(180%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow);
+    border-radius: var(--radius);
+  }
+
+  /* Dark glass: gradient hairline + inner highlight for a premium feel */
+  .dark .glass,
+  .dark .glass-strong {
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0) 45%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 0 rgb(0 0 0 / 0.6), var(--shadow);
+    border-color: rgb(148 197 255 / 0.16);
+  }
+
+  .dark .glass-strong {
+    border-color: rgb(148 197 255 / 0.22);
+  }
+
+  .dark .surface {
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0));
+    border-color: rgb(148 197 255 / 0.14);
+  }
+
+  .dark .btn-ghost {
+    background: rgb(255 255 255 / 0.05);
+    border-color: rgb(148 197 255 / 0.22);
+  }
+
+  .dark .btn-ghost:hover {
+    background: rgb(255 255 255 / 0.09);
+  }
+
+  .dark .btn-icon {
+    background: rgb(255 255 255 / 0.05);
+    border-color: rgb(148 197 255 / 0.2);
+  }
+
+  .dark .btn-primary {
+    box-shadow: 0 14px 34px -14px hsl(var(--hue) 100% 55% / 0.85);
+  }
+
+  .dark .field {
+    background: rgb(255 255 255 / 0.04);
+    border-color: rgb(148 197 255 / 0.2);
+  }
+
+  .dark .text-muted {
+    color: #a7b8cc;
+  }
+
+  .dark ::selection {
+    background: hsl(var(--hue) 100% 65% / 0.35);
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    background: rgb(148 197 255 / 0.25);
+  }
+
+  .surface {
+    background: rgb(var(--glass-rgb) / 0.6);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+  }
+
+  .text-muted {
+    color: var(--muted);
+  }
+
+  .accent-text {
+    color: hsl(var(--hue) 92% 42%);
+  }
+
+  .dark .accent-text {
+    color: hsl(var(--hue) 100% 74%);
+  }
+
+  .line {
+    border-color: var(--line);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-sm);
+    padding: 0.7rem 1.1rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, opacity 0.2s;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-primary {
+    color: #fff;
+    background: linear-gradient(135deg, hsl(var(--hue) 98% 64%), hsl(var(--hue) 92% 44%));
+    box-shadow: 0 12px 30px -12px hsl(var(--hue) 95% 50% / 0.7);
+  }
+
+  .btn-ghost {
+    color: var(--text);
+    background: rgb(var(--glass-rgb) / 0.5);
+    border: 1px solid var(--glass-border);
+  }
+
+  .btn-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    background: rgb(var(--glass-rgb) / 0.5);
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .btn-icon:hover {
+    transform: translateY(-1px);
+  }
+
+  /* Fields */
+  .field {
+    width: 100%;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--glass-border);
+    background: rgb(var(--glass-rgb) / 0.55);
+    padding: 0.75rem 0.95rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .field:focus {
+    border-color: hsl(var(--hue) 95% 55%);
+    box-shadow: 0 0 0 4px hsl(var(--hue) 95% 55% / 0.2);
+  }
+
+  textarea.field {
+    min-height: 9rem;
+    resize: vertical;
+  }
+
+  /* Range slider */
+  /* Sliders are always laid out LTR so the fill follows the thumb in RTL too. */
+  .range {
+    direction: ltr;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      hsl(var(--hue) 95% 60%) var(--p, 50%),
+      rgb(128 160 190 / 0.3) var(--p, 50%)
+    );
+    outline: none;
+    cursor: pointer;
+  }
+
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid hsl(var(--hue) 95% 50%);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
+  }
+
+  .range::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid hsl(var(--hue) 95% 50%);
+  }
+
+  /* Toggle switch */
+  .switch {
+    position: relative;
+    width: 3rem;
+    height: 1.7rem;
+    border-radius: 999px;
+    background: rgb(128 160 190 / 0.4);
+    transition: background-color 0.2s;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 0.2rem;
+    inset-inline-start: 0.2rem;
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+    transition: inset-inline-start 0.2s;
+  }
+
+  .switch[aria-checked="true"] {
+    background: linear-gradient(135deg, hsl(var(--hue) 98% 64%), hsl(var(--hue) 92% 44%));
+  }
+
+  .switch[aria-checked="true"]::after {
+    inset-inline-start: calc(100% - 1.5rem);
+  }
+
+  /* Page width: "full" takes the whole screen, "modern" is centered */
+  .page-w {
+    width: min(var(--page-max, 100%), calc(100% - 1.5rem));
+    max-width: 100%;
+    margin-inline: auto;
+    min-width: 0;
+  }
+
+  /* Keep media and long text from pushing layouts sideways */
+  main img,
+  main video,
+  main svg {
+    max-width: 100%;
+  }
+
+  main * {
+    min-width: 0;
+  }
+
+  /* Density */
+  .section-y {
+    padding-block: 4rem;
+  }
+
+  .card-pad {
+    padding: 1.5rem;
+  }
+
+  [data-density="compact"] .section-y {
+    padding-block: 2rem;
+  }
+
+  [data-density="compact"] .card-pad {
+    padding: 1rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                               */
+/* ------------------------------------------------------------------ */
+
+.animate-float {
+  animation: float 8s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease both;
+}
+
+.mega-enter {
+  animation: fadeIn 0.2s ease both;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+::selection {
+  background: hsl(var(--hue) 95% 60% / 0.3);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(120 160 200 / 0.4);
+  border-radius: 999px;
+}

@@ -1,0 +1,762 @@
+(function () {
+  var KEY = 'esmairo-wp-settings-v4';
+  var CART_KEY = 'esmairo-wp-cart-v1';
+  var DEFAULTS = {
+    theme: 'light',
+    lang: 'fa',
+    width: 'modern',
+    font: 'estedad',
+    calendar: 'auto',
+    fontScale: 50,
+    glassBlur: 60,
+    glassOpacity: 58,
+    radius: 50,
+    hue: 50,
+    compact: true,
+    animations: true,
+    showClock: true
+  };
+  var PRESETS = {
+    soft: { glassBlur: 40, glassOpacity: 35, radius: 45, fontScale: 45 },
+    balanced: { glassBlur: 60, glassOpacity: 58, radius: 50, fontScale: 50 },
+    strong: { glassBlur: 90, glassOpacity: 80, radius: 65, fontScale: 55 }
+  };
+
+  /* Complete 3-language dictionary covering EVERY static & dynamic string (including .esm-hero) */
+  var I18N = {
+    brandSub: { fa: 'قالب و برنامه‌ها', ar: 'القوالب والتطبيقات', en: 'Themes & Apps' },
+    navHome: { fa: 'خانه', ar: 'الرئيسية', en: 'Home' },
+    navProducts: { fa: 'محصولات', ar: 'المنتجات', en: 'Products' },
+    navCategories: { fa: 'دسته‌بندی', ar: 'التصنيفات', en: 'Categories' },
+    navInstall: { fa: 'آموزش نصب', ar: 'دليل التثبيت', en: 'Install Guide' },
+    navContact: { fa: 'تماس با ما', ar: 'اتصل بنا', en: 'Contact' },
+    navAdminPrices: { fa: 'مدیریت قیمت‌ها', ar: 'إدارة الأسعار', en: 'Price Manager' },
+    language: { fa: 'زبان', ar: 'اللغة', en: 'Language' },
+    toggleTheme: { fa: 'تغییر تم', ar: 'تبديل السمة', en: 'Toggle theme' },
+    templates: { fa: 'قالب‌ها', ar: 'القوالب', en: 'Templates' },
+    apps: { fa: 'برنامه‌ها', ar: 'التطبيقات', en: 'Apps' },
+    megaTplDesc: {
+      fa: 'مشاهده، پیش‌نمایش و دانلود قالب‌های آماده برای هر کسب‌وکار.',
+      ar: 'تصفّح ومعاينة وتنزيل قوالب جاهزة لكل نشاط تجاري.',
+      en: 'Browse, preview and download ready-made themes for every business.'
+    },
+    megaAppsDesc: {
+      fa: 'برنامه‌های ویندوز و موبایل ESMAIRO با راهنمای نصب تصویری.',
+      ar: 'تطبيقات ويندوز والهواتف من ESMAIRO مع دليل تثبيت مصور.',
+      en: 'ESMAIRO apps for Windows and mobile with visual install guides.'
+    },
+    heroSubtitle: {
+      fa: 'قالب‌های وردپرسی آماده برای هر کسب‌وکار و برنامه‌های کاربردی ویندوز و موبایل.',
+      ar: 'قوالب ووردبريس جاهزة لكل نشاط وتطبيقات عملية لويندوز والهواتف.',
+      en: 'Ready-made WordPress themes for every business and practical apps for Windows & mobile.'
+    },
+    heroCtaTemplates: { fa: 'مشاهده قالب‌ها', ar: 'استعرض القوالب', en: 'Browse Templates' },
+    heroAdminBtn: { fa: 'مدیریت قیمت‌ها (ادمین)', ar: 'إدارة الأسعار (مدير)', en: 'Manage Prices (Admin)' },
+    statTemplates: { fa: 'قالب آماده', ar: 'قالب جاهز', en: 'Ready Templates' },
+    statApps: { fa: 'برنامه', ar: 'تطبيقات', en: 'Apps' },
+    statLangs: { fa: 'زبان', ar: 'لغات', en: 'Languages' },
+    statCategories: { fa: 'دسته‌بندی', ar: 'تصنيفات', en: 'Categories' },
+    productLinesTitle: { fa: 'محصولات ESMAIRO', ar: 'منتجات ESMAIRO', en: 'ESMAIRO Products' },
+    lineWpThemes: { fa: 'قالب وردپرس', ar: 'قوالب ووردبريس', en: 'WordPress Themes' },
+    lineWpDesc: {
+      fa: 'بیش از دویست قالب آماده برای هر کسب‌وکار، با پیش‌نمایش زنده، راهنمای نصب اختصاصی و دانلود مستقیم.',
+      ar: 'أكثر من مئتي قالب جاهز لكل نشاط، مع معاينة مباشرة ودليل تثبيت خاص وتنزيل مباشر.',
+      en: 'Over 200 ready-made themes for every business, with live preview, install guide and direct download.'
+    },
+    lineAppsDesc: {
+      fa: 'برنامه‌های ویندوز و موبایل ESMAIRO با دانلود مستقیم و راهنمای نصب تصویری.',
+      ar: 'تطبيقات ويندوز والهواتف من ESMAIRO بتنزيل مباشر ودليل تثبيت مصور.',
+      en: 'ESMAIRO Windows and mobile apps with direct download and visual install guides.'
+    },
+    viewAllArrow: { fa: 'مشاهده همه ←', ar: 'عرض الكل ←', en: 'View all →' },
+    featuredTitle: { fa: 'قالب‌های ویژه', ar: 'القوالب المميزة', en: 'Featured Templates' },
+    categoriesTitle: { fa: 'دسته‌بندی‌ها', ar: 'التصنيفات', en: 'Categories' },
+    winAndAndroid: { fa: 'ویندوز و اندروید', ar: 'ويندوز وأندرويد', en: 'Windows & Android' },
+    backHome: { fa: '↩ بازگشت به خانه', ar: '↩ العودة للرئيسية', en: '← Back to Home' },
+    backHomeSimple: { fa: 'بازگشت به خانه', ar: 'العودة للرئيسية', en: 'Back to Home' },
+    readyTemplatesTitle: { fa: 'قالب‌های آماده', ar: 'القوالب الجاهزة', en: 'Ready Templates' },
+    readyTemplatesSub: {
+      fa: 'قالب‌های آماده برای هر کسب‌وکار با نام، پیش‌نمایش زنده و دانلود مستقیم.',
+      ar: 'قوالب جاهزة لكل نشاط مع معاينة مباشرة وتنزيل فوري.',
+      en: 'Ready-made themes for every business with live preview and instant download.'
+    },
+    searchTemplatesPlaceholder: { fa: 'جستجوی قالب...', ar: 'ابحث عن قالب...', en: 'Search templates...' },
+    loadMore: { fa: 'نمایش قالب‌های بیشتر', ar: 'عرض المزيد من القوالب', en: 'Load more templates' },
+    appsHeroSub: {
+      fa: 'برنامه‌های ویندوز و موبایل ESMAIRO با دانلود مستقیم و راهنمای نصب.',
+      ar: 'تطبيقات ويندوز والهواتف من ESMAIRO بتنزيل مباشر ودليل تثبيت.',
+      en: 'ESMAIRO apps for Windows and mobile with direct download and install guides.'
+    },
+    installEyebrow: { fa: 'راهنمای کامل', ar: 'دليل كامل', en: 'Complete Guide' },
+    installHeroSub: {
+      fa: 'راهنمای نصب قالب‌ها در وردپرس و نصب برنامه‌ها در ویندوز و اندروید.',
+      ar: 'دليل تثبيت القوالب في ووردبريس وتثبيت التطبيقات على ويندوز وأندرويد.',
+      en: 'Guide for installing themes on WordPress and apps on Windows & Android.'
+    },
+    installWpTitle: { fa: '۱. نصب قالب روی وردپرس', ar: '١. تثبيت القالب على ووردبريس', en: '1. Install Theme on WordPress' },
+    installWp1: { fa: 'فایل ZIP قالب را بدون استخراج ذخیره کنید.', ar: 'احفظ ملف ZIP للقالب دون فك الضغط.', en: 'Keep the template ZIP file without extracting it.' },
+    installWp2: { fa: 'در پیشخوان وردپرس به نمایش > پوسته‌ها > افزودن > بارگذاری پوسته بروید.', ar: 'من لوحة ووردبريس اذهب إلى المظهر > السمات > إضافة > رفع سمة.', en: 'In WordPress go to Appearance > Themes > Add New > Upload Theme.' },
+    installWp3: { fa: 'فایل ZIP را بارگذاری، نصب و فعال کنید.', ar: 'ارفع ملف ZIP ثم ثبّته وفعّله.', en: 'Upload the ZIP file, install and activate it.' },
+    installWp4: { fa: 'از مسیر نمایش > سفارشی‌سازی اطلاعات کسب‌وکار را وارد کنید یا با المنتور ویرایش کنید.', ar: 'من المظهر > تخصيص أدخل بيانات عملك أو حرّر الصفحات عبر Elementor.', en: 'Enter your business details in Appearance > Customize or edit visually with Elementor.' },
+    installAppsTitle: { fa: '۲. نصب برنامه‌ها (ویندوز و اندروید)', ar: '٢. تثبيت التطبيقات (ويندوز وأندرويد)', en: '2. Install Apps (Windows & Android)' },
+    installWinStep: {
+      fa: 'ویندوز: اگر Smart App Control نصب را متوقف کرد، از Windows Security > App & browser control > Smart App Control آن را موقتاً Off کنید و نصب را اجرا کنید.',
+      ar: 'ويندوز: إذا أوقف Smart App Control التثبيت، أوقفه مؤقتاً من Windows Security > App & browser control > Smart App Control ثم أعد التشغيل.',
+      en: 'Windows: If Smart App Control blocks setup, temporarily switch it Off in Windows Security > App & browser control > Smart App Control, then run the installer.'
+    },
+    installAndStep: {
+      fa: 'اندروید: اجازه‌ی نصب از منبع ناشناس را بدهید و در صورت مسدود شدن، Google Play Protect را موقتاً خاموش کنید.',
+      ar: 'أندرويد: فعّل التثبيت من مصادر غير معروفة، وإذا منع Google Play Protect التثبيت فأوقفه مؤقتاً.',
+      en: 'Android: Allow installs from unknown sources and temporarily disable Google Play Protect if blocked.'
+    },
+    supportTitle: { fa: 'پشتیبانی', ar: 'الدعم', en: 'Support' },
+    contactHeroSub: {
+      fa: 'آدرس ایمیل خود را وارد کنید و روی دکمه ارسال بزنید.',
+      ar: 'أدخل بريدك الإلكتروني واضغط على زر الإرسال.',
+      en: 'Enter your email address and click Send.'
+    },
+    emailLabel: { fa: 'آدرس ایمیل', ar: 'البريد الإلكتروني', en: 'Email Address' },
+    emailPlaceholder: { fa: 'آدرس ایمیل خود را وارد کنید...', ar: 'أدخل بريدك الإلكتروني...', en: 'Enter your email address...' },
+    sendBtn: { fa: 'ارسال', ar: 'إرسال', en: 'Send' },
+    sending: { fa: 'در حال ارسال...', ar: 'جارٍ الإرسال...', en: 'Sending...' },
+    sentOk: { fa: 'ایمیل شما با موفقیت ارسال شد.', ar: 'تم إرسال بريدك بنجاح.', en: 'Your email was sent successfully.' },
+    sentFail: { fa: 'ارسال انجام نشد. لطفاً دوباره تلاش کنید.', ar: 'تعذّر الإرسال. حاول مرة أخرى.', en: 'Sending failed. Please try again.' },
+    footerAbout: {
+      fa: 'قالب‌های وردپرسی و برنامه‌های کاربردی ESMAIRO.',
+      ar: 'قوالب ووردبريس وتطبيقات عملية من ESMAIRO.',
+      en: 'WordPress themes and practical applications by ESMAIRO.'
+    },
+    quickLinks: { fa: 'دسترسی سریع', ar: 'روابط سريعة', en: 'Quick Links' },
+    footerSupportHint: {
+      fa: 'برای ارتباط و ثبت درخواست از فرم تماس استفاده کنید.',
+      ar: 'للتواصل وتقديم الطلب استخدم نموذج الاتصال.',
+      en: 'Use the contact form to reach us or submit a request.'
+    },
+    footerRights: { fa: 'تمام حقوق محفوظ است.', ar: 'جميع الحقوق محفوظة.', en: 'All rights reserved.' },
+    settingsTitle: { fa: 'تنظیمات ظاهر', ar: 'إعدادات المظهر', en: 'Appearance Settings' },
+    presetSoft: { fa: 'ملایم', ar: 'هادئ', en: 'Soft' },
+    presetBalanced: { fa: 'متعادل', ar: 'متوازن', en: 'Balanced' },
+    presetStrong: { fa: 'قوی', ar: 'قوي', en: 'Strong' },
+    labelTheme: { fa: 'تم', ar: 'السمة', en: 'Theme' },
+    optLight: { fa: 'روشن', ar: 'فاتح', en: 'Light' },
+    optDark: { fa: 'تاریک', ar: 'داكن', en: 'Dark' },
+    optSystem: { fa: 'خودکار دستگاه', ar: 'تلقائي حسب الجهاز', en: 'System' },
+    labelWidth: { fa: 'پهنای صفحه', ar: 'عرض الصفحة', en: 'Page Width' },
+    optModern: { fa: 'مدرن', ar: 'حديث', en: 'Modern' },
+    optFull: { fa: 'تمام صفحه', ar: 'ملء العرض', en: 'Full Width' },
+    labelFont: { fa: 'فونت', ar: 'الخط', en: 'Font' },
+    fontEstedad: { fa: 'استعداد (Estedad)', ar: 'استعداد (Estedad)', en: 'Estedad' },
+    fontShabnam: { fa: 'شبنم (Shabnam)', ar: 'شبنم (Shabnam)', en: 'Shabnam' },
+    fontSahel: { fa: 'ساحل (Sahel)', ar: 'ساحل (Sahel)', en: 'Sahel' },
+    labelCalendar: { fa: 'تقویم', ar: 'التقويم', en: 'Calendar' },
+    calAuto: { fa: 'خودکار (بر اساس زبان)', ar: 'تلقائي (حسب اللغة)', en: 'Auto (by language)' },
+    calPersian: { fa: 'شمسی', ar: 'شمسي', en: 'Persian (Jalali)' },
+    calHijri: { fa: 'قمری', ar: 'هجري', en: 'Hijri (Islamic)' },
+    calGregory: { fa: 'میلادی', ar: 'ميلادي', en: 'Gregorian' },
+    labelFontScale: { fa: 'اندازه فونت (0–100)', ar: 'حجم الخط (0–100)', en: 'Font Size (0–100)' },
+    labelBlur: { fa: 'محوی شیشه (0–100)', ar: 'ضبابية الزجاج (0–100)', en: 'Glass Blur (0–100)' },
+    labelOpacity: { fa: 'شفافیت شیشه (0–100)', ar: 'شفافية الزجاج (0–100)', en: 'Glass Opacity (0–100)' },
+    labelRadius: { fa: 'گردی گوشه‌ها (0–100)', ar: 'استدارة الزوايا (0–100)', en: 'Corner Radius (0–100)' },
+    labelHue: { fa: 'طیف آبی برند (0–100)', ar: 'لون العلامة (0–100)', en: 'Brand Blue Hue (0–100)' },
+    labelCompact: { fa: 'حالت فشرده', ar: 'الوضع المضغوط', en: 'Compact Mode' },
+    labelAnimations: { fa: 'انیمیشن‌ها', ar: 'الحركات', en: 'Animations' },
+    labelClock: { fa: 'نمایش ساعت در هدر', ar: 'عرض الساعة في الترويسة', en: 'Show Clock in Header' },
+    resetSettings: { fa: 'بازنشانی تنظیمات', ar: 'إعادة ضبط الإعدادات', en: 'Reset Settings' },
+    cartTitle: { fa: 'سبد خرید', ar: 'سلة الشراء', en: 'Cart' },
+    cartEmpty: { fa: 'سبد خرید شما خالی است.', ar: 'سلة الشراء فارغة.', en: 'Your cart is empty.' },
+    cartTotal: { fa: 'جمع کل', ar: 'المجموع', en: 'Total' },
+    previewTitle: { fa: 'پیش‌نمایش قالب', ar: 'معاينة القالب', en: 'Template Preview' },
+    noResults: { fa: 'قالبی پیدا نشد.', ar: 'لم يتم العثور على قوالب.', en: 'No templates found.' },
+    backCategories: { fa: '↩ دسته‌بندی‌ها', ar: '↩ التصنيفات', en: '← Categories' },
+    viewTemplatesArrow: { fa: 'مشاهده قالب‌ها ←', ar: 'عرض القوالب ←', en: 'View templates →' },
+    notFound: { fa: 'صفحه مورد نظر پیدا نشد.', ar: 'الصفحة غير موجودة.', en: 'Page not found.' }
+  };
+
+  function tr(key) {
+    var entry = I18N[key];
+    if (!entry) return '';
+    return entry[state.lang] || entry.fa || entry.en || '';
+  }
+
+  function loadJson(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  var state = Object.assign({}, DEFAULTS, loadJson(KEY, {}));
+  var cart = Array.isArray(loadJson(CART_KEY, [])) ? loadJson(CART_KEY, []) : [];
+
+  function saveState() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} }
+
+  function fontStack(f) {
+    if (f === 'shabnam') return '"Shabnam", "Estedad", system-ui, sans-serif';
+    if (f === 'sahel') return '"Sahel", "Estedad", system-ui, sans-serif';
+    return '"Estedad", "Shabnam", system-ui, -apple-system, sans-serif';
+  }
+
+  /* Translates EVERY static DOM node across header, .esm-hero, sections, drawers and footer */
+  function applyTranslations() {
+    var lang = state.lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      var txt = tr(k);
+      if (txt) el.textContent = txt;
+    });
+    document.querySelectorAll('[data-i18n-fa]').forEach(function (el) {
+      var val = el.getAttribute('data-i18n-' + lang) || el.getAttribute('data-i18n-fa');
+      if (val !== null) el.textContent = val;
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-placeholder');
+      var txt = tr(k);
+      if (txt) el.setAttribute('placeholder', txt);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-title');
+      var txt = tr(k);
+      if (txt) el.setAttribute('title', txt);
+    });
+  }
+
+  function applySettings() {
+    var root = document.documentElement;
+    var isDark = state.theme === 'dark' || (state.theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    root.lang = state.lang;
+    root.dir = state.lang === 'en' ? 'ltr' : 'rtl';
+    root.classList.toggle('dark', isDark);
+    root.dataset.density = state.compact ? 'compact' : 'comfortable';
+    root.dataset.anim = state.animations ? 'on' : 'off';
+    root.style.setProperty('--fs', (16 * (0.6 + (state.fontScale / 100) * 0.8)).toFixed(2) + 'px');
+    root.style.setProperty('--glass-blur', (state.glassBlur * 0.4).toFixed(1) + 'px');
+    root.style.setProperty('--glass-alpha', Math.max(0.08, state.glassOpacity / 100).toFixed(2));
+    root.style.setProperty('--radius', ((state.radius / 100) * 32).toFixed(1) + 'px');
+    root.style.setProperty('--radius-sm', ((state.radius / 100) * 20).toFixed(1) + 'px');
+    root.style.setProperty('--hue', String(Math.round(180 + state.hue * 0.6)));
+    root.style.setProperty('--page-max', state.width === 'full' ? '100%' : '1180px');
+    root.style.setProperty('--font-body', fontStack(state.font));
+    applyTranslations();
+    renderClock();
+  }
+
+  function resolveLocale() {
+    var cal = state.calendar;
+    if (cal === 'auto') {
+      cal = state.lang === 'ar' ? 'islamic-umalqura' : state.lang === 'en' ? 'gregory' : 'persian';
+    }
+    var base = state.lang === 'ar' ? 'ar-SA' : state.lang === 'en' ? 'en-US' : 'fa-IR';
+    return base + '-u-ca-' + cal;
+  }
+
+  function renderClock() {
+    var nodes = document.querySelectorAll('[data-esm-clock]');
+    if (!nodes.length) return;
+    nodes.forEach(function (el) { el.style.display = state.showClock ? '' : 'none'; });
+    if (!state.showClock) return;
+    var now = new Date();
+    var loc = resolveLocale();
+    var time = new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit' }).format(now);
+    var date = new Intl.DateTimeFormat(loc, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(now);
+    nodes.forEach(function (el) { el.textContent = time + ' · ' + date; });
+  }
+
+  function tx(obj) {
+    if (!obj) return '';
+    return obj[state.lang] || obj.fa || obj.en || '';
+  }
+
+  function tplTitle(tpl) {
+    if (tpl.localizedName) return tx(tpl.localizedName);
+    return tpl.name;
+  }
+
+  function formatPrice(tpl) {
+    var nbsp = '\u00A0';
+    if (state.lang === 'fa') {
+      return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(Number(tpl.priceToman) || 0) + nbsp + 'تومان';
+    }
+    var loc = state.lang === 'ar' ? 'ar-SA' : 'en-US';
+    return new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }).format(Number(tpl.price) || 0) + nbsp + 'USDT';
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function syncSettingsInputs() {
+    var drawer = document.getElementById('esm-settings-drawer');
+    if (!drawer) return;
+    Object.keys(DEFAULTS).forEach(function (k) {
+      var input = drawer.querySelector('[data-esm-setting="' + k + '"]');
+      if (!input) return;
+      if (input.type === 'checkbox') input.checked = Boolean(state[k]);
+      else input.value = String(state[k]);
+    });
+    document.querySelectorAll('[data-esm-pick-lang]').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-esm-pick-lang') === state.lang);
+    });
+  }
+
+  // ---------------- Storefront Renderer ----------------
+  var wp = window.ESMAIRO_WP || {};
+  var catalog = wp.catalog || { groups: [], categories: [], templates: [], apps: [] };
+  var isAdmin = Boolean(wp.isAdmin);
+  var homeUrl = wp.homeUrl || '/';
+  var adminPostUrl = wp.adminPostUrl || '';
+
+  var catMap = {};
+  (catalog.categories || []).forEach(function (c) { catMap[c.key] = c; });
+
+  var activeGroup = null;
+  var catalogFilter = wp.cat || 'all';
+  var catalogQuery = '';
+  var catalogLimit = 24;
+
+  function pageUrl(page, cat) {
+    var sep = homeUrl.indexOf('?') > -1 ? '&' : '?';
+    var url = homeUrl + sep + 'esmairo_page=' + encodeURIComponent(page);
+    if (cat && cat !== 'all') url += '&cat=' + encodeURIComponent(cat);
+    return url;
+  }
+
+  function downloadLink(slug) {
+    if (isAdmin && adminPostUrl) {
+      return adminPostUrl + '?action=esmairo_download_template&slug=' + encodeURIComponent(slug);
+    }
+    return homeUrl + (homeUrl.indexOf('?') > -1 ? '&' : '?') + 'esmairo_download=' + encodeURIComponent(slug);
+  }
+
+  function thumbFor(tpl) {
+    var c = catMap[tpl.category];
+    var imgs = (c && c.images && c.images.length) ? c.images : [];
+    if (!imgs.length) return '';
+    var sum = 0;
+    for (var i = 0; i < tpl.slug.length; i++) sum += tpl.slug.charCodeAt(i);
+    return imgs[sum % imgs.length];
+  }
+
+  function templateCardHtml(tpl) {
+    var c = catMap[tpl.category];
+    var img = thumbFor(tpl);
+    var pr = formatPrice(tpl);
+    var inCart = cart.indexOf(tpl.slug) > -1;
+    var labels = {
+      preview: state.lang === 'en' ? 'Preview' : state.lang === 'ar' ? 'معاينة' : 'پیش‌نمایش',
+      add: state.lang === 'en' ? 'Add to cart' : state.lang === 'ar' ? 'أضف للسلة' : 'افزودن به سبد',
+      inCart: state.lang === 'en' ? '✓ In cart' : state.lang === 'ar' ? '✓ في السلة' : '✓ در سبد',
+      dl: state.lang === 'en' ? '⬇ Free ZIP (Admin)' : state.lang === 'ar' ? '⬇ تحميل مجاني' : '⬇ دانلود رایگان (ادمین)'
+    };
+
+    var actionBtn = isAdmin
+      ? '<a class="esm-btn esm-btn-sm" href="' + escapeHtml(downloadLink(tpl.slug)) + '">' + labels.dl + '</a>'
+      : '<button type="button" class="esm-btn esm-btn-sm ' + (inCart ? 'esm-btn-ghost' : '') + '" data-esm-add-cart="' + escapeHtml(tpl.slug) + '">'
+          + (inCart ? labels.inCart : labels.add) + '</button>';
+
+    return '<article class="esm-glass esm-card">'
+      + '<div class="esm-tpl-thumb">'
+      + (img ? '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(tplTitle(tpl)) + '" loading="lazy">' : '')
+      + '<span class="esm-tpl-tag">' + escapeHtml(c ? tx(c.label) : tpl.category) + '</span>'
+      + '</div>'
+      + '<div><h3 style="margin:0;font-size:.98rem;font-weight:800">' + escapeHtml(tplTitle(tpl)) + '</h3>'
+      + '<p class="esm-muted" style="margin:.25rem 0 0;font-size:.8rem;line-height:1.6">' + escapeHtml(tx(tpl.desc)) + '</p></div>'
+      + '<div class="esm-card-foot">'
+      + '<span class="esm-price esm-accent">' + escapeHtml(pr) + '</span>'
+      + '<div style="display:flex;gap:.35rem;flex-wrap:wrap">'
+      + '<button type="button" class="esm-btn esm-btn-sm esm-btn-ghost" data-esm-preview="' + escapeHtml(tpl.slug) + '">' + labels.preview + '</button>'
+      + actionBtn
+      + '</div></div></article>';
+  }
+
+  function renderFeaturedHome() {
+    var box = document.getElementById('esm-featured-grid');
+    if (!box) return;
+    var featured = (catalog.templates || []).filter(function (t) { return t.featured; }).slice(0, 6);
+    box.innerHTML = featured.map(templateCardHtml).join('');
+  }
+
+  function renderCatalogPage() {
+    var grid = document.getElementById('esm-catalog-grid');
+    if (!grid) return;
+
+    var titleEl = document.getElementById('esm-cat-page-title');
+    var subEl = document.getElementById('esm-cat-page-sub');
+    var activeCatObj = catalogFilter !== 'all' ? catMap[catalogFilter] : null;
+    if (titleEl) {
+      if (activeCatObj) {
+        titleEl.textContent = state.lang === 'fa' ? ('اسمایرو ' + activeCatObj.label.fa)
+          : state.lang === 'ar' ? ('إسمايرو ' + activeCatObj.label.ar)
+          : ('ESMAIRO ' + activeCatObj.short);
+      } else {
+        titleEl.textContent = tr('readyTemplatesTitle');
+      }
+    }
+    if (subEl) {
+      subEl.textContent = activeCatObj ? tx(activeCatObj.intro) : tr('readyTemplatesSub');
+    }
+
+    var q = catalogQuery.trim().toLowerCase();
+    var filtered = (catalog.templates || []).filter(function (tpl) {
+      if (catalogFilter !== 'all' && tpl.category !== catalogFilter) return false;
+      if (!q) return true;
+      var ln = tpl.localizedName || {};
+      return tpl.name.toLowerCase().indexOf(q) > -1
+        || (ln.fa && ln.fa.indexOf(q) > -1)
+        || (ln.ar && ln.ar.indexOf(q) > -1)
+        || (ln.en && ln.en.toLowerCase().indexOf(q) > -1)
+        || tx(tpl.variant).toLowerCase().indexOf(q) > -1;
+    });
+
+    var shown = filtered.slice(0, catalogLimit);
+    grid.innerHTML = shown.map(templateCardHtml).join('') || '<p class="esm-muted">' + escapeHtml(tr('noResults')) + '</p>';
+
+    var moreBtn = document.getElementById('esm-load-more');
+    if (moreBtn) {
+      moreBtn.style.display = filtered.length > catalogLimit ? '' : 'none';
+      moreBtn.textContent = tr('loadMore') + ' (' + (filtered.length - catalogLimit) + ')';
+    }
+  }
+
+  function renderExplorer() {
+    var box = document.getElementById('esm-category-explorer');
+    if (!box) return;
+    var groups = catalog.groups || [];
+    var tplWord = tr('statTemplates');
+
+    if (!activeGroup) {
+      box.innerHTML = '<div class="esm-grid-5">' + groups.map(function (g) {
+        var total = (catalog.templates || []).filter(function (t) { return g.children.indexOf(t.category) > -1; }).length;
+        return '<button type="button" class="esm-glass esm-card" style="text-align:start;cursor:pointer" data-esm-open-group="' + escapeHtml(g.key) + '">'
+          + '<div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem">'
+          + '<span class="esm-cat-tile" style="background:linear-gradient(135deg,' + g.gradient[0] + ',' + g.gradient[1] + ')">◆</span>'
+          + '<span class="esm-pill">' + total + ' ' + escapeHtml(tplWord) + '</span></div>'
+          + '<strong style="font-size:1rem">' + escapeHtml(tx(g.label)) + '</strong>'
+          + '<span class="esm-muted" style="font-size:.78rem">' + escapeHtml(tx(g.intro)) + '</span>'
+          + '</button>';
+      }).join('') + '</div>';
+      return;
+    }
+
+    var grp = groups.find(function (g) { return g.key === activeGroup; });
+    if (!grp) { activeGroup = null; renderExplorer(); return; }
+
+    var bc = '<div class="esm-breadcrumb">'
+      + '<button type="button" class="esm-btn esm-btn-sm esm-btn-ghost" data-esm-open-group="">' + escapeHtml(tr('backCategories')) + '</button>'
+      + '<span class="esm-muted">/</span>'
+      + '<span style="display:inline-flex;align-items:center;gap:.45rem;font-weight:800">'
+      + '<span class="esm-cat-tile esm-cat-tile-sm" style="background:linear-gradient(135deg,' + grp.gradient[0] + ',' + grp.gradient[1] + ')">◆</span>'
+      + escapeHtml(tx(grp.label)) + '</span></div>';
+
+    var cards = grp.children.map(function (ck) {
+      var c = catMap[ck];
+      if (!c) return '';
+      var cnt = (catalog.templates || []).filter(function (t) { return t.category === ck; }).length;
+      var href = pageUrl('templates', ck);
+      return '<a href="' + escapeHtml(href) + '" class="esm-glass esm-card" style="text-align:start">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between">'
+        + '<span class="esm-cat-tile" style="background:linear-gradient(135deg,' + grp.gradient[0] + ',' + grp.gradient[1] + ')">' + escapeHtml(c.short.slice(0, 2).toUpperCase()) + '</span>'
+        + '<span class="esm-pill">' + cnt + ' ' + escapeHtml(tplWord) + '</span></div>'
+        + '<strong style="font-size:1rem">' + escapeHtml(tx(c.label)) + '</strong>'
+        + '<span class="esm-muted" style="font-size:.78rem">' + escapeHtml(tx(c.intro)) + '</span>'
+        + '<span class="esm-accent" style="margin-top:auto;font-size:.78rem;font-weight:700">' + escapeHtml(tr('viewTemplatesArrow')) + '</span>'
+        + '</a>';
+    }).join('');
+    box.innerHTML = bc + '<div class="esm-grid-4">' + cards + '</div>';
+  }
+
+  function renderCart() {
+    var badge = document.querySelector('[data-esm-cart-badge]');
+    if (badge) {
+      badge.textContent = String(cart.length);
+      badge.style.display = cart.length ? 'inline-flex' : 'none';
+    }
+    var list = document.getElementById('esm-cart-items');
+    var foot = document.getElementById('esm-cart-footer');
+    if (!list || !foot) return;
+
+    var items = cart.map(function (slug) {
+      return (catalog.templates || []).find(function (t) { return t.slug === slug; });
+    }).filter(Boolean);
+
+    if (!items.length) {
+      list.innerHTML = '<p class="esm-muted" style="text-align:center;padding:2rem 0">' + escapeHtml(tr('cartEmpty')) + '</p>';
+      foot.style.display = 'none';
+      return;
+    }
+
+    list.innerHTML = items.map(function (tpl) {
+      return '<div class="esm-surface" style="padding:.75rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem">'
+        + '<div style="min-width:0"><strong style="display:block;font-size:.86rem">' + escapeHtml(tplTitle(tpl)) + '</strong>'
+        + '<span class="esm-accent esm-nowrap" style="font-size:.82rem;font-weight:800">' + escapeHtml(formatPrice(tpl)) + '</span></div>'
+        + '<button type="button" class="esm-icon-btn" data-esm-remove-cart="' + escapeHtml(tpl.slug) + '" aria-label="Remove">✕</button>'
+        + '</div>';
+    }).join('');
+
+    var totalUsdt = items.reduce(function (s, t) { return s + (Number(t.price) || 0); }, 0);
+    var totalToman = items.reduce(function (s, t) { return s + (Number(t.priceToman) || 0); }, 0);
+    var totalEl = document.getElementById('esm-cart-total');
+    if (totalEl) totalEl.textContent = formatPrice({ price: totalUsdt, priceToman: totalToman });
+    foot.style.display = '';
+  }
+
+  function openPreview(slug) {
+    var tpl = (catalog.templates || []).find(function (t) { return t.slug === slug; });
+    var modal = document.getElementById('esm-preview-modal');
+    var body = document.getElementById('esm-preview-body');
+    var title = document.getElementById('esm-preview-title');
+    if (!tpl || !modal || !body) return;
+
+    var img = thumbFor(tpl);
+    if (title) title.textContent = tplTitle(tpl);
+
+    var pLang = state.lang;
+    var pDark = tpl.tone === 'deep';
+    var pDir = pLang === 'en' ? 'ltr' : 'rtl';
+
+    function draw() {
+      var bg = pDark ? 'hsl(' + tpl.hue + ' 32% 8%)' : 'hsl(' + tpl.hue + ' 45% 97%)';
+      var card = pDark ? 'hsl(' + tpl.hue + ' 26% 13%)' : '#ffffff';
+      var text = pDark ? '#eef4fb' : '#0a1c2d';
+      var acc = 'hsl(' + tpl.hue + ' ' + tpl.sat + '% ' + (pDark ? '62%' : '46%') + ')';
+      var locTitle = (tpl.localizedName && tpl.localizedName[pLang]) || tpl.name;
+      var dlText = state.lang === 'en' ? '⬇ Free ZIP (Admin)' : state.lang === 'ar' ? '⬇ تحميل مجاني (مدير)' : '⬇ دانلود رایگان ZIP (ادمین)';
+      var addText = state.lang === 'en' ? 'Add to cart' : state.lang === 'ar' ? 'أضف للسلة' : 'افزودن به سبد';
+
+      var actionHtml = isAdmin
+        ? '<a class="esm-btn" href="' + escapeHtml(downloadLink(tpl.slug)) + '">' + dlText + '</a>'
+        : '<button type="button" class="esm-btn" data-esm-add-cart="' + escapeHtml(tpl.slug) + '">' + addText + ' · ' + escapeHtml(formatPrice(tpl)) + '</button>';
+
+      body.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem;align-items:center">'
+        + '<button type="button" class="esm-btn esm-btn-sm ' + (pLang === 'fa' ? '' : 'esm-btn-ghost') + '" data-pv-lang="fa">فارسی</button>'
+        + '<button type="button" class="esm-btn esm-btn-sm ' + (pLang === 'ar' ? '' : 'esm-btn-ghost') + '" data-pv-lang="ar">العربية</button>'
+        + '<button type="button" class="esm-btn esm-btn-sm ' + (pLang === 'en' ? '' : 'esm-btn-ghost') + '" data-pv-lang="en">English</button>'
+        + '<button type="button" class="esm-btn esm-btn-sm esm-btn-ghost" data-pv-theme="toggle">' + (pDark ? '☀ ' + tr('optLight') : '🌙 ' + tr('optDark')) + '</button>'
+        + '<button type="button" class="esm-btn esm-btn-sm esm-btn-ghost" data-pv-dir="toggle">' + pDir.toUpperCase() + '</button>'
+        + '<span style="margin-inline-start:auto">' + actionHtml + '</span>'
+        + '</div>'
+        + '<div dir="' + pDir + '" style="border-radius:14px;overflow:hidden;border:1px solid var(--line);background:' + bg + ';color:' + text + '">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:' + card + ';border-bottom:1px solid rgba(128,150,180,.2)">'
+        + '<strong>' + escapeHtml(locTitle) + '</strong>'
+        + '<span style="background:' + acc + ';color:#fff;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700">' + escapeHtml(formatPrice(tpl)) + '</span>'
+        + '</div>'
+        + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;align-items:center;padding:24px">'
+        + '<div><h3 style="margin:0 0 8px;font-size:22px">' + escapeHtml(tpl.variant[pLang] || locTitle) + '</h3>'
+        + '<p style="opacity:.82;font-size:13px;line-height:1.8">' + escapeHtml(tpl.desc[pLang] || '') + '</p>'
+        + '<span style="display:inline-block;margin-top:8px;background:' + acc + ';color:#fff;padding:8px 18px;border-radius:999px;font-size:13px;font-weight:700">' + escapeHtml(locTitle) + '</span></div>'
+        + (img ? '<img src="' + escapeHtml(img) + '" style="width:100%;height:220px;object-fit:cover;border-radius:14px" alt="">' : '')
+        + '</div></div>';
+    }
+
+    draw();
+    modal.classList.add('open');
+
+    body.onclick = function (ev) {
+      var t = ev.target;
+      if (!t || !t.getAttribute) return;
+      var pl = t.getAttribute('data-pv-lang');
+      if (pl) { pLang = pl; pDir = pl === 'en' ? 'ltr' : 'rtl'; draw(); return; }
+      if (t.getAttribute('data-pv-theme')) { pDark = !pDark; draw(); return; }
+      if (t.getAttribute('data-pv-dir')) { pDir = pDir === 'rtl' ? 'ltr' : 'rtl'; draw(); return; }
+    };
+  }
+
+  function submitEmailForm(form, includeCart) {
+    var input = form.querySelector('input[type="email"]');
+    var hp = form.querySelector('input[name="website"]');
+    var out = form.querySelector('[data-esm-email-status]');
+    var btn = form.querySelector('button[type="submit"]');
+    if (!input || !wp.ajaxUrl) return;
+
+    if (btn) btn.disabled = true;
+    if (out) { out.className = 'esm-alert'; out.textContent = tr('sending'); out.style.display = 'block'; }
+
+    var fd = new FormData();
+    fd.append('action', 'esmairo_send_email');
+    fd.append('nonce', wp.emailNonce || '');
+    fd.append('email', input.value.trim());
+    fd.append('website', hp ? hp.value : '');
+    if (includeCart) fd.append('slugs', cart.join(','));
+
+    fetch(wp.ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (res.ok && res.data && res.data.success) {
+          if (out) { out.className = 'esm-alert esm-alert-ok'; out.textContent = tr('sentOk'); }
+          input.value = '';
+          if (includeCart) { cart = []; saveCart(); renderCart(); renderFeaturedHome(); renderCatalogPage(); }
+        } else if (out) {
+          out.className = 'esm-alert esm-alert-err';
+          out.textContent = (res.data && res.data.data && res.data.data.message) || tr('sentFail');
+        }
+      })
+      .catch(function () {
+        if (out) { out.className = 'esm-alert esm-alert-err'; out.textContent = tr('sentFail'); }
+      })
+      .finally(function () { if (btn) btn.disabled = false; });
+  }
+
+  function setActiveHeaderTab(tabName) {
+    document.querySelectorAll('[data-esm-tab]').forEach(function (el) {
+      el.classList.toggle('active', el.getAttribute('data-esm-tab') === tabName);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    applySettings();
+    syncSettingsInputs();
+    renderFeaturedHome();
+    renderExplorer();
+    renderCatalogPage();
+    renderCart();
+    setInterval(renderClock, 1000);
+
+    var settingsDrawer = document.getElementById('esm-settings-drawer');
+    var cartDrawer = document.getElementById('esm-cart-drawer');
+    var previewModal = document.getElementById('esm-preview-modal');
+    var megaProducts = document.getElementById('esm-mega-products');
+    var megaCategories = document.getElementById('esm-mega-categories');
+    var langMenu = document.getElementById('esm-lang-menu');
+
+    function closeMegas() {
+      if (megaProducts) megaProducts.classList.remove('open');
+      if (megaCategories) megaCategories.classList.remove('open');
+    }
+
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+
+      var megaBtn = t.closest('[data-esm-mega-toggle]');
+      if (megaBtn) {
+        var which = megaBtn.getAttribute('data-esm-mega-toggle');
+        var target = which === 'products' ? megaProducts : megaCategories;
+        var willOpen = target && !target.classList.contains('open');
+        closeMegas();
+        if (willOpen && target) {
+          target.classList.add('open');
+          setActiveHeaderTab(which);
+        }
+        return;
+      }
+
+      if (!t.closest('[data-esm-mega-box]') && !t.closest('[data-esm-mega-toggle]')) closeMegas();
+
+      if (t.closest('[data-esm-lang-toggle]')) {
+        if (langMenu) langMenu.classList.toggle('open');
+        return;
+      }
+      if (!t.closest('.esm-lang-wrap') && langMenu) langMenu.classList.remove('open');
+
+      var pickLang = t.closest('[data-esm-pick-lang]');
+      if (pickLang) {
+        state.lang = pickLang.getAttribute('data-esm-pick-lang');
+        saveState();
+        applySettings();
+        syncSettingsInputs();
+        renderFeaturedHome();
+        renderExplorer();
+        renderCatalogPage();
+        renderCart();
+        if (langMenu) langMenu.classList.remove('open');
+        return;
+      }
+
+      if (t.closest('[data-esm-open-settings]')) { if (settingsDrawer) settingsDrawer.classList.add('open'); return; }
+      if (t.closest('[data-esm-close-settings]') || t === settingsDrawer) { if (settingsDrawer) settingsDrawer.classList.remove('open'); return; }
+
+      if (t.closest('[data-esm-open-cart]')) { if (cartDrawer) cartDrawer.classList.add('open'); return; }
+      if (t.closest('[data-esm-close-cart]') || t === cartDrawer) { if (cartDrawer) cartDrawer.classList.remove('open'); return; }
+
+      if (t.closest('[data-esm-close-preview]') || t === previewModal) { if (previewModal) previewModal.classList.remove('open'); return; }
+
+      if (t.closest('[data-esm-toggle-theme]')) {
+        state.theme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        saveState(); applySettings(); syncSettingsInputs();
+        return;
+      }
+
+      if (t.closest('[data-esm-reset-settings]')) {
+        state = Object.assign({}, DEFAULTS, { lang: state.lang });
+        saveState(); applySettings(); syncSettingsInputs();
+        return;
+      }
+
+      var presetBtn = t.closest('[data-esm-preset]');
+      if (presetBtn) {
+        var pn = presetBtn.getAttribute('data-esm-preset');
+        if (PRESETS[pn]) { Object.assign(state, PRESETS[pn]); saveState(); applySettings(); syncSettingsInputs(); }
+        return;
+      }
+
+      var grpBtn = t.closest('[data-esm-open-group]');
+      if (grpBtn) {
+        activeGroup = grpBtn.getAttribute('data-esm-open-group') || null;
+        renderExplorer();
+        return;
+      }
+
+      var addBtn = t.closest('[data-esm-add-cart]');
+      if (addBtn) {
+        var slug = addBtn.getAttribute('data-esm-add-cart');
+        if (slug && cart.indexOf(slug) === -1) { cart.push(slug); saveCart(); }
+        renderCart(); renderFeaturedHome(); renderCatalogPage();
+        if (cartDrawer) cartDrawer.classList.add('open');
+        return;
+      }
+
+      var rmBtn = t.closest('[data-esm-remove-cart]');
+      if (rmBtn) {
+        var rslug = rmBtn.getAttribute('data-esm-remove-cart');
+        cart = cart.filter(function (x) { return x !== rslug; });
+        saveCart(); renderCart(); renderFeaturedHome(); renderCatalogPage();
+        return;
+      }
+
+      var pvBtn = t.closest('[data-esm-preview]');
+      if (pvBtn) { openPreview(pvBtn.getAttribute('data-esm-preview')); return; }
+
+      if (t.id === 'esm-load-more') { catalogLimit += 24; renderCatalogPage(); }
+    });
+
+    if (settingsDrawer) {
+      settingsDrawer.addEventListener('input', function (e) {
+        var el = e.target;
+        var key = el && el.getAttribute && el.getAttribute('data-esm-setting');
+        if (!key) return;
+        state[key] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
+        saveState(); applySettings();
+      });
+    }
+
+    var searchInput = document.getElementById('esm-catalog-search');
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        catalogQuery = searchInput.value;
+        catalogLimit = 24;
+        renderCatalogPage();
+      });
+    }
+
+    var catSelect = document.getElementById('esm-catalog-select');
+    if (catSelect) {
+      catSelect.addEventListener('change', function () {
+        catalogFilter = catSelect.value || 'all';
+        catalogLimit = 24;
+        renderCatalogPage();
+      });
+    }
+
+    document.querySelectorAll('[data-esm-email-form]').forEach(function (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitEmailForm(form, form.getAttribute('data-esm-email-form') === 'cart');
+      });
+    });
+  });
+
+  applySettings();
+})();

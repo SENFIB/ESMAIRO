@@ -1,0 +1,136 @@
+<?php if ( ! defined( 'ABSPATH' ) ) { exit; }
+$catalog = function_exists( 'esmairo_get_catalog' ) ? esmairo_get_catalog() : array( 'groups' => array(), 'categories' => array(), 'templates' => array(), 'apps' => array() );
+$cur_page = isset( $_GET['esmairo_page'] ) ? sanitize_key( wp_unslash( $_GET['esmairo_page'] ) ) : 'home';
+$cur_cat  = isset( $_GET['cat'] ) ? sanitize_key( wp_unslash( $_GET['cat'] ) ) : '';
+$active_tab = 'home';
+if ( 'templates' === $cur_page && '' !== $cur_cat ) {
+    $active_tab = 'categories';
+} elseif ( in_array( $cur_page, array( 'templates', 'template', 'apps' ), true ) ) {
+    $active_tab = 'products';
+} elseif ( in_array( $cur_page, array( 'install', 'contact' ), true ) ) {
+    $active_tab = $cur_page;
+}
+$tpl_url     = add_query_arg( array( 'esmairo_page' => 'templates' ), home_url( '/' ) );
+$apps_url    = add_query_arg( array( 'esmairo_page' => 'apps' ), home_url( '/' ) );
+$install_url = add_query_arg( array( 'esmairo_page' => 'install' ), home_url( '/' ) );
+$contact_url = add_query_arg( array( 'esmairo_page' => 'contact' ), home_url( '/' ) );
+$tpl_count   = count( $catalog['templates'] );
+$apps_count  = count( $catalog['apps'] );
+?>
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+<meta charset="<?php bloginfo( 'charset' ); ?>">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?>>
+<?php wp_body_open(); ?>
+<?php if ( ! function_exists( 'elementor_theme_do_location' ) || ! elementor_theme_do_location( 'header' ) ) : ?>
+<header class="esm-header esm-page-w">
+  <div class="esm-glass-strong esm-header-bar">
+    <div style="display:flex;align-items:center;gap:1.1rem">
+      <a class="esm-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>">
+        <?php if ( has_custom_logo() ) : the_custom_logo(); else : ?>
+          <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="esm-wp-bg" x1="0.06" y1="0.04" x2="0.94" y2="0.96">
+                <stop offset="0%" stop-color="#0e4a9e"/>
+                <stop offset="46%" stop-color="#072252"/>
+                <stop offset="100%" stop-color="#030d24"/>
+              </linearGradient>
+              <linearGradient id="esm-wp-core" x1="0" y1="0.5" x2="1" y2="0.5">
+                <stop offset="0%" stop-color="#0284c7"/>
+                <stop offset="45%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#a5f3fc"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 2C45.2 2 52.2 3.4 56.4 7.6 60.6 11.8 62 18.8 62 32c0 13.2-1.4 20.2-5.6 24.4C52.2 60.6 45.2 62 32 62c-13.2 0-20.2-1.4-24.4-5.6C3.4 52.2 2 45.2 2 32 2 18.8 3.4 11.8 7.6 7.6 11.8 3.4 18.8 2 32 2Z" fill="url(#esm-wp-bg)" stroke="#7dd3fc" stroke-opacity="0.7" stroke-width="1.4"/>
+            <path d="M15 19.5L20.5 14H50L45.8 22.2H24V25.8H15Z" fill="#ffffff"/>
+            <path d="M15 38.2H24V41.8H50L45.8 50H20.5L15 44.5Z" fill="#dbeffe"/>
+            <path d="M15 28.4H43.4L39.7 35.6H15Z" fill="url(#esm-wp-core)"/>
+            <path d="M46.4 28.4H51.2L47.5 35.6H42.7Z" fill="#e0f2fe"/>
+          </svg>
+          <span class="esm-logo-text">
+            <span class="esm-brand-row"><span class="esm-brand-name">ESMAIRO</span><span class="esm-brand-slash"></span></span>
+            <span class="esm-brand-sub" data-i18n="brandSub">قالب و برنامه‌ها</span>
+          </span>
+        <?php endif; ?>
+      </a>
+
+      <nav class="esm-nav" aria-label="Main">
+        <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="esm-nav-btn <?php echo 'home' === $active_tab ? 'active' : ''; ?>" data-esm-tab="home" data-i18n="navHome">خانه</a>
+        <button type="button" class="esm-nav-btn <?php echo 'products' === $active_tab ? 'active' : ''; ?>" data-esm-tab="products" data-esm-mega-toggle="products"><span data-i18n="navProducts">محصولات</span> ▾</button>
+        <button type="button" class="esm-nav-btn <?php echo 'categories' === $active_tab ? 'active' : ''; ?>" data-esm-tab="categories" data-esm-mega-toggle="categories"><span data-i18n="navCategories">دسته‌بندی</span> ▾</button>
+        <a href="<?php echo esc_url( $install_url ); ?>" class="esm-nav-btn <?php echo 'install' === $active_tab ? 'active' : ''; ?>" data-esm-tab="install" data-i18n="navInstall">آموزش نصب</a>
+        <a href="<?php echo esc_url( $contact_url ); ?>" class="esm-nav-btn <?php echo 'contact' === $active_tab ? 'active' : ''; ?>" data-esm-tab="contact" data-i18n="navContact">تماس با ما</a>
+        <?php if ( current_user_can( 'manage_options' ) ) : ?>
+          <a href="<?php echo esc_url( admin_url( 'admin.php?page=esmairo-settings' ) ); ?>" class="esm-nav-btn esm-accent" data-i18n="navAdminPrices">مدیریت قیمت‌ها</a>
+        <?php endif; ?>
+      </nav>
+    </div>
+
+    <div class="esm-tools">
+      <span class="esm-clock" data-esm-clock></span>
+
+      <div class="esm-lang-wrap">
+        <button type="button" class="esm-icon-btn" data-esm-lang-toggle data-i18n-title="language" title="زبان" aria-label="Language">🌐</button>
+        <div id="esm-lang-menu" class="esm-glass-strong esm-lang-menu">
+          <button type="button" class="esm-lang-item active" data-esm-pick-lang="fa">فارسی</button>
+          <button type="button" class="esm-lang-item" data-esm-pick-lang="ar">العربية</button>
+          <button type="button" class="esm-lang-item" data-esm-pick-lang="en">English</button>
+        </div>
+      </div>
+
+      <button type="button" class="esm-icon-btn" data-esm-toggle-theme data-i18n-title="toggleTheme" title="تغییر تم" aria-label="Theme">◐</button>
+      <button type="button" class="esm-icon-btn" data-esm-open-settings data-i18n-title="settingsTitle" title="تنظیمات" aria-label="Settings">⚙</button>
+
+      <button type="button" class="esm-icon-btn" data-esm-open-cart data-i18n-title="cartTitle" title="سبد خرید" aria-label="Cart">
+        🛍
+        <span class="esm-badge" data-esm-cart-badge style="display:none">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Products Dropdown ONLY -->
+  <div id="esm-mega-products" class="esm-glass-strong esm-mega" data-esm-mega-box>
+    <div class="esm-grid-2">
+      <a href="<?php echo esc_url( $tpl_url ); ?>" class="esm-surface esm-card">
+        <strong
+          data-i18n-fa="<?php echo esc_attr( 'قالب‌های وردپرس (' . $tpl_count . ' قالب)' ); ?>"
+          data-i18n-ar="<?php echo esc_attr( 'قوالب ووردبريس (' . $tpl_count . ' قالب)' ); ?>"
+          data-i18n-en="<?php echo esc_attr( 'WordPress Themes (' . $tpl_count . ' themes)' ); ?>"
+        >قالب‌های وردپرس (<?php echo $tpl_count; ?> قالب)</strong>
+        <span class="esm-muted" style="font-size:.8rem" data-i18n="megaTplDesc">مشاهده، پیش‌نمایش و دانلود قالب‌های آماده برای هر کسب‌وکار.</span>
+      </a>
+      <a href="<?php echo esc_url( $apps_url ); ?>" class="esm-surface esm-card">
+        <strong
+          data-i18n-fa="<?php echo esc_attr( 'برنامه‌ها (' . $apps_count . ' برنامه)' ); ?>"
+          data-i18n-ar="<?php echo esc_attr( 'التطبيقات (' . $apps_count . ' تطبيقات)' ); ?>"
+          data-i18n-en="<?php echo esc_attr( 'Apps (' . $apps_count . ' apps)' ); ?>"
+        >برنامه‌ها (<?php echo $apps_count; ?> برنامه)</strong>
+        <span class="esm-muted" style="font-size:.8rem" data-i18n="megaAppsDesc">برنامه‌های ویندوز و موبایل ESMAIRO با راهنمای نصب تصویری.</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Categories Dropdown ONLY — each category opens its own dedicated page -->
+  <div id="esm-mega-categories" class="esm-glass-strong esm-mega" data-esm-mega-box>
+    <div class="esm-grid-4">
+      <?php foreach ( $catalog['categories'] as $c ) :
+        $cat_link = add_query_arg( array( 'esmairo_page' => 'templates', 'cat' => $c['key'] ), home_url( '/' ) );
+      ?>
+        <a href="<?php echo esc_url( $cat_link ); ?>" class="esm-surface" style="padding:.6rem .75rem;display:flex;align-items:center;gap:.55rem;text-align:start">
+          <span class="esm-cat-tile esm-cat-tile-sm" style="background:linear-gradient(135deg,#0ea5e9,#2563eb)"><?php echo esc_html( strtoupper( substr( $c['short'], 0, 2 ) ) ); ?></span>
+          <strong
+            style="font-size:.82rem"
+            data-i18n-fa="<?php echo esc_attr( $c['label']['fa'] ?? $c['short'] ); ?>"
+            data-i18n-ar="<?php echo esc_attr( $c['label']['ar'] ?? $c['short'] ); ?>"
+            data-i18n-en="<?php echo esc_attr( $c['label']['en'] ?? $c['short'] ); ?>"
+          ><?php echo esc_html( $c['label']['fa'] ); ?></strong>
+        </a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</header>
+<?php endif; ?>

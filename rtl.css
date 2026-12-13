@@ -1,0 +1,6 @@
+/* Automatic WordPress RTL stylesheet */
+body {
+  direction: rtl;
+  unicode-bidi: embed;
+  text-align: right;
+}
