@@ -337,7 +337,7 @@ function esmairo_starter_admin_page() {
     <div class="wrap esmairo-starter-admin" dir="ltr">
       <h1><?php esc_html_e( 'Starter Templates', 'esmairo' ); ?></h1>
       <p><?php esc_html_e( 'Choose a complete, locally bundled design. Each import creates editable Home, About, specialist and Contact pages in English, Persian and Arabic, plus language-specific navigation.', 'esmairo' ); ?></p>
-      <div class="notice notice-warning inline"><p><strong><?php esc_html_e( 'Before importing', 'esmairo' ); ?></strong> <?php esc_html_e( 'Merge keeps existing content and adds missing pages. Replace moves only pages and menus created by this importer to Trash; it does not delete your posts, media or manually created pages. It will set the selected English Home page as the front page and update the theme menu locations.', 'esmairo' ); ?></p></div>
+      <div class="notice notice-warning inline"><p><strong><?php esc_html_e( 'Before importing', 'esmairo' ); ?></strong> <?php esc_html_e( 'Merge keeps existing content and adds missing pages. Replace moves only pages created by this importer to Trash and permanently deletes only its generated menus; it does not delete posts, media or manually created pages. It will set the selected English Home page as the front page and update the theme menu locations.', 'esmairo' ); ?></p></div>
       <label class="esd-import-mode-label" for="esd-import-mode"><?php esc_html_e( 'Import mode', 'esmairo' ); ?></label>
       <select id="esd-import-mode"><option value="merge"><?php esc_html_e( 'Merge — preserve existing content', 'esmairo' ); ?></option><option value="replace"><?php esc_html_e( 'Replace previous Starter Template pages only', 'esmairo' ); ?></option></select>
       <div class="esd-admin-grid">

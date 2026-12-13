@@ -5,7 +5,7 @@
     if (!button) return;
     var slug = button.getAttribute('data-esd-import');
     var mode = document.getElementById('esd-import-mode').value;
-    if (mode === 'replace' && !window.confirm('Replace mode moves only pages and menus previously created by this importer to Trash. Your posts, media and manually created pages remain. Continue?')) return;
+    if (mode === 'replace' && !window.confirm('Replace mode moves only imported pages to Trash and permanently deletes importer-created menus. Your posts, media and manually created pages remain. Continue?')) return;
     var status = document.getElementById('esd-import-status');
     button.disabled = true;
     status.classList.remove('is-error');
