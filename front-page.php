@@ -79,7 +79,8 @@ if ( 'home' === $view && is_page() && have_posts() ) {
       <div class="esm-grid-3">
         <?php foreach ( $catalog['apps'] as $app ) : ?>
           <article class="esm-glass esm-card">
-            <strong style="font-size:1.12rem"><?php echo esc_html( $app['name'] ); ?></strong>
+            <?php if ( ! empty( $app['previewImage'] ) ) : ?><a href="<?php echo esc_url( $app['permalink'] ?? $install_url ); ?>"><img class="esm-card-img" src="<?php echo esc_url( $app['previewImage'] ); ?>" alt="<?php echo esc_attr( $app['localizedName']['fa'] ?? $app['name'] ); ?>" loading="lazy"></a><?php endif; ?>
+            <strong style="font-size:1.12rem"><a href="<?php echo esc_url( $app['permalink'] ?? $install_url ); ?>" data-i18n-fa="<?php echo esc_attr( $app['localizedName']['fa'] ?? $app['name'] ); ?>" data-i18n-ar="<?php echo esc_attr( $app['localizedName']['ar'] ?? $app['name'] ); ?>" data-i18n-en="<?php echo esc_attr( $app['localizedName']['en'] ?? $app['name'] ); ?>"><?php echo esc_html( $app['localizedName']['fa'] ?? $app['name'] ); ?></a></strong>
             <span class="esm-muted" style="font-size:.78rem">v<?php echo esc_html( $app['version'] ); ?> · <span data-i18n="winAndAndroid">ویندوز و اندروید</span></span>
             <p
               class="esm-muted"
@@ -88,7 +89,7 @@ if ( 'home' === $view && is_page() && have_posts() ) {
               data-i18n-ar="<?php echo esc_attr( $app['desc']['ar'] ?? '' ); ?>"
               data-i18n-en="<?php echo esc_attr( $app['desc']['en'] ?? '' ); ?>"
             ><?php echo esc_html( $app['desc']['fa'] ); ?></p>
-            <a href="<?php echo esc_url( $install_url ); ?>" class="esm-btn esm-btn-sm esm-btn-ghost" style="margin-top:auto" data-i18n="navInstall">آموزش نصب</a>
+            <a href="<?php echo esc_url( $app['permalink'] ?? $install_url ); ?>" class="esm-btn esm-btn-sm esm-btn-ghost" style="margin-top:auto">مشاهدهٔ جزئیات</a>
           </article>
         <?php endforeach; ?>
       </div>
@@ -102,23 +103,23 @@ if ( 'home' === $view && is_page() && have_posts() ) {
       <p class="esm-muted" style="max-width:42rem;margin:0" data-i18n="installHeroSub">راهنمای نصب قالب‌ها در وردپرس و نصب برنامه‌ها در ویندوز و اندروید.</p>
     </section>
     <section class="esm-section">
-      <div class="esm-grid-2">
-        <div class="esm-glass esm-card">
+      <div class="esm-glass esm-card esm-security-notice" role="note"><strong data-i18n="installSecurityTitle">یادآوری امنیتی</strong><p data-i18n="installSecurityNotice">هشدار امنیتی: خاموش‌کردن این قابلیت‌ها ریسک بدافزار و سرقت اطلاعات را بالا می‌برد. اگر فایل را از منبع رسمی نگرفته‌اید یا دلیل هشدار را نمی‌دانید، نصب را متوقف کنید و با پشتیبانی تماس بگیرید. ESMAIRO توصیه می‌کند محافظت را روشن نگه دارید.</p></div>
+      <h2 class="esm-install-subtitle" data-i18n="installAppsTitle">نصب برنامه‌ها در ویندوز و اندروید</h2>
+      <div class="esm-grid-3 esm-install-guides">
+        <article class="esm-glass esm-card esm-install-guide">
           <h3 style="margin:0" data-i18n="installWpTitle">۱. نصب قالب روی وردپرس</h3>
-          <ol style="margin:0;padding-inline-start:1.25rem;font-size:.9rem;line-height:2" class="esm-muted">
-            <li data-i18n="installWp1">فایل ZIP قالب را بدون استخراج ذخیره کنید.</li>
-            <li data-i18n="installWp2">در پیشخوان وردپرس به نمایش &gt; پوسته‌ها &gt; افزودن &gt; بارگذاری پوسته بروید.</li>
-            <li data-i18n="installWp3">فایل ZIP را بارگذاری، نصب و فعال کنید.</li>
-            <li data-i18n="installWp4">از مسیر نمایش &gt; سفارشی‌سازی اطلاعات کسب‌وکار را وارد کنید یا با المنتور ویرایش کنید.</li>
-          </ol>
-        </div>
-        <div class="esm-glass esm-card">
-          <h3 style="margin:0" data-i18n="installAppsTitle">۲. نصب برنامه‌ها (ویندوز و اندروید)</h3>
-          <ol style="margin:0;padding-inline-start:1.25rem;font-size:.9rem;line-height:2" class="esm-muted">
-            <li data-i18n="installWinStep">ویندوز: اگر Smart App Control نصب را متوقف کرد، از Windows Security &gt; App &amp; browser control &gt; Smart App Control آن را موقتاً Off کنید و نصب را اجرا کنید.</li>
-            <li data-i18n="installAndStep">اندروید: اجازه‌ی نصب از منبع ناشناس را بدهید و در صورت مسدود شدن، Google Play Protect را موقتاً خاموش کنید.</li>
-          </ol>
-        </div>
+          <ol class="esm-guide-steps"><li data-i18n="installWp1">فایل ZIP قالب را بدون استخراج ذخیره کنید.</li><li data-i18n="installWp2">در پیشخوان به نمایش &gt; پوسته‌ها &gt; افزودن &gt; بارگذاری پوسته بروید.</li><li data-i18n="installWp3">ZIP را بارگذاری، نصب و فعال کنید.</li><li data-i18n="installWp4">اطلاعات کسب‌وکار را از سفارشی‌سازی یا Elementor ویرایش کنید.</li></ol>
+        </article>
+        <article class="esm-glass esm-card esm-install-guide">
+          <h3>Windows 11 · Smart App Control</h3>
+          <figure class="esm-guide-figure"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/guides/windows-app-browser-control.png' ); ?>" alt="تصویر واقعی بخش App &amp; browser control در Windows Security" data-i18n-alt="installWindowsImageAlt" loading="lazy"><figcaption><span data-i18n="installSourceMicrosoft">تصویر واقعی از مستندات Microsoft Support</span> · <a href="https://support.microsoft.com/en-us/windows/security/windows-security/app-browser-control-in-the-windows-security-app" target="_blank" rel="noopener noreferrer" data-i18n="installOfficialGuide">راهنمای رسمی</a></figcaption></figure>
+          <ol class="esm-guide-steps"><li data-i18n="installWinStep">Windows 11: Open Windows Security &gt; App &amp; browser control &gt; Smart App Control settings. Only choose Off after verifying the installer.</li></ol>
+        </article>
+        <article class="esm-glass esm-card esm-install-guide">
+          <h3>Android · Google Play Protect</h3>
+          <figure class="esm-guide-figure"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/guides/android-play-protect.png' ); ?>" alt="تصویر راهنمای تنظیمات Google Play Protect در اندروید" data-i18n-alt="installAndroidImageAlt" loading="lazy"><figcaption><span data-i18n="installSourceGoogle">تصویر راهنمای رابط Play Protect</span> · <a href="https://support.google.com/android/answer/2812853?hl=fa" target="_blank" rel="noopener noreferrer" data-i18n="installOfficialGuide">راهنمای رسمی</a></figcaption></figure>
+          <ol class="esm-guide-steps"><li data-i18n="installAndStep">Play Store &gt; profile &gt; Play Protect &gt; Settings. Disable scanning only for a verified APK and switch it back on immediately.</li></ol>
+        </article>
       </div>
     </section>
 
@@ -171,7 +172,7 @@ if ( 'home' === $view && is_page() && have_posts() ) {
       <div class="esm-grid-2">
         <div class="esm-glass esm-card">
           <h3 style="margin:0;font-size:1.15rem" data-i18n="lineWpThemes">قالب وردپرس</h3>
-          <p class="esm-muted" style="margin:0;font-size:.9rem" data-i18n="lineWpDesc">بیش از دویست قالب آماده برای هر کسب‌وکار، با پیش‌نمایش زنده، راهنمای نصب اختصاصی و دانلود مستقیم.</p>
+          <p class="esm-muted" style="margin:0;font-size:.9rem" data-i18n="lineWpDesc">۵۰ قالب گزیده و قابل‌سفارشی‌سازی برای کسب‌وکارهای مختلف، با صفحهٔ اختصاصی، پیش‌نمایش تعاملی و دانلود مستقیم.</p>
           <a href="<?php echo esc_url( $tpl_url ); ?>" class="esm-accent" style="margin-top:auto;font-weight:700;font-size:.88rem" data-i18n="viewAllArrow">مشاهده همه ←</a>
         </div>
         <div class="esm-glass esm-card">
@@ -182,7 +183,7 @@ if ( 'home' === $view && is_page() && have_posts() ) {
       </div>
     </section>
 
-    <!-- ONLY 6 Featured Templates on Home Page -->
+    <!-- Recent and admin-featured templates on Home Page -->
     <section class="esm-section">
       <div class="esm-sec-head">
         <h2 data-i18n="featuredTitle">قالب‌های ویژه</h2>
@@ -213,7 +214,8 @@ if ( 'home' === $view && is_page() && have_posts() ) {
       <div class="esm-grid-3">
         <?php foreach ( $catalog['apps'] as $app ) : ?>
           <article class="esm-glass esm-card">
-            <strong style="font-size:1.08rem"><?php echo esc_html( $app['name'] ); ?></strong>
+            <?php if ( ! empty( $app['previewImage'] ) ) : ?><a href="<?php echo esc_url( $app['permalink'] ?? $install_url ); ?>"><img class="esm-card-img" src="<?php echo esc_url( $app['previewImage'] ); ?>" alt="<?php echo esc_attr( $app['localizedName']['fa'] ?? $app['name'] ); ?>" loading="lazy"></a><?php endif; ?>
+            <strong style="font-size:1.08rem"><a href="<?php echo esc_url( $app['permalink'] ?? $install_url ); ?>" data-i18n-fa="<?php echo esc_attr( $app['localizedName']['fa'] ?? $app['name'] ); ?>" data-i18n-ar="<?php echo esc_attr( $app['localizedName']['ar'] ?? $app['name'] ); ?>" data-i18n-en="<?php echo esc_attr( $app['localizedName']['en'] ?? $app['name'] ); ?>"><?php echo esc_html( $app['localizedName']['fa'] ?? $app['name'] ); ?></a></strong>
             <span class="esm-muted" style="font-size:.78rem">v<?php echo esc_html( $app['version'] ); ?> · <span data-i18n="winAndAndroid">ویندوز و اندروید</span></span>
             <p
               class="esm-muted"
@@ -222,7 +224,7 @@ if ( 'home' === $view && is_page() && have_posts() ) {
               data-i18n-ar="<?php echo esc_attr( $app['tagline']['ar'] ?? '' ); ?>"
               data-i18n-en="<?php echo esc_attr( $app['tagline']['en'] ?? '' ); ?>"
             ><?php echo esc_html( $app['tagline']['fa'] ); ?></p>
-            <a href="<?php echo esc_url( $install_url ); ?>" class="esm-btn esm-btn-sm esm-btn-ghost" style="margin-top:auto" data-i18n="navInstall">آموزش نصب</a>
+            <a href="<?php echo esc_url( $app['permalink'] ?? $install_url ); ?>" class="esm-btn esm-btn-sm esm-btn-ghost" style="margin-top:auto">مشاهدهٔ جزئیات</a>
           </article>
         <?php endforeach; ?>
       </div>

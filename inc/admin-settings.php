@@ -1,7 +1,7 @@
 <?php
 /**
  * ESMAIRO WordPress Admin Panel:
- *  - Independent Toman & USDT price manager for all 225 templates (+ bulk category updates)
+ *  - Independent Toman & USDT price manager for the curated catalog (+ bulk category updates)
  *  - 1-click free Admin ZIP download for every template
  *  - Hidden recipient email & received Persian email request log
  *  - Optional future sections toggle (OFF by default — hidden from public site)
@@ -36,6 +36,7 @@ function esmairo_handle_admin_posts() {
 
     if ( 'save_prices' === $action && isset( $_POST['prices'] ) && is_array( $_POST['prices'] ) ) {
         $overrides = esmairo_get_price_overrides();
+        $discounts = esmairo_get_discount_overrides();
         foreach ( $_POST['prices'] as $slug => $pair ) {
             $clean_slug = sanitize_key( $slug );
             if ( ! $clean_slug || ! is_array( $pair ) ) {
@@ -44,9 +45,11 @@ function esmairo_handle_admin_posts() {
             $usdt  = isset( $pair['usdt'] ) ? max( 0, (int) $pair['usdt'] ) : 0;
             $toman = isset( $pair['toman'] ) ? max( 0, (int) $pair['toman'] ) : 0;
             $overrides[ $clean_slug ] = array( 'usdt' => $usdt, 'toman' => $toman );
+            $discounts[ $clean_slug ] = isset( $pair['discount'] ) ? min( 80, max( 0, (int) $pair['discount'] ) ) : 0;
         }
         update_option( 'esmairo_price_overrides', $overrides );
-        return 'قیمت‌های تومان و تتر با موفقیت ذخیره شدند.';
+        update_option( 'esmairo_discount_overrides', $discounts );
+        return 'قیمت‌ها و درصد تخفیف‌ها ذخیره شدند.';
     }
 
     if ( 'bulk_category_price' === $action ) {
@@ -67,6 +70,18 @@ function esmairo_handle_admin_posts() {
             update_option( 'esmairo_price_overrides', $overrides );
             return 'قیمت گروهی دسته‌بندی با موفقیت اعمال شد.';
         }
+    }
+
+    if ( 'bulk_discount' === $action ) {
+        $cat = isset( $_POST['discount_cat'] ) ? sanitize_key( wp_unslash( $_POST['discount_cat'] ) ) : 'all';
+        $percent = isset( $_POST['discount_percent'] ) ? min( 80, max( 0, (int) $_POST['discount_percent'] ) ) : 0;
+        $catalog = esmairo_get_catalog();
+        $discounts = esmairo_get_discount_overrides();
+        foreach ( $catalog['templates'] as $tpl ) {
+            if ( 'all' === $cat || $tpl['category'] === $cat ) $discounts[ $tpl['slug'] ] = $percent;
+        }
+        update_option( 'esmairo_discount_overrides', $discounts );
+        return 'تخفیف برای محصولات انتخاب‌شده ذخیره شد.';
     }
 
     if ( 'save_general' === $action ) {
@@ -99,8 +114,12 @@ function esmairo_render_admin_page() {
         <div class="notice notice-success is-dismissible"><p><?php echo esc_html( $notice ); ?></p></div>
       <?php endif; ?>
 
+      <p style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="button button-primary" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_template' ) ); ?>">مدیریت، افزودن یا حذف قالب‌ها</a>
+        <a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_app' ) ); ?>">مدیریت برنامه‌ها و بارگذاری فایل نصب</a>
+      </p>
       <h2 class="nav-tab-wrapper">
-        <a href="<?php echo esc_url( $base . '&tab=prices' ); ?>" class="nav-tab <?php echo 'prices' === $tab ? 'nav-tab-active' : ''; ?>">قیمت‌گذاری تومان و تتر + دانلود ادمین</a>
+        <a href="<?php echo esc_url( $base . '&tab=prices' ); ?>" class="nav-tab <?php echo 'prices' === $tab ? 'nav-tab-active' : ''; ?>">قیمت‌گذاری، تخفیف و دانلود ادمین</a>
         <a href="<?php echo esc_url( $base . '&tab=emails' ); ?>" class="nav-tab <?php echo 'emails' === $tab ? 'nav-tab-active' : ''; ?>">ایمیل‌های دریافتی و تنظیمات</a>
       </h2>
 
@@ -174,6 +193,15 @@ function esmairo_render_admin_page() {
             <button type="submit" class="button">اعمال به کل دسته</button>
           </form>
 
+          <form method="post" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;background:#eef6ff;border:1px solid #c8ddf4;border-radius:6px;margin-bottom:18px;">
+            <?php wp_nonce_field( 'esmairo_admin_save' ); ?>
+            <input type="hidden" name="esmairo_admin_action" value="bulk_discount">
+            <strong>تخفیف گروهی:</strong>
+            <select name="discount_cat"><option value="all">همه قالب‌ها</option><?php foreach ( $catalog['categories'] as $c ) : ?><option value="<?php echo esc_attr( $c['key'] ); ?>"><?php echo esc_html( $c['label']['fa'] ); ?></option><?php endforeach; ?></select>
+            <label>درصد <input type="number" name="discount_percent" min="0" max="80" value="10" required style="width:90px" dir="ltr"></label>
+            <button type="submit" class="button">اعمال تخفیف (صفر = حذف تخفیف)</button>
+          </form>
+
           <!-- Per-Template Pricing Table + Free Admin Download -->
           <form method="post">
             <?php wp_nonce_field( 'esmairo_admin_save' ); ?>
@@ -186,6 +214,7 @@ function esmairo_render_admin_page() {
                   <th>عنوان فارسی</th>
                   <th>قیمت تومان (فقط زبان فارسی)</th>
                   <th>قیمت تتر USDT (عربی و انگلیسی)</th>
+                  <th>تخفیف٪</th>
                   <th>دانلود رایگان ادمین</th>
                 </tr>
               </thead>
@@ -216,12 +245,13 @@ function esmairo_render_admin_page() {
                         name="prices[<?php echo esc_attr( $tpl['slug'] ); ?>][usdt]"
                         value="<?php echo esc_attr( $tpl['price'] ); ?>">
                     </td>
+                    <td><input type="number" dir="ltr" min="0" max="80" step="1" style="width:76px" name="prices[<?php echo esc_attr( $tpl['slug'] ); ?>][discount]" value="<?php echo esc_attr( $tpl['discountPercent'] ?? 0 ); ?>"></td>
                     <td>
                       <a class="button button-secondary" href="<?php echo esc_url( $dl ); ?>">دانلود ZIP رایگان</a>
                     </td>
                   </tr>
                 <?php endforeach; if ( 0 === $shown ) : ?>
-                  <tr><td colspan="5">قالبی با این فیلتر پیدا نشد.</td></tr>
+                  <tr><td colspan="6">قالبی با این فیلتر پیدا نشد.</td></tr>
                 <?php endif; ?>
               </tbody>
             </table>

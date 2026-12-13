@@ -1,6 +1,6 @@
 <?php
 /**
- * ESMAIRO Zero-Crash In-Memory WordPress Theme Builder & Downloader (ALL 225 Templates).
+ * ESMAIRO In-Memory WordPress Theme Builder & Downloader for the curated catalog.
  *
  * - Never calls wp_tempnam() or touches disk/temp folders (100% immune to open_basedir & frontend errors).
  * - Uses pure-PHP ZIP 2.0 in memory (DEFLATE via gzdeflate when available, store fallback otherwise).
@@ -122,6 +122,70 @@ function esmairo_build_memory_zip( $files ) {
 
 function esmairo_esc_php_str( $str ) {
     return str_replace( array( '\\', "'" ), array( '\\\\', "\\'" ), (string) $str );
+}
+
+/** Build a real, per-palette 4:3 screenshot.png for the WordPress theme browser. */
+function esmairo_template_screenshot_png( $hue, $sat, $dark = false ) {
+    $fallback = get_template_directory() . '/screenshot.png';
+    if ( ! function_exists( 'imagecreatetruecolor' ) || ! function_exists( 'imagepng' ) ) {
+        return file_exists( $fallback ) ? file_get_contents( $fallback ) : '';
+    }
+    if ( file_exists( $fallback ) && function_exists( 'imagecreatefromstring' ) ) {
+        $source = @imagecreatefromstring( file_get_contents( $fallback ) );
+        if ( $source ) {
+            $im = imagecreatetruecolor( 600, 450 );
+            imagecopyresampled( $im, $source, 0, 0, 0, 0, 600, 450, imagesx( $source ), imagesy( $source ) );
+            $h = ( ( (int) $hue % 360 ) + 360 ) % 360;
+            $accent = imagecolorallocate( $im, (int) ( 128 + 110 * cos( deg2rad( $h ) ) ), (int) ( 128 + 110 * cos( deg2rad( $h - 120 ) ) ), (int) ( 128 + 110 * cos( deg2rad( $h - 240 ) ) ) );
+            imagefilledrectangle( $im, 0, 0, 7, 449, $accent );
+            ob_start(); imagepng( $im ); $png = ob_get_clean();
+            imagedestroy( $im ); imagedestroy( $source );
+            return $png;
+        }
+    }
+    $im = imagecreatetruecolor( 600, 450 );
+    if ( ! $im ) return '';
+    $h = ( ( (int) $hue % 360 ) + 360 ) % 360;
+    $s = max( 0, min( 100, (int) $sat ) ) / 100;
+    $l = $dark ? 0.11 : 0.94;
+    $c = ( 1 - abs( 2 * $l - 1 ) ) * $s;
+    $x = $c * ( 1 - abs( fmod( $h / 60, 2 ) - 1 ) );
+    $m = $l - $c / 2;
+    if ( $h < 60 ) { $rgb = array( $c, $x, 0 ); } elseif ( $h < 120 ) { $rgb = array( $x, $c, 0 ); } elseif ( $h < 180 ) { $rgb = array( 0, $c, $x ); } elseif ( $h < 240 ) { $rgb = array( 0, $x, $c ); } elseif ( $h < 300 ) { $rgb = array( $x, 0, $c ); } else { $rgb = array( $c, 0, $x ); }
+    $bg = imagecolorallocate( $im, (int) ( ( $rgb[0] + $m ) * 255 ), (int) ( ( $rgb[1] + $m ) * 255 ), (int) ( ( $rgb[2] + $m ) * 255 ) );
+    $paper = $dark ? imagecolorallocate( $im, 22, 31, 47 ) : imagecolorallocate( $im, 255, 255, 255 );
+    $accent = imagecolorallocate( $im, (int) ( ( $h < 180 ? 0.1 : 0.1 ) * 255 + 0 ), (int) ( 110 + ( ( $h + 80 ) % 120 ) ), (int) ( 210 - ( $h % 65 ) ) );
+    $ink = $dark ? imagecolorallocate( $im, 230, 240, 250 ) : imagecolorallocate( $im, 25, 40, 58 );
+    imagefilledrectangle( $im, 0, 0, 599, 449, $bg );
+    esmairo_imagefilledroundedrectangle( $im, 24, 20, 576, 74, $paper, 14 );
+    imagefilledrectangle( $im, 42, 36, 72, 60, $accent );
+    imagefilledrectangle( $im, 94, 42, 230, 50, $ink );
+    imagefilledrectangle( $im, 490, 36, 554, 60, $accent );
+    esmairo_imagefilledroundedrectangle( $im, 24, 94, 576, 266, $paper, 18 );
+    esmairo_imagefilledroundedrectangle( $im, 350, 112, 550, 246, $accent, 16 );
+    imagefilledrectangle( $im, 50, 126, 310, 144, $ink );
+    imagefilledrectangle( $im, 50, 163, 270, 173, $accent );
+    imagefilledrectangle( $im, 50, 192, 300, 200, $ink );
+    imagefilledrectangle( $im, 50, 211, 250, 219, $ink );
+    for ( $i = 0; $i < 3; $i++ ) {
+        $left = 24 + ( $i * 187 );
+        esmairo_imagefilledroundedrectangle( $im, $left, 286, $left + 168, 425, $paper, 14 );
+        imagefilledrectangle( $im, $left + 14, 302, $left + 154, 355, $accent );
+        imagefilledrectangle( $im, $left + 14, 372, $left + 120, 380, $ink );
+        imagefilledrectangle( $im, $left + 14, 392, $left + 145, 399, $ink );
+    }
+    ob_start(); imagepng( $im ); $png = ob_get_clean(); imagedestroy( $im );
+    return is_string( $png ) ? $png : '';
+}
+
+function esmairo_imagefilledroundedrectangle( $im, $x1, $y1, $x2, $y2, $color, $radius ) {
+    if ( ! function_exists( 'imagefilledellipse' ) ) { imagefilledrectangle( $im, $x1, $y1, $x2, $y2, $color ); return; }
+    imagefilledrectangle( $im, $x1 + $radius, $y1, $x2 - $radius, $y2, $color );
+    imagefilledrectangle( $im, $x1, $y1 + $radius, $x2, $y2 - $radius, $color );
+    imagefilledellipse( $im, $x1 + $radius, $y1 + $radius, $radius * 2, $radius * 2, $color );
+    imagefilledellipse( $im, $x2 - $radius, $y1 + $radius, $radius * 2, $radius * 2, $color );
+    imagefilledellipse( $im, $x1 + $radius, $y2 - $radius, $radius * 2, $radius * 2, $color );
+    imagefilledellipse( $im, $x2 - $radius, $y2 - $radius, $radius * 2, $radius * 2, $color );
 }
 
 function esmairo_find_category_obj( $catalog, $cat_key ) {
@@ -278,6 +342,9 @@ function esmairo_render_wp_tpl_section( $kind, $section_titles, $cat, $tpl ) {
 function esmairo_build_single_template_files( $tpl ) {
     $catalog  = esmairo_get_catalog();
     $cat      = esmairo_find_category_obj( $catalog, $tpl['category'] ?? '' );
+    if ( ! empty( $tpl['features']['fa'] ) && is_array( $tpl['features']['fa'] ) ) {
+        $cat['content']['items'] = $tpl['features']['fa'];
+    }
     $titles   = ! empty( $catalog['sectionTitles'] ) ? $catalog['sectionTitles'] : array();
     $slug     = sanitize_key( $tpl['slug'] );
     $root     = 'esmairo-' . $slug;
@@ -291,10 +358,10 @@ function esmairo_build_single_template_files( $tpl ) {
     $var_fa   = (string) ( $tpl['variant']['fa'] ?? $name_fa );
     $desc_en  = str_replace( array( "\r", "\n" ), ' ', (string) ( $tpl['desc']['en'] ?? $name_en ) );
     $desc_fa  = (string) ( $tpl['desc']['fa'] ?? $name_fa );
-    $hero_fa  = (string) ( $cat['content']['hero']['fa'] ?? $desc_fa );
+    $hero_fa  = (string) ( $desc_fa ?: ( $cat['content']['hero']['fa'] ?? $name_fa ) );
     $cta_fa   = (string) ( $cat['content']['cta']['fa'] ?? 'شروع کنید' );
     $cat_fa   = (string) ( $cat['label']['fa'] ?? '' );
-    $hero_img = ! empty( $cat['images'][0] ) ? esc_url( $cat['images'][0] ) : '';
+    $hero_img = ! empty( $tpl['previewImage'] ) ? esc_url( $tpl['previewImage'] ) : ( ! empty( $cat['images'][0] ) ? esc_url( $cat['images'][0] ) : '' );
     $sections = ! empty( $tpl['sections'] ) && is_array( $tpl['sections'] ) ? $tpl['sections'] : array( 'services', 'contact' );
     $first_ch = function_exists( 'mb_substr' ) ? mb_substr( $var_fa, 0, 1, 'UTF-8' ) : 'E';
 
@@ -306,15 +373,16 @@ function esmairo_build_single_template_files( $tpl ) {
     $acc2_val   = "hsl({$hue2} {$sat2}% " . ( $deep ? '52%' : '56%' ) . ')';
     $soft_val   = "hsl({$hue} {$sat}% " . ( $deep ? '62% / 0.16' : '48% / 0.10' ) . ')';
     $line_val   = $deep ? "hsl({$hue} 20% 22%)" : "hsl({$hue} 25% 88%)";
+    $theme_version = defined( 'ESMAIRO_VERSION' ) && preg_match( '/^\d+\.\d+\.\d+$/', ESMAIRO_VERSION ) ? ESMAIRO_VERSION : '2.2.0';
 
     $style_css = <<<CSS
 /*
-Theme Name: {$name_en}
+Theme Name: ESMAIRO | {$name_en}
 Theme URI: https://esmairo.com
 Author: ESMAIRO
 Author URI: https://esmairo.com
 Description: {$desc_en}
-Version: 2.0.0
+Version: {$theme_version}
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
@@ -324,11 +392,8 @@ Text Domain: {$root}
 Tags: rtl-language-support, translation-ready, custom-colors, custom-logo, e-commerce, full-width-template
 */
 
-@font-face{font-family:"Estedad";src:url("./assets/fonts/estedad-ar-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Estedad";src:url("./assets/fonts/estedad-ar-600.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
-@font-face{font-family:"Estedad";src:url("./assets/fonts/estedad-ar-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:"Estedad";src:url("./assets/fonts/estedad-lat-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF}
-@font-face{font-family:"Estedad";src:url("./assets/fonts/estedad-lat-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF}
+@font-face{font-family:"Estedad";src:url("./assets/fonts/estedad-arabic-variable.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Estedad";src:url("./assets/fonts/estedad-latin-variable.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
 :root{--esm-bg:{$bg_val};--esm-card:{$card_val};--esm-text:{$text_val};--esm-muted:{$muted_val};--esm-accent:{$accent_val};--esm-accent-2:{$acc2_val};--esm-soft:{$soft_val};--esm-line:{$line_val};--esm-radius:18px;--esm-max:1180px}
 html.esm-dark{--esm-bg:hsl({$hue} 32% 7%);--esm-card:hsl({$hue} 26% 12%);--esm-text:hsl({$hue} 22% 94%);--esm-muted:hsl({$hue} 14% 68%);--esm-accent:hsl({$hue} {$sat}% 62%);--esm-soft:hsl({$hue} {$sat}% 62% / 0.16);--esm-line:hsl({$hue} 20% 22%)}
@@ -404,7 +469,7 @@ CSS;
 
     $functions_php = "<?php\n"
         . "if ( ! defined( 'ABSPATH' ) ) { exit; }\n"
-        . "define( 'ESMAIRO_THEME_VERSION', '2.0.0' );\n"
+        . "define( 'ESMAIRO_THEME_VERSION', '{$theme_version}' );\n"
         . "add_action( 'after_setup_theme', function () {\n"
         . "    load_theme_textdomain( '{$root}', get_template_directory() . '/languages' );\n"
         . "    add_theme_support( 'title-tag' );\n"
@@ -552,7 +617,7 @@ JS;
 
     $files = array(
         "{$root}/style.css"                 => $style_css,
-        "{$root}/rtl.css"                   => "body{direction:rtl;unicode-bidi:embed;text-align:right;}\n",
+        "{$root}/rtl.css"                   => "html[dir=rtl] body{direction:rtl;unicode-bidi:embed;text-align:right;}html[dir=ltr] body{direction:ltr;unicode-bidi:normal;text-align:left;}\n",
         "{$root}/functions.php"             => $functions_php,
         "{$root}/inc/elementor-widgets.php" => $elementor_php,
         "{$root}/header.php"                => $header_php,
@@ -571,22 +636,17 @@ JS;
         "{$root}/readme.txt"                => "{$name_en} ({$name_fa})\nUpload directly in WordPress > Appearance > Themes > Add New > Upload Theme.\nCustomize texts/phone/address in Appearance > Customize > تنظیمات قالب ESMAIRO.\n",
     );
 
-    // Bundle authentic Estedad Persian font files directly into the downloaded theme
+    // WordPress requires a screenshot.png at the theme archive root to show the card in Appearance > Themes.
+    $files["{$root}/screenshot.png"] = esmairo_template_screenshot_png( $hue, $sat, $deep );
+
+    // Bundle the self-hosted Estedad variable fonts into every downloaded theme.
     $font_dir = get_template_directory() . '/assets/fonts/';
-    foreach ( array( 'estedad-ar-400.woff2', 'estedad-ar-600.woff2', 'estedad-ar-700.woff2', 'estedad-lat-400.woff2', 'estedad-lat-700.woff2' ) as $f ) {
+    foreach ( array( 'estedad-arabic-variable.woff2', 'estedad-latin-variable.woff2' ) as $f ) {
         if ( file_exists( $font_dir . $f ) ) {
             $bin = @file_get_contents( $font_dir . $f );
             if ( false !== $bin ) {
                 $files["{$root}/assets/fonts/{$f}"] = $bin;
             }
-        }
-    }
-
-    $shot = get_template_directory() . '/screenshot.png';
-    if ( file_exists( $shot ) ) {
-        $bin = @file_get_contents( $shot );
-        if ( false !== $bin ) {
-            $files["{$root}/screenshot.png"] = $bin;
         }
     }
 

@@ -212,14 +212,17 @@ export function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    setLangOpen(false);
-    setMega(null);
-    setMobileOpen(false);
-    try {
-      setHasCatQuery(new URLSearchParams(window.location.search).has("cat"));
-    } catch {
-      setHasCatQuery(false);
-    }
+    const closeMenus = window.setTimeout(() => {
+      setLangOpen(false);
+      setMega(null);
+      setMobileOpen(false);
+      try {
+        setHasCatQuery(new URLSearchParams(window.location.search).has("cat"));
+      } catch {
+        setHasCatQuery(false);
+      }
+    }, 0);
+    return () => window.clearTimeout(closeMenus);
   }, [pathname, setMobileOpen]);
 
   // Close the dropdown on outside click or Escape (no hover-closing).

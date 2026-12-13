@@ -105,7 +105,7 @@ export default function AccountPage() {
         </Link>
       </section>
 
-      {/* Admin Access: Free Download of All 225 Templates + Live Toman & USDT Price Manager */}
+      {/* Admin Access: theme ZIP downloads + Toman and USDT price manager */}
       <section className="glass-strong space-y-5 p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -119,14 +119,14 @@ export default function AccountPage() {
               <p className="text-xs text-muted">
                 {isAdmin
                   ? tx({
-                      fa: "دسترسی ادمین فعال است: دانلود رایگان تمام ۲۲۵ قالب و ویرایش قیمت تومان و تتر باز شده است.",
+                      fa: "دسترسی ادمین فعال است: دانلود ZIP و ویرایش قیمت تومان و تتر فعال است.",
                       ar: "صلاحية المدير مفعّلة: تنزيل مجاني لكل القوالب وتعديل الأسعار.",
-                      en: "Admin access active: free download of all 225 templates and live price editing enabled.",
+                      en: "Admin access active: theme ZIP downloads and live Toman/USDT price editing are enabled.",
                     })
                   : tx({
-                      fa: "برای دانلود رایگان تمام قالب‌ها و ویرایش قیمت تومان و تتر وارد شوید (رمز پیش‌فرض: esmairo-admin).",
-                      ar: "سجّل الدخول للتنزيل المجاني لكل القوالب وتعديل الأسعار (الرمز الافتراضي: esmairo-admin).",
-                      en: "Sign in to download all templates free and edit Toman & USDT prices (default: esmairo-admin).",
+                      fa: "ورود مدیر فقط با رمز خصوصی تنظیم‌شده روی سرور امکان‌پذیر است.",
+                      ar: "دخول المدير متاح فقط باستخدام كلمة مرور سرية مضبوطة على الخادم.",
+                      en: "Admin access requires a private passcode configured on the server.",
                     })}
               </p>
             </div>

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useApp } from "@/components/app-provider";
 
 /**
- * Download button for every template (all 225):
+ * Download button for every published template:
  * - Admin: instant free download of the full WordPress theme ZIP.
  * - Purchased: instant download with signed license token.
  * - Guest: adds to cart and opens the order drawer.

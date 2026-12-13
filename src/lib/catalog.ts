@@ -569,6 +569,22 @@ for (const [catKey, items] of Object.entries(EXTRA_VARIANTS) as [CategoryKey, [s
   }
 }
 
+/** Curated launch catalog: 50 themes across all business categories. */
+const CURATED_CATEGORY_LIMITS: Partial<Record<CategoryKey, number>> = {
+  medical: 5, gaming: 2, supermarket: 3, restaurant: 3, mechanic: 3,
+  salon: 3, fashion: 3, services: 2, news: 2, store: 3,
+  herbal: 2, realestate: 2, ash: 2, fastfood: 2, greengrocer: 2,
+  shoes: 2, mobile: 2, computer: 2, tech: 3, protein: 2,
+};
+const curatedTemplates: Template[] = [];
+for (const category of CATEGORIES) {
+  const rows = TEMPLATES.filter((template) => template.category === category.key);
+  const featured = rows.filter((template) => template.featured);
+  const remaining = rows.filter((template) => !template.featured);
+  curatedTemplates.push(...[...featured, ...remaining].slice(0, CURATED_CATEGORY_LIMITS[category.key] ?? 2));
+}
+TEMPLATES.splice(0, TEMPLATES.length, ...curatedTemplates);
+
 export function getTemplate(slug: string): Template | undefined {
   return TEMPLATES.find((t) => t.slug === slug);
 }

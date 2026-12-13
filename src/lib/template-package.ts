@@ -9,6 +9,15 @@ import type { Lang } from "./i18n";
 const DIR: Record<Lang, "rtl" | "ltr"> = { fa: "rtl", ar: "rtl", en: "ltr" };
 const HTML_LANG: Record<Lang, string> = { fa: "fa", ar: "ar", en: "en" };
 
+function themeVersion(): string {
+  try {
+    const version = readFileSync(path.join(process.cwd(), "VERSION"), "utf8").trim();
+    return /^\d+\.\d+\.\d+$/.test(version) ? version : "2.2.0";
+  } catch {
+    return "2.2.0";
+  }
+}
+
 function escapeHtml(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -45,8 +54,8 @@ export function templateHtml(tpl: Template, lang: Lang): string {
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(t(d.seo))}">
 <style>
-@font-face{font-family:"Estedad";src:url("./assets/fonts/estedad-ar-400.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Estedad";src:url("./assets/fonts/estedad-ar-700.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Estedad";src:url("./assets/fonts/estedad-arabic-variable.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Estedad";src:url("./assets/fonts/estedad-latin-variable.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--bg:${d.tone === "deep" ? `hsl(${d.hue} 32% 7%)` : `hsl(${d.hue} 45% 97%)`};--card:${d.tone === "deep" ? `hsl(${d.hue} 26% 12%)` : "#fff"};--text:${d.tone === "deep" ? `hsl(${d.hue} 22% 93%)` : `hsl(${d.hue} 30% 13%)`};--muted:${d.tone === "deep" ? `hsl(${d.hue} 14% 66%)` : `hsl(${d.hue} 14% 44%)`};--accent:hsl(${d.hue} ${d.sat}% ${d.tone === "deep" ? 62 : 46}%);--line:${d.tone === "deep" ? `hsl(${d.hue} 20% 22%)` : `hsl(${d.hue} 25% 88%)`};--radius:18px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Estedad",system-ui,sans-serif;line-height:1.8}
@@ -102,12 +111,12 @@ function styleCss(tpl: Template) {
   const d = getDesign(tpl);
   const deep = d.tone === "deep";
   return `/*
-Theme Name: ${tpl.name}
+Theme Name: ESMAIRO | ${tpl.name}
 Theme URI: https://esmairo.com/templates/${tpl.slug}
 Author: ESMAIRO
 Author URI: https://esmairo.com
 Description: ${tpl.desc.en.replace(/\r?\n/g, " ")}
-Version: 2.0.0
+Version: ${themeVersion()}
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
@@ -119,40 +128,19 @@ Tags: rtl-language-support, translation-ready, custom-colors, custom-logo, e-com
 
 @font-face {
   font-family: "Estedad";
-  src: url("./assets/fonts/estedad-ar-400.woff2") format("woff2");
-  font-weight: 400;
+  src: url("./assets/fonts/estedad-arabic-variable.woff2") format("woff2");
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
 }
 @font-face {
   font-family: "Estedad";
-  src: url("./assets/fonts/estedad-ar-600.woff2") format("woff2");
-  font-weight: 600;
+  src: url("./assets/fonts/estedad-latin-variable.woff2") format("woff2");
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-}
-@font-face {
-  font-family: "Estedad";
-  src: url("./assets/fonts/estedad-ar-700.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Estedad";
-  src: url("./assets/fonts/estedad-lat-400.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF;
-}
-@font-face {
-  font-family: "Estedad";
-  src: url("./assets/fonts/estedad-lat-700.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 :root {
@@ -325,7 +313,8 @@ img { max-width: 100%; height: auto; display: block; }
 
 function rtlCss() {
   return `/* WordPress automatic RTL stylesheet */
-body { direction: rtl; unicode-bidi: embed; text-align: right; }
+html[dir="rtl"] body { direction: rtl; unicode-bidi: embed; text-align: right; }
+html[dir="ltr"] body { direction: ltr; unicode-bidi: normal; text-align: left; }
 `;
 }
 
@@ -344,7 +333,7 @@ function functionsPhp(tpl: Template) {
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'ESMAIRO_THEME_VERSION', '2.0.0' );
+define( 'ESMAIRO_THEME_VERSION', '${themeVersion()}' );
 define( 'ESMAIRO_TEMPLATE_SLUG', '${escapePhpSingle(tpl.slug)}' );
 
 add_action( 'after_setup_theme', function () {
@@ -1023,13 +1012,7 @@ Website: https://esmairo.com
 
 function loadBundledFonts(): { name: string; content: Uint8Array }[] {
   const cwd = process.cwd();
-  const list = [
-    "estedad-ar-400.woff2",
-    "estedad-ar-600.woff2",
-    "estedad-ar-700.woff2",
-    "estedad-lat-400.woff2",
-    "estedad-lat-700.woff2",
-  ];
+  const list = ["estedad-arabic-variable.woff2", "estedad-latin-variable.woff2"];
   const out: { name: string; content: Uint8Array }[] = [];
   for (const file of list) {
     const abs = path.join(cwd, "assets", "fonts", file);
@@ -1043,6 +1026,8 @@ function loadBundledFonts(): { name: string; content: Uint8Array }[] {
 export function templateFiles(tpl: Template): { name: string; content: string | Uint8Array }[] {
   const { readme, licenseNote } = readmeTxt(tpl);
   const d = getDesign(tpl);
+  const brandedScreenshot = path.join(process.cwd(), "screenshot.png");
+  const screenshot = existsSync(brandedScreenshot) ? readFileSync(brandedScreenshot) : createThemeScreenshotPng(d.hue, d.sat, d.tone === "deep");
   return [
     { name: "style.css", content: styleCss(tpl) },
     { name: "rtl.css", content: rtlCss() },
@@ -1060,7 +1045,7 @@ export function templateFiles(tpl: Template): { name: string; content: string | 
     { name: "comments.php", content: commentsPhp() },
     { name: "woocommerce.php", content: woocommercePhp() },
     { name: "404.php", content: notFoundPhp(tpl) },
-    { name: "screenshot.png", content: createThemeScreenshotPng(d.hue, d.sat, d.tone === "deep") },
+    { name: "screenshot.png", content: screenshot },
     { name: "assets/js/theme.js", content: themeJs(tpl) },
     ...loadBundledFonts(),
     { name: "preview.html", content: templateHtml(tpl, "fa") },

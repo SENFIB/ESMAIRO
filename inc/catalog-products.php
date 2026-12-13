@@ -1,0 +1,264 @@
+<?php
+/**
+ * Native WordPress product management for the ESMAIRO theme shop.
+ * Products are real WordPress entries, so title, description, image, publication,
+ * trash and review moderation all use familiar WordPress tools.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+function esmairo_register_product_types() {
+    register_post_type( 'esmairo_template', array(
+        'labels' => array(
+            'name' => 'قالب‌های ESMAIRO', 'singular_name' => 'قالب ESMAIRO',
+            'add_new_item' => 'افزودن قالب جدید', 'edit_item' => 'ویرایش قالب',
+            'new_item' => 'قالب جدید', 'view_item' => 'مشاهده صفحه قالب',
+            'search_items' => 'جستجوی قالب‌ها', 'not_found' => 'قالبی پیدا نشد',
+            'menu_name' => 'قالب‌ها',
+        ),
+        'public' => true,
+        'show_in_rest' => true,
+        'has_archive' => false,
+        'rewrite' => array( 'slug' => 'esmairo-template', 'with_front' => false ),
+        'menu_icon' => 'dashicons-layout',
+        'supports' => array( 'title', 'editor', 'excerpt', 'thumbnail', 'comments', 'revisions' ),
+    ) );
+    register_post_type( 'esmairo_app', array(
+        'labels' => array(
+            'name' => 'برنامه‌های ESMAIRO', 'singular_name' => 'برنامه ESMAIRO',
+            'add_new_item' => 'افزودن برنامه جدید', 'edit_item' => 'ویرایش برنامه',
+            'new_item' => 'برنامه جدید', 'view_item' => 'مشاهده صفحه برنامه',
+            'search_items' => 'جستجوی برنامه‌ها', 'not_found' => 'برنامه‌ای پیدا نشد',
+            'menu_name' => 'برنامه‌ها',
+        ),
+        'public' => true,
+        'show_in_rest' => true,
+        'has_archive' => false,
+        'rewrite' => array( 'slug' => 'esmairo-app', 'with_front' => false ),
+        'menu_icon' => 'dashicons-smartphone',
+        'supports' => array( 'title', 'editor', 'excerpt', 'thumbnail', 'comments', 'revisions' ),
+    ) );
+}
+add_action( 'init', 'esmairo_register_product_types', 5 );
+
+function esmairo_product_meta_fields( $kind ) {
+    $common = array(
+        'slug' => array( 'شناسه لاتین (برای لینک و ZIP)', 'text' ),
+        'name_en' => array( 'نام انگلیسی', 'text' ),
+        'name_ar' => array( 'نام عربی', 'text' ),
+        'desc_en' => array( 'توضیح انگلیسی', 'textarea' ),
+        'desc_ar' => array( 'توضیح عربی', 'textarea' ),
+        'features_fa' => array( 'امکانات فارسی — هر مورد در یک خط', 'textarea' ),
+        'features_en' => array( 'امکانات انگلیسی — هر مورد در یک خط', 'textarea' ),
+        'features_ar' => array( 'امکانات عربی — هر مورد در یک خط', 'textarea' ),
+        'featured' => array( 'نمایش در بخش قالب‌های منتخب صفحهٔ خانه', 'checkbox' ),
+    );
+    if ( 'template' === $kind ) {
+        return array_merge( $common, array(
+            'category' => array( 'دسته‌بندی', 'category' ),
+            'price_usdt' => array( 'قیمت تتر (USDT)', 'number' ),
+            'price_toman' => array( 'قیمت تومان', 'number' ),
+            'discount_percent' => array( 'درصد تخفیف (۰ تا ۸۰)', 'number' ),
+            'hue' => array( 'رنگ اصلی قالب (۰ تا ۳۵۹)', 'number' ),
+            'sat' => array( 'شدت رنگ (۰ تا ۱۰۰)', 'number' ),
+            'tone' => array( 'حالت رنگ', 'tone' ),
+        ) );
+    }
+    return array_merge( $common, array(
+        'tagline_en' => array( 'شعار کوتاه انگلیسی', 'text' ),
+        'tagline_ar' => array( 'شعار کوتاه عربی', 'text' ),
+        'price_usdt' => array( 'قیمت تتر (USDT)', 'number' ),
+        'price_toman' => array( 'قیمت تومان', 'number' ),
+        'version' => array( 'نسخه', 'text' ),
+        'windows_url' => array( 'لینک فایل ویندوز (از کتابخانه رسانه)', 'media' ),
+        'android_url' => array( 'لینک فایل اندروید (از کتابخانه رسانه)', 'media' ),
+    ) );
+}
+
+function esmairo_product_meta_box( $post ) {
+    $kind = 'esmairo_template' === $post->post_type ? 'template' : 'app';
+    wp_nonce_field( 'esmairo_save_product', 'esmairo_product_nonce' );
+    echo '<p class="description">عنوان و توضیح اصلی را در ویرایشگر وردپرس وارد کنید. تصویر شاخص برای کارت محصول و تصویر پوسته در پیشخوان وردپرس استفاده می‌شود. برای زبان‌های دیگر، ترجمه‌ها را اینجا بنویسید.</p>';
+    echo '<table class="form-table"><tbody>';
+    foreach ( esmairo_product_meta_fields( $kind ) as $key => $field ) {
+        $value = get_post_meta( $post->ID, '_esmairo_' . $key, true );
+        $name = 'esmairo_meta[' . esc_attr( $key ) . ']';
+        echo '<tr><th><label for="esmairo-' . esc_attr( $key ) . '">' . esc_html( $field[0] ) . '</label></th><td>';
+        if ( 'category' === $field[1] ) {
+            $data = esmairo_get_raw_catalog();
+            echo '<select id="esmairo-' . esc_attr( $key ) . '" name="' . $name . '">';
+            foreach ( (array) ( $data['categories'] ?? array() ) as $cat ) {
+                $cat_key = sanitize_key( $cat['key'] ?? '' );
+                $label = $cat['label']['fa'] ?? $cat['short'] ?? $cat_key;
+                printf( '<option value="%s" %s>%s</option>', esc_attr( $cat_key ), selected( $value, $cat_key, false ), esc_html( $label ) );
+            }
+            echo '<option value="other" ' . selected( $value, 'other', false ) . '>سایر</option></select>';
+        } elseif ( 'tone' === $field[1] ) {
+            echo '<select id="esmairo-tone" name="' . $name . '"><option value="light" ' . selected( $value, 'light', false ) . '>روشن</option><option value="deep" ' . selected( $value, 'deep', false ) . '>تیره</option></select>';
+        } elseif ( 'checkbox' === $field[1] ) {
+            printf( '<label><input id="esmairo-%1$s" type="checkbox" name="%2$s" value="1" %3$s> بله</label>', esc_attr( $key ), $name, checked( $value, '1', false ) );
+        } elseif ( 'media' === $field[1] ) {
+            printf( '<div style="display:flex;gap:8px;max-width:640px"><input class="large-text" id="esmairo-%1$s" type="url" name="%2$s" value="%3$s"><button type="button" class="button esmairo-pick-media" data-target="esmairo-%1$s">انتخاب فایل</button></div>', esc_attr( $key ), $name, esc_attr( $value ) );
+        } elseif ( 'textarea' === $field[1] ) {
+            printf( '<textarea class="large-text" rows="%1$d" id="esmairo-%2$s" name="%3$s">%4$s</textarea>', false !== strpos( $key, 'features_' ) ? 5 : 3, esc_attr( $key ), $name, esc_textarea( $value ) );
+        } else {
+            $step = ( false !== strpos( $key, 'price_' ) ) ? '0.01' : '1';
+            printf( '<input class="regular-text" id="esmairo-%1$s" type="%2$s" step="%3$s" min="0" name="%4$s" value="%5$s">', esc_attr( $key ), esc_attr( $field[1] ), esc_attr( $step ), $name, esc_attr( $value ) );
+        }
+        echo '</td></tr>';
+    }
+    echo '</tbody></table>';
+}
+add_action( 'add_meta_boxes', function () {
+    add_meta_box( 'esmairo-product-data', 'اطلاعات فروش و ترجمه‌های ESMAIRO', 'esmairo_product_meta_box', array( 'esmairo_template', 'esmairo_app' ), 'normal', 'high' );
+} );
+
+function esmairo_save_product_meta( $post_id ) {
+    if ( ! isset( $_POST['esmairo_product_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['esmairo_product_nonce'] ) ), 'esmairo_save_product' ) ) {
+        return;
+    }
+    if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) return;
+    if ( ! current_user_can( 'edit_post', $post_id ) ) return;
+    $post = get_post( $post_id );
+    if ( ! $post || ! in_array( $post->post_type, array( 'esmairo_template', 'esmairo_app' ), true ) ) return;
+    $values = isset( $_POST['esmairo_meta'] ) && is_array( $_POST['esmairo_meta'] ) ? wp_unslash( $_POST['esmairo_meta'] ) : array();
+    foreach ( esmairo_product_meta_fields( 'esmairo_template' === $post->post_type ? 'template' : 'app' ) as $key => $field ) {
+        if ( 'checkbox' === $field[1] ) {
+            update_post_meta( $post_id, '_esmairo_' . $key, isset( $values[ $key ] ) ? '1' : '0' );
+            continue;
+        }
+        if ( ! array_key_exists( $key, $values ) ) continue;
+        $value = is_scalar( $values[ $key ] ) ? (string) $values[ $key ] : '';
+        if ( 'textarea' === $field[1] ) $value = sanitize_textarea_field( $value );
+        elseif ( 'media' === $field[1] ) $value = esc_url_raw( $value );
+        elseif ( 'number' === $field[1] ) $value = (string) max( 0, (float) $value );
+        else $value = sanitize_text_field( $value );
+        update_post_meta( $post_id, '_esmairo_' . $key, $value );
+    }
+    $slug = sanitize_title( $values['slug'] ?? '' );
+    if ( 'esmairo_template' === $post->post_type && $slug ) {
+        $overrides = esmairo_get_price_overrides();
+        if ( isset( $overrides[ $slug ] ) ) { unset( $overrides[ $slug ] ); update_option( 'esmairo_price_overrides', $overrides ); }
+        if ( isset( $values['discount_percent'] ) ) {
+            $discounts = esmairo_get_discount_overrides();
+            if ( isset( $discounts[ $slug ] ) ) { unset( $discounts[ $slug ] ); update_option( 'esmairo_discount_overrides', $discounts ); }
+        }
+    }
+    if ( $slug && $slug !== $post->post_name ) {
+        remove_action( 'save_post', 'esmairo_save_product_meta', 10 );
+        wp_update_post( array( 'ID' => $post_id, 'post_name' => $slug ) );
+        add_action( 'save_post', 'esmairo_save_product_meta', 10 );
+    }
+}
+add_action( 'save_post', 'esmairo_save_product_meta', 10 );
+
+add_filter( 'upload_mimes', function ( $mimes ) {
+    if ( current_user_can( 'manage_options' ) ) {
+        $mimes['apk'] = 'application/vnd.android.package-archive';
+        $mimes['exe'] = 'application/vnd.microsoft.portable-executable';
+        $mimes['msi'] = 'application/x-msdownload';
+    }
+    return $mimes;
+} );
+
+add_action( 'admin_enqueue_scripts', function ( $hook ) {
+    if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) return;
+    $screen = get_current_screen();
+    if ( ! $screen || ! in_array( $screen->post_type, array( 'esmairo_template', 'esmairo_app' ), true ) ) return;
+    wp_enqueue_media();
+    wp_add_inline_script( 'jquery', "jQuery(function(\$){\$(document).on('click','.esmairo-pick-media',function(e){e.preventDefault();var b=\$(this),f=wp.media({title:'انتخاب فایل محصول',button:{text:'استفاده از فایل'},multiple:false});f.on('select',function(){var a=f.state().get('selection').first().toJSON();\$('#'+b.data('target')).val(a.url).trigger('change');});f.open();});});" );
+} );
+
+/** Seed the curated product catalog with fully editable WordPress listings. */
+function esmairo_seed_curated_products() {
+    if ( get_option( 'esmairo_curated_seed_v1' ) ) return;
+    $data = esmairo_get_raw_catalog();
+    $counts = array(
+        'medical' => 5, 'gaming' => 2, 'supermarket' => 3, 'restaurant' => 3, 'mechanic' => 3,
+        'salon' => 3, 'fashion' => 3, 'services' => 2, 'news' => 2, 'store' => 3,
+        'herbal' => 2, 'realestate' => 2, 'ash' => 2, 'fastfood' => 2, 'greengrocer' => 2,
+        'shoes' => 2, 'mobile' => 2, 'computer' => 2, 'tech' => 3, 'protein' => 2,
+    );
+    foreach ( $counts as $category => $limit ) {
+        $items = array_values( array_filter( (array) ( $data['templates'] ?? array() ), function ( $item ) use ( $category ) { return ( $item['category'] ?? '' ) === $category; } ) );
+        usort( $items, function ( $a, $b ) { return (int) ! empty( $b['featured'] ) <=> (int) ! empty( $a['featured'] ); } );
+        foreach ( array_slice( $items, 0, $limit ) as $item ) {
+            $slug = sanitize_title( $item['slug'] ?? '' );
+            if ( ! $slug || get_page_by_path( $slug, OBJECT, 'esmairo_template' ) ) continue;
+            $id = wp_insert_post( array(
+                'post_type' => 'esmairo_template', 'post_status' => 'publish',
+                'post_title' => sanitize_text_field( $item['localizedName']['fa'] ?? $item['name'] ?? $slug ),
+                'post_name' => $slug,
+                'post_content' => wp_kses_post( $item['desc']['fa'] ?? '' ),
+                'post_excerpt' => sanitize_text_field( $item['desc']['fa'] ?? '' ),
+                'comment_status' => 'open',
+            ), true );
+            if ( is_wp_error( $id ) ) continue;
+            $m = array(
+                'slug' => $slug, 'category' => $category,
+                'name_en' => $item['name'] ?? $slug,
+                'name_ar' => $item['localizedName']['ar'] ?? $item['name'] ?? $slug,
+                'desc_en' => $item['desc']['en'] ?? '', 'desc_ar' => $item['desc']['ar'] ?? '',
+                'price_usdt' => (string) ( $item['price'] ?? 8 ), 'price_toman' => (string) ( $item['priceToman'] ?? 760000 ),
+                'hue' => (string) ( $item['hue'] ?? 205 ), 'sat' => (string) ( $item['sat'] ?? 65 ), 'tone' => $item['tone'] ?? 'deep',
+                'features_fa' => implode( "\n", array_slice( array_filter( array( $item['desc']['fa'] ?? '', 'طراحی واکنش‌گرا', 'قابل ویرایش با وردپرس و Elementor' ) ), 0, 3 ) ),
+                'features_en' => implode( "\n", array_slice( array_filter( array( $item['desc']['en'] ?? '', 'Responsive design', 'Editable in WordPress and Elementor' ) ), 0, 3 ) ),
+                'features_ar' => implode( "\n", array_slice( array_filter( array( $item['desc']['ar'] ?? '', 'تصميم متجاوب', 'قابل للتحرير في ووردبريس وElementor' ) ), 0, 3 ) ),
+            );
+            foreach ( $m as $key => $value ) update_post_meta( $id, '_esmairo_' . $key, $value );
+        }
+    }
+    // Keep the three announced apps as drafts until their install files are uploaded and ready.
+    foreach ( (array) ( $data['apps'] ?? array() ) as $app ) {
+        $slug = sanitize_title( $app['slug'] ?? '' );
+        if ( ! $slug || get_page_by_path( $slug, OBJECT, 'esmairo_app' ) ) continue;
+        $id = wp_insert_post( array(
+            'post_type' => 'esmairo_app', 'post_status' => 'draft',
+            'post_title' => sanitize_text_field( $app['name'] ?? $slug ),
+            'post_name' => $slug,
+            'post_content' => wp_kses_post( $app['desc']['fa'] ?? '' ),
+            'post_excerpt' => sanitize_text_field( $app['tagline']['fa'] ?? '' ),
+            'comment_status' => 'open',
+        ), true );
+        if ( is_wp_error( $id ) ) continue;
+        foreach ( array(
+            'slug' => $slug, 'name_en' => $app['name'] ?? $slug, 'name_ar' => $app['name'] ?? $slug,
+            'desc_en' => $app['desc']['en'] ?? '', 'desc_ar' => $app['desc']['ar'] ?? '',
+            'version' => $app['version'] ?? '1.0.0',
+            'features_fa' => implode( "\n", array_map( function ( $f ) { return $f['fa'] ?? ''; }, $app['features'] ?? array() ) ),
+            'features_en' => implode( "\n", array_map( function ( $f ) { return $f['en'] ?? ''; }, $app['features'] ?? array() ) ),
+            'features_ar' => implode( "\n", array_map( function ( $f ) { return $f['ar'] ?? ''; }, $app['features'] ?? array() ) ),
+        ) as $key => $value ) update_post_meta( $id, '_esmairo_' . $key, $value );
+    }
+    update_option( 'esmairo_curated_seed_v1', 1, false );
+}
+add_action( 'init', 'esmairo_seed_curated_products', 20 );
+add_action( 'after_switch_theme', function () { flush_rewrite_rules(); } );
+
+/** Add customer star ratings to the standard, moderated WordPress comments. */
+add_filter( 'comment_form_fields', function ( $fields ) {
+    if ( ! is_singular( 'esmairo_template' ) ) return $fields;
+    $rating = '<fieldset class="comment-form-rating"><legend>امتیاز شما</legend><div class="esm-rating-options">';
+    for ( $i = 5; $i >= 1; $i-- ) $rating .= '<label class="esm-rating-option"><input type="radio" name="esmairo_rating" value="' . $i . '" required><span aria-hidden="true">★</span><span class="screen-reader-text">' . $i . ' از ۵ ستاره</span></label>';
+    $rating .= '</div><small>برای ثبت نظر، امتیاز را هم انتخاب کنید.</small></fieldset>';
+    return array( 'esmairo_rating' => $rating ) + $fields;
+} );
+add_filter( 'preprocess_comment', function ( $commentdata ) {
+    if ( 'esmairo_template' !== get_post_type( (int) ( $commentdata['comment_post_ID'] ?? 0 ) ) ) return $commentdata;
+    $rating = isset( $_POST['esmairo_rating'] ) ? absint( wp_unslash( $_POST['esmairo_rating'] ) ) : 0;
+    if ( $rating < 1 || $rating > 5 ) wp_die( esc_html__( 'برای ثبت دیدگاه، امتیاز ۱ تا ۵ را انتخاب کنید.', 'esmairo' ), esc_html__( 'امتیاز نامعتبر', 'esmairo' ), array( 'response' => 400, 'back_link' => true ) );
+    $_POST['esmairo_rating'] = $rating;
+    return $commentdata;
+} );
+add_action( 'comment_post', function ( $comment_id ) {
+    $comment = get_comment( $comment_id );
+    if ( ! $comment || 'esmairo_template' !== get_post_type( $comment->comment_post_ID ) ) return;
+    $rating = isset( $_POST['esmairo_rating'] ) ? absint( wp_unslash( $_POST['esmairo_rating'] ) ) : 0;
+    if ( $rating >= 1 && $rating <= 5 ) update_comment_meta( $comment_id, 'esmairo_rating', $rating );
+} );
+add_filter( 'get_comment_text', function ( $text, $comment ) {
+    if ( 'esmairo_template' !== get_post_type( $comment->comment_post_ID ) ) return $text;
+    $rating = absint( get_comment_meta( $comment->comment_ID, 'esmairo_rating', true ) );
+    return ( $rating ? '<div class="esm-review-stars" aria-label="' . esc_attr( $rating . ' از ۵' ) . '">' . esc_html( str_repeat( '★', $rating ) . str_repeat( '☆', 5 - $rating ) ) . '</div>' : '' ) . $text;
+}, 10, 2 );

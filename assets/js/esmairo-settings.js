@@ -5,7 +5,6 @@
     theme: 'light',
     lang: 'fa',
     width: 'modern',
-    font: 'estedad',
     calendar: 'auto',
     fontScale: 50,
     glassBlur: 60,
@@ -30,6 +29,7 @@
     navCategories: { fa: 'دسته‌بندی', ar: 'التصنيفات', en: 'Categories' },
     navInstall: { fa: 'آموزش نصب', ar: 'دليل التثبيت', en: 'Install Guide' },
     navContact: { fa: 'تماس با ما', ar: 'اتصل بنا', en: 'Contact' },
+    accountTitle: { fa: 'حساب کاربری', ar: 'الحساب', en: 'Account' },
     navAdminPrices: { fa: 'مدیریت قیمت‌ها', ar: 'إدارة الأسعار', en: 'Price Manager' },
     language: { fa: 'زبان', ar: 'اللغة', en: 'Language' },
     toggleTheme: { fa: 'تغییر تم', ar: 'تبديل السمة', en: 'Toggle theme' },
@@ -59,9 +59,9 @@
     productLinesTitle: { fa: 'محصولات ESMAIRO', ar: 'منتجات ESMAIRO', en: 'ESMAIRO Products' },
     lineWpThemes: { fa: 'قالب وردپرس', ar: 'قوالب ووردبريس', en: 'WordPress Themes' },
     lineWpDesc: {
-      fa: 'بیش از دویست قالب آماده برای هر کسب‌وکار، با پیش‌نمایش زنده، راهنمای نصب اختصاصی و دانلود مستقیم.',
-      ar: 'أكثر من مئتي قالب جاهز لكل نشاط، مع معاينة مباشرة ودليل تثبيت خاص وتنزيل مباشر.',
-      en: 'Over 200 ready-made themes for every business, with live preview, install guide and direct download.'
+      fa: '۵۰ قالب گزیده و قابل‌سفارشی‌سازی برای کسب‌وکارهای مختلف، با صفحهٔ اختصاصی، پیش‌نمایش تعاملی و دانلود مستقیم.',
+      ar: '٥٠ قالباً مختاراً وقابلاً للتخصيص لمجالات متعددة، مع معاينة تفاعلية وتنزيل مباشر.',
+      en: '50 curated, editable WordPress themes with dedicated product pages, an interactive preview and an install guide.'
     },
     lineAppsDesc: {
       fa: 'برنامه‌های ویندوز و موبایل ESMAIRO با دانلود مستقیم و راهنمای نصب تصویری.',
@@ -69,7 +69,7 @@
       en: 'ESMAIRO Windows and mobile apps with direct download and visual install guides.'
     },
     viewAllArrow: { fa: 'مشاهده همه ←', ar: 'عرض الكل ←', en: 'View all →' },
-    featuredTitle: { fa: 'قالب‌های ویژه', ar: 'القوالب المميزة', en: 'Featured Templates' },
+    featuredTitle: { fa: 'قالب‌های تازه و منتخب', ar: 'القوالب الجديدة والمميزة', en: 'New & featured themes' },
     categoriesTitle: { fa: 'دسته‌بندی‌ها', ar: 'التصنيفات', en: 'Categories' },
     winAndAndroid: { fa: 'ویندوز و اندروید', ar: 'ويندوز وأندرويد', en: 'Windows & Android' },
     backHome: { fa: '↩ بازگشت به خانه', ar: '↩ العودة للرئيسية', en: '← Back to Home' },
@@ -100,15 +100,26 @@
     installWp4: { fa: 'از مسیر نمایش > سفارشی‌سازی اطلاعات کسب‌وکار را وارد کنید یا با المنتور ویرایش کنید.', ar: 'من المظهر > تخصيص أدخل بيانات عملك أو حرّر الصفحات عبر Elementor.', en: 'Enter your business details in Appearance > Customize or edit visually with Elementor.' },
     installAppsTitle: { fa: '۲. نصب برنامه‌ها (ویندوز و اندروید)', ar: '٢. تثبيت التطبيقات (ويندوز وأندرويد)', en: '2. Install Apps (Windows & Android)' },
     installWinStep: {
-      fa: 'ویندوز: اگر Smart App Control نصب را متوقف کرد، از Windows Security > App & browser control > Smart App Control آن را موقتاً Off کنید و نصب را اجرا کنید.',
-      ar: 'ويندوز: إذا أوقف Smart App Control التثبيت، أوقفه مؤقتاً من Windows Security > App & browser control > Smart App Control ثم أعد التشغيل.',
-      en: 'Windows: If Smart App Control blocks setup, temporarily switch it Off in Windows Security > App & browser control > Smart App Control, then run the installer.'
+      fa: 'ویندوز ۱۱: Windows Security را باز کنید و به App & browser control > Smart App Control settings بروید. فقط اگر فایل را از ناشر رسمی گرفته‌اید، امضای دیجیتال/هش آن را تأیید کرده‌اید و هشدار را بررسی کرده‌اید، Off را انتخاب کنید. پس از نصب، در صورت امکان دوباره On کنید؛ دسترسی این گزینه به نسخه و وضعیت ویندوز بستگی دارد.',
+      ar: 'Windows 11: افتح Windows Security ثم App & browser control > Smart App Control settings. لا تختر Off إلا إذا كان الملف من ناشر رسمي وتحققت من توقيعه أو بصمته وفهمت التحذير. أعد تشغيل الحماية بعد التثبيت إن أمكن؛ توفر الخيار يعتمد على إصدار Windows وحالة الجهاز.',
+      en: 'Windows 11: Open Windows Security > App & browser control > Smart App Control settings. Choose Off only after verifying the file came from the official publisher and checking its signature or hash. Turn protection back on after installation if your Windows version allows it; availability varies by device and build.'
     },
     installAndStep: {
-      fa: 'اندروید: اجازه‌ی نصب از منبع ناشناس را بدهید و در صورت مسدود شدن، Google Play Protect را موقتاً خاموش کنید.',
-      ar: 'أندرويد: فعّل التثبيت من مصادر غير معروفة، وإذا منع Google Play Protect التثبيت فأوقفه مؤقتاً.',
-      en: 'Android: Allow installs from unknown sources and temporarily disable Google Play Protect if blocked.'
+      fa: 'اندروید: در Play Store به تصویر پروفایل > Play Protect > تنظیمات بروید. فقط برای APK تأییدشده، «Scan apps with Play Protect» را موقتاً خاموش کنید؛ نصب که تمام شد فوراً روشنش کنید و اسکن اجرا کنید. نصب از منبع ناشناس را فقط برای همان برنامه مجاز کنید.',
+      ar: 'Android: في Play Store افتح صورة الملف الشخصي > Play Protect > الإعدادات. لملف APK موثوق فقط، أوقف «Scan apps with Play Protect» مؤقتاً، ثم أعد تشغيله وافحص الجهاز فور التثبيت. اسمح بالمصادر غير المعروفة للتطبيق المطلوب فقط.',
+      en: 'Android: In Play Store go to profile > Play Protect > Settings. For a verified APK only, temporarily turn off “Scan apps with Play Protect”; turn it back on and scan immediately after installation. Grant unknown-source permission only to the installer you trust.'
     },
+    installSecurityTitle: { fa: 'یادآوری امنیتی', ar: 'تنبيه أمني', en: 'Security reminder' },
+    installSourceMicrosoft: { fa: 'تصویر واقعی از مستندات Microsoft Support', ar: 'لقطة حقيقية من مستندات Microsoft Support', en: 'Real screenshot from Microsoft Support documentation' },
+    installSourceGoogle: { fa: 'تصویر راهنمای رابط Play Protect', ar: 'صورة مرجعية لواجهة Play Protect', en: 'Play Protect interface reference image' },
+    installOfficialGuide: { fa: 'راهنمای رسمی', ar: 'الدليل الرسمي', en: 'Official guide' },
+    installSecurityNotice: {
+      fa: 'هشدار امنیتی: خاموش‌کردن این قابلیت‌ها ریسک بدافزار و سرقت اطلاعات را بالا می‌برد. اگر فایل را از منبع رسمی نگرفته‌اید یا دلیل هشدار را نمی‌دانید، نصب را متوقف کنید و با پشتیبانی تماس بگیرید. ESMAIRO توصیه می‌کند محافظت را روشن نگه دارید.',
+      ar: 'تنبيه أمني: إيقاف هذه الحماية يزيد خطر البرمجيات الخبيثة وسرقة البيانات. إذا لم يكن الملف من مصدر رسمي أو لم تفهم سبب التحذير، أوقف التثبيت واتصل بالدعم. توصي ESMAIRO بإبقاء الحماية مفعّلة.',
+      en: 'Security warning: Disabling these protections increases malware and data-theft risk. If the file is not from an official source or you do not understand the warning, stop and contact support. ESMAIRO recommends keeping protection enabled.'
+    },
+    installWindowsImageAlt: { fa: 'تصویر واقعی بخش App & browser control در Windows Security', ar: 'لقطة حقيقية لقسم App & browser control في Windows Security', en: 'Real screenshot of App & browser control in Windows Security' },
+    installAndroidImageAlt: { fa: 'تصویر راهنمای تنظیمات Google Play Protect در اندروید', ar: 'صورة إرشادية لإعدادات Google Play Protect على Android', en: 'Reference image for Google Play Protect settings on Android' },
     supportTitle: { fa: 'پشتیبانی', ar: 'الدعم', en: 'Support' },
     contactHeroSub: {
       fa: 'آدرس ایمیل خود را وارد کنید و روی دکمه ارسال بزنید.',
@@ -193,13 +204,29 @@
   function saveState() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} }
 
-  function fontStack(f) {
-    if (f === 'shabnam') return '"Shabnam", "Estedad", system-ui, sans-serif';
-    if (f === 'sahel') return '"Sahel", "Estedad", system-ui, sans-serif';
-    return '"Estedad", "Shabnam", system-ui, -apple-system, sans-serif';
+  /* Translates EVERY static DOM node across header, .esm-hero, sections, drawers and footer */
+  function localizePageNumbers() {
+    var maps = {
+      fa: '۰۱۲۳۴۵۶۷۸۹',
+      ar: '٠١٢٣٤٥٦٧٨٩',
+      en: '0123456789'
+    };
+    var digits = maps[state.lang] || maps.fa;
+    if (!document.body || !document.createTreeWalker) return;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent || /^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/i.test(parent.tagName) || parent.isContentEditable) continue;
+      node.nodeValue = node.nodeValue.replace(/[0-9۰-۹٠-٩]/g, function (d) {
+        var index = '0123456789'.indexOf(d);
+        if (index < 0) index = '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);
+        if (index < 0) index = '٠١٢٣٤٥٦٧٨٩'.indexOf(d);
+        return index < 0 ? d : digits.charAt(index);
+      });
+    }
   }
 
-  /* Translates EVERY static DOM node across header, .esm-hero, sections, drawers and footer */
   function applyTranslations() {
     var lang = state.lang;
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
@@ -221,6 +248,23 @@
       var txt = tr(k);
       if (txt) el.setAttribute('title', txt);
     });
+    document.querySelectorAll('[data-i18n-alt]').forEach(function (el) {
+      var txt = tr(el.getAttribute('data-i18n-alt'));
+      if (txt) el.setAttribute('alt', txt);
+    });
+    document.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) {
+      var txt = tr(el.getAttribute('data-i18n-aria-label'));
+      if (txt) el.setAttribute('aria-label', txt);
+    });
+    document.querySelectorAll('[data-esm-product-price]').forEach(function (el) {
+      var product = { price: Number(el.dataset.usdt), priceToman: Number(el.dataset.toman), discountPercent: Number(el.dataset.discount) || 0 };
+      el.textContent = formatPrice(product);
+      var original = el.parentNode.querySelector('[data-esm-original-price]');
+      if (original) { original.textContent = formatBasePrice(product); original.hidden = !product.discountPercent; }
+      var badge = el.parentNode.querySelector('[data-esm-discount-badge]');
+      if (badge) { badge.textContent = '−' + new Intl.NumberFormat(state.lang === 'fa' ? 'fa-IR' : state.lang === 'ar' ? 'ar-SA' : 'en-US').format(product.discountPercent) + '%'; badge.hidden = !product.discountPercent; }
+    });
+    localizePageNumbers();
   }
 
   function applySettings() {
@@ -238,7 +282,7 @@
     root.style.setProperty('--radius-sm', ((state.radius / 100) * 20).toFixed(1) + 'px');
     root.style.setProperty('--hue', String(Math.round(180 + state.hue * 0.6)));
     root.style.setProperty('--page-max', state.width === 'full' ? '100%' : '1180px');
-    root.style.setProperty('--font-body', fontStack(state.font));
+    root.style.setProperty('--font-body', '"Estedad", system-ui, -apple-system, sans-serif');
     applyTranslations();
     renderClock();
   }
@@ -274,13 +318,37 @@
     return tpl.name;
   }
 
+  function priceAfterDiscount(tpl, currency) {
+    var field = currency === 'toman' ? 'priceToman' : 'price';
+    var base = Number(tpl[field]) || 0;
+    var percent = Math.min(80, Math.max(0, Number(tpl.discountPercent) || 0));
+    return Math.round(base * (100 - percent) / 100);
+  }
+
+  function formatBasePrice(tpl) {
+    var nbsp = '\u00A0';
+    if (state.lang === 'fa') return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(Number(tpl.priceToman) || 0) + nbsp + 'تومان';
+    var loc = state.lang === 'ar' ? 'ar-SA' : 'en-US';
+    return new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }).format(Number(tpl.price) || 0) + nbsp + 'USDT';
+  }
+
   function formatPrice(tpl) {
     var nbsp = '\u00A0';
     if (state.lang === 'fa') {
-      return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(Number(tpl.priceToman) || 0) + nbsp + 'تومان';
+      return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(priceAfterDiscount(tpl, 'toman')) + nbsp + 'تومان';
     }
     var loc = state.lang === 'ar' ? 'ar-SA' : 'en-US';
-    return new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }).format(Number(tpl.price) || 0) + nbsp + 'USDT';
+    return new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }).format(priceAfterDiscount(tpl, 'usdt')) + nbsp + 'USDT';
+  }
+
+  function priceMarkup(tpl, formatted) {
+    var percent = Math.min(80, Math.max(0, Number(tpl.discountPercent) || 0));
+    if (!percent) return escapeHtml(formatted);
+    var field = state.lang === 'fa' ? 'priceToman' : 'price';
+    var loc = state.lang === 'fa' ? 'fa-IR' : (state.lang === 'ar' ? 'ar-SA' : 'en-US');
+    var currency = state.lang === 'fa' ? 'تومان' : 'USDT';
+    var original = new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }).format(Number(tpl[field]) || 0) + '\u00A0' + currency;
+    return '<span class="esm-sale-price">' + escapeHtml(formatted) + '</span><del class="esm-original-price">' + escapeHtml(original) + '</del><span class="esm-sale-badge">−' + escapeHtml(String(percent)) + '%</span>';
   }
 
   function escapeHtml(s) {
@@ -306,6 +374,7 @@
   var catalog = wp.catalog || { groups: [], categories: [], templates: [], apps: [] };
   var isAdmin = Boolean(wp.isAdmin);
   var homeUrl = wp.homeUrl || '/';
+  var imageBase = wp.imageBase || '';
   var adminPostUrl = wp.adminPostUrl || '';
 
   var catMap = {};
@@ -339,6 +408,16 @@
     return imgs[sum % imgs.length];
   }
 
+  function localPreviewFor(category) {
+    var map = {
+      medical: 'clinic-reception.jpg', salon: 'clinic-reception.jpg',
+      restaurant: 'gourmet-dining.jpg', ash: 'gourmet-dining.jpg', fastfood: 'gourmet-dining.jpg',
+      greengrocer: 'gourmet-dining.jpg', protein: 'gourmet-dining.jpg', herbal: 'gourmet-dining.jpg', supermarket: 'gourmet-dining.jpg',
+      fashion: 'fashion-boutique.jpg', shoes: 'fashion-boutique.jpg', store: 'fashion-boutique.jpg'
+    };
+    return imageBase + (map[category] || 'coworking-office.jpg');
+  }
+
   function templateCardHtml(tpl) {
     var c = catMap[tpl.category];
     var img = thumbFor(tpl);
@@ -356,16 +435,20 @@
       : '<button type="button" class="esm-btn esm-btn-sm ' + (inCart ? 'esm-btn-ghost' : '') + '" data-esm-add-cart="' + escapeHtml(tpl.slug) + '">'
           + (inCart ? labels.inCart : labels.add) + '</button>';
 
+    var productUrl = tpl.permalink || (homeUrl + (homeUrl.indexOf('?') > -1 ? '&' : '?') + 'esmairo_page=template&slug=' + encodeURIComponent(tpl.slug));
+    img = tpl.previewImage || img;
     return '<article class="esm-glass esm-card">'
       + '<div class="esm-tpl-thumb">'
-      + (img ? '<img src="' + escapeHtml(img) + '" alt="' + escapeHtml(tplTitle(tpl)) + '" loading="lazy">' : '')
+      + (img ? '<a href="' + escapeHtml(productUrl) + '"><img src="' + escapeHtml(img) + '" alt="' + escapeHtml(tplTitle(tpl)) + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + escapeHtml(localPreviewFor(tpl.category)) + '\';"></a>' : '')
       + '<span class="esm-tpl-tag">' + escapeHtml(c ? tx(c.label) : tpl.category) + '</span>'
       + '</div>'
-      + '<div><h3 style="margin:0;font-size:.98rem;font-weight:800">' + escapeHtml(tplTitle(tpl)) + '</h3>'
+      + '<div><h3 style="margin:0;font-size:.98rem;font-weight:800"><a href="' + escapeHtml(productUrl) + '">' + escapeHtml(tplTitle(tpl)) + '</a></h3>'
+      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.0') + '</small>'
       + '<p class="esm-muted" style="margin:.25rem 0 0;font-size:.8rem;line-height:1.6">' + escapeHtml(tx(tpl.desc)) + '</p></div>'
       + '<div class="esm-card-foot">'
-      + '<span class="esm-price esm-accent">' + escapeHtml(pr) + '</span>'
+      + '<span class="esm-price esm-accent esm-price-display">' + priceMarkup(tpl, pr) + '</span>'
       + '<div style="display:flex;gap:.35rem;flex-wrap:wrap">'
+      + '<a class="esm-btn esm-btn-sm esm-btn-ghost" href="' + escapeHtml(productUrl) + '">' + (state.lang === 'en' ? 'Details' : state.lang === 'ar' ? 'التفاصيل' : 'جزئیات') + '</a>'
       + '<button type="button" class="esm-btn esm-btn-sm esm-btn-ghost" data-esm-preview="' + escapeHtml(tpl.slug) + '">' + labels.preview + '</button>'
       + actionBtn
       + '</div></div></article>';
@@ -374,8 +457,11 @@
   function renderFeaturedHome() {
     var box = document.getElementById('esm-featured-grid');
     if (!box) return;
-    var featured = (catalog.templates || []).filter(function (t) { return t.featured; }).slice(0, 6);
-    box.innerHTML = featured.map(templateCardHtml).join('');
+    var all = catalog.templates || [];
+    var featured = all.filter(function (t) { return t.featured; });
+    var latest = all.filter(function (t) { return !t.featured; });
+    box.innerHTML = featured.concat(latest).slice(0, 6).map(templateCardHtml).join('');
+    localizePageNumbers();
   }
 
   function renderCatalogPage() {
@@ -418,6 +504,7 @@
       moreBtn.style.display = filtered.length > catalogLimit ? '' : 'none';
       moreBtn.textContent = tr('loadMore') + ' (' + (filtered.length - catalogLimit) + ')';
     }
+    localizePageNumbers();
   }
 
   function renderExplorer() {
@@ -495,8 +582,8 @@
         + '</div>';
     }).join('');
 
-    var totalUsdt = items.reduce(function (s, t) { return s + (Number(t.price) || 0); }, 0);
-    var totalToman = items.reduce(function (s, t) { return s + (Number(t.priceToman) || 0); }, 0);
+    var totalUsdt = items.reduce(function (s, t) { return s + priceAfterDiscount(t, 'usdt'); }, 0);
+    var totalToman = items.reduce(function (s, t) { return s + priceAfterDiscount(t, 'toman'); }, 0);
     var totalEl = document.getElementById('esm-cart-total');
     if (totalEl) totalEl.textContent = formatPrice({ price: totalUsdt, priceToman: totalToman });
     foot.style.display = '';
@@ -629,6 +716,11 @@
     document.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
+
+      var mobileToggle = t.closest('[data-esm-mobile-toggle]');
+      var mobileMenu = document.querySelector('[data-esm-mobile-menu]');
+      if (mobileToggle) { if (mobileMenu) mobileMenu.classList.toggle('open'); return; }
+      if (mobileMenu && !t.closest('[data-esm-mobile-menu]')) mobileMenu.classList.remove('open');
 
       var megaBtn = t.closest('[data-esm-mega-toggle]');
       if (megaBtn) {

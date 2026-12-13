@@ -16,6 +16,9 @@ $install_url = add_query_arg( array( 'esmairo_page' => 'install' ), home_url( '/
 $contact_url = add_query_arg( array( 'esmairo_page' => 'contact' ), home_url( '/' ) );
 $tpl_count   = count( $catalog['templates'] );
 $apps_count  = count( $catalog['apps'] );
+$account_url = is_user_logged_in()
+    ? ( function_exists( 'wc_get_page_permalink' ) && wc_get_page_permalink( 'myaccount' ) ? wc_get_page_permalink( 'myaccount' ) : admin_url( 'profile.php' ) )
+    : wp_login_url( home_url( '/' ) );
 ?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -59,19 +62,29 @@ $apps_count  = count( $catalog['apps'] );
       </a>
 
       <nav class="esm-nav" aria-label="Main">
-        <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="esm-nav-btn <?php echo 'home' === $active_tab ? 'active' : ''; ?>" data-esm-tab="home" data-i18n="navHome">خانه</a>
-        <button type="button" class="esm-nav-btn <?php echo 'products' === $active_tab ? 'active' : ''; ?>" data-esm-tab="products" data-esm-mega-toggle="products"><span data-i18n="navProducts">محصولات</span> ▾</button>
-        <button type="button" class="esm-nav-btn <?php echo 'categories' === $active_tab ? 'active' : ''; ?>" data-esm-tab="categories" data-esm-mega-toggle="categories"><span data-i18n="navCategories">دسته‌بندی</span> ▾</button>
-        <a href="<?php echo esc_url( $install_url ); ?>" class="esm-nav-btn <?php echo 'install' === $active_tab ? 'active' : ''; ?>" data-esm-tab="install" data-i18n="navInstall">آموزش نصب</a>
-        <a href="<?php echo esc_url( $contact_url ); ?>" class="esm-nav-btn <?php echo 'contact' === $active_tab ? 'active' : ''; ?>" data-esm-tab="contact" data-i18n="navContact">تماس با ما</a>
-        <?php if ( current_user_can( 'manage_options' ) ) : ?>
-          <a href="<?php echo esc_url( admin_url( 'admin.php?page=esmairo-settings' ) ); ?>" class="esm-nav-btn esm-accent" data-i18n="navAdminPrices">مدیریت قیمت‌ها</a>
+        <?php if ( has_nav_menu( 'primary' ) ) : ?>
+          <?php wp_nav_menu( array( 'theme_location' => 'primary', 'container' => false, 'menu_class' => 'esm-wp-menu', 'fallback_cb' => false ) ); ?>
+        <?php else : ?>
+          <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="esm-nav-btn <?php echo 'home' === $active_tab ? 'active' : ''; ?>" data-esm-tab="home" data-i18n="navHome">خانه</a>
+          <button type="button" class="esm-nav-btn <?php echo 'products' === $active_tab ? 'active' : ''; ?>" data-esm-tab="products" data-esm-mega-toggle="products"><span data-i18n="navProducts">محصولات</span> ▾</button>
+          <button type="button" class="esm-nav-btn <?php echo 'categories' === $active_tab ? 'active' : ''; ?>" data-esm-tab="categories" data-esm-mega-toggle="categories"><span data-i18n="navCategories">دسته‌بندی</span> ▾</button>
+          <a href="<?php echo esc_url( $install_url ); ?>" class="esm-nav-btn <?php echo 'install' === $active_tab ? 'active' : ''; ?>" data-esm-tab="install" data-i18n="navInstall">آموزش نصب</a>
+          <a href="<?php echo esc_url( $contact_url ); ?>" class="esm-nav-btn <?php echo 'contact' === $active_tab ? 'active' : ''; ?>" data-esm-tab="contact" data-i18n="navContact">تماس با ما</a>
+          <?php if ( current_user_can( 'manage_options' ) ) : ?>
+            <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_template' ) ); ?>" class="esm-nav-btn esm-accent">مدیریت محصولات</a>
+          <?php endif; ?>
         <?php endif; ?>
       </nav>
     </div>
 
     <div class="esm-tools">
+      <button type="button" class="esm-icon-btn esm-mobile-toggle" data-esm-mobile-toggle aria-label="باز کردن فهرست">☰</button>
       <span class="esm-clock" data-esm-clock></span>
+
+      <a class="esm-account-link" href="<?php echo esc_url( $account_url ); ?>" aria-label="حساب کاربری" data-i18n-aria-label="accountTitle" data-i18n-title="accountTitle" title="حساب کاربری">
+        <span class="esm-account-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.8"/><path d="M4.8 20c.5-3.3 3.2-5.2 7.2-5.2s6.7 1.9 7.2 5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18.2 4.5l.55 1.4 1.4.55-1.4.55-.55 1.4-.55-1.4-1.4-.55 1.4-.55.55-1.4Z" fill="currentColor"/></svg></span>
+        <span class="esm-account-label" data-i18n="accountTitle">حساب کاربری</span>
+      </a>
 
       <div class="esm-lang-wrap">
         <button type="button" class="esm-icon-btn" data-esm-lang-toggle data-i18n-title="language" title="زبان" aria-label="Language">🌐</button>
@@ -90,6 +103,18 @@ $apps_count  = count( $catalog['apps'] );
         <span class="esm-badge" data-esm-cart-badge style="display:none">0</span>
       </button>
     </div>
+  </div>
+
+  <div class="esm-mobile-menu" data-esm-mobile-menu>
+    <?php if ( has_nav_menu( 'primary' ) ) : ?>
+      <?php wp_nav_menu( array( 'theme_location' => 'primary', 'container' => false, 'menu_class' => 'esm-mobile-wp-menu', 'fallback_cb' => false ) ); ?>
+    <?php else : ?>
+      <a href="<?php echo esc_url( home_url( '/' ) ); ?>">خانه</a>
+      <a href="<?php echo esc_url( $tpl_url ); ?>">قالب‌ها</a>
+      <a href="<?php echo esc_url( $apps_url ); ?>">برنامه‌ها</a>
+      <a href="<?php echo esc_url( $install_url ); ?>">راهنمای نصب</a>
+      <a href="<?php echo esc_url( $contact_url ); ?>">تماس با ما</a>
+    <?php endif; ?>
   </div>
 
   <!-- Products Dropdown ONLY -->

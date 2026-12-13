@@ -59,13 +59,6 @@ $contact_url = add_query_arg( array( 'esmairo_page' => 'contact' ), home_url( '/
           <option value="full" data-i18n="optFull">تمام صفحه</option>
         </select>
       </label>
-      <label class="esm-field"><span data-i18n="labelFont">فونت</span>
-        <select class="esm-select" data-esm-setting="font">
-          <option value="estedad" data-i18n="fontEstedad">استعداد (Estedad)</option>
-          <option value="shabnam" data-i18n="fontShabnam">شبنم (Shabnam)</option>
-          <option value="sahel" data-i18n="fontSahel">ساحل (Sahel)</option>
-        </select>
-      </label>
       <label class="esm-field"><span data-i18n="labelCalendar">تقویم</span>
         <select class="esm-select" data-esm-setting="calendar">
           <option value="auto" data-i18n="calAuto">خودکار (بر اساس زبان)</option>

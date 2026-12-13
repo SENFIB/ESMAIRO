@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Template ZIP download:
- *  - Authenticated Admin can download ALL 225 templates for free with zero restriction.
+ *  - Authenticated Admin can download every published catalog template.
  *  - Customers can download any template covered by their signed purchase token.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {

@@ -6,14 +6,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "theme:sync-version": "node scripts/sync-theme-version.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@fontsource-variable/readex-pro": "^5.3.1",
     "@fontsource-variable/rubik": "^5.3.1",
-    "@fontsource-variable/vazirmatn": "^5.3.1",
     "@fontsource/estedad": "^5.3.1",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "dotenv": "17.3.1",

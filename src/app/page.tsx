@@ -14,9 +14,9 @@ const PRODUCT_LINES: { icon: typeof Palette; title: L10n; desc: L10n; href: stri
     icon: LayoutTemplate,
     title: { fa: "قالب وردپرس", ar: "قوالب ووردبريس", en: "WordPress themes" },
     desc: {
-      fa: "بیش از دویست قالب آماده برای هر کسب‌وکار، با پیش‌نمایش زنده، راهنمای نصب اختصاصی و دانلود مستقیم.",
-      ar: "أكثر من مئتي قالب جاهز لكل نشاط، مع معاينة مباشرة ودليل تثبيت خاص وتنزيل مباشر.",
-      en: "200+ ready templates for every business, with live preview, dedicated install guide and direct download.",
+      fa: "۵۰ قالب گزیده و قابل‌سفارشی‌سازی برای کسب‌وکارهای مختلف، با پیش‌نمایش تعاملی و دانلود مستقیم.",
+      ar: "٥٠ قالباً مختاراً وقابلاً للتخصيص لمجالات متعددة، مع معاينة تفاعلية وتنزيل مباشر.",
+      en: "50 curated, editable themes for a range of businesses, with interactive previews and direct downloads.",
     },
     href: "/templates",
   },
