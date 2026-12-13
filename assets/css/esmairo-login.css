@@ -1,0 +1,36 @@
+/* Branded ESMAIRO authentication, independent of the WordPress default login skin. */
+:root { --esm-ink:#10243d; --esm-muted:#627a94; --esm-blue:#0878d1; --esm-navy:#071b36; --esm-line:#d7e5f2; }
+html { min-height:100%; background:#eaf5ff; }
+body.login {
+  min-height:100vh; margin:0; padding:34px 18px; box-sizing:border-box; display:grid; place-items:center;
+  color:var(--esm-ink); font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:radial-gradient(800px 480px at 0% 0%,#c6e8ff 0,transparent 60%),radial-gradient(650px 480px at 100% 100%,#d5dfff 0,transparent 62%),linear-gradient(145deg,#f5fbff,#e9f4ff 54%,#f4f7ff);
+}
+.login #login { width:min(430px,100%); box-sizing:border-box; margin:0; padding:30px 34px 26px; border:1px solid rgb(255 255 255 / .86); border-radius:28px; background:rgb(255 255 255 / .78); box-shadow:0 28px 80px rgb(13 54 98 / .16),inset 0 1px rgb(255 255 255 / .92); -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px); }
+.login h1 { margin:0 0 8px; }
+.login h1 a { display:block; width:82px; height:82px; margin:0 auto 10px; padding:0; background:url("../images/esmairo-mark.svg") center/contain no-repeat; }
+.esmairo-login-intro { margin:0 0 22px; text-align:center; }
+.esmairo-login-intro .eyebrow { display:inline-flex; align-items:center; gap:7px; padding:5px 11px; border:1px solid #d7eafe; border-radius:999px; color:#0964ae; background:#eef8ff; font-size:10px; font-weight:850; letter-spacing:.14em; direction:ltr; }
+.esmairo-login-intro h2 { margin:12px 0 5px; color:#10243d; font-size:23px; font-weight:850; line-height:1.4; }
+.esmairo-login-intro p { margin:0; color:var(--esm-muted); font-size:12px; line-height:1.8; }
+.login form { margin:0; padding:0; border:0; background:transparent; box-shadow:none; }
+.login form .input,.login input[type="text"],.login input[type="password"],.login input[type="email"] { width:100%; min-height:48px; margin:6px 0 16px; padding:0 14px; border:1px solid var(--esm-line); border-radius:13px; background:#f9fcff; color:var(--esm-ink); box-shadow:inset 0 1px 2px rgb(14 45 78 / .03); font-size:15px; transition:border-color .18s,box-shadow .18s,background .18s; }
+.login form .input:focus,.login input[type="text"]:focus,.login input[type="password"]:focus,.login input[type="email"]:focus { border-color:#4ba8ed; background:#fff; box-shadow:0 0 0 4px rgb(8 120 209 / .12); outline:none; }
+.login label { color:#334b67; font-size:12px; font-weight:750; }
+.login .forgetmenot { display:flex; align-items:center; gap:7px; float:none; margin:0 0 16px; }
+.login .forgetmenot label { color:var(--esm-muted); font-weight:600; }
+.login input[type="checkbox"] { accent-color:var(--esm-blue); }
+.login .submit { display:block; float:none; margin:0; }
+.login .button-primary { width:100%; min-height:48px; border:0; border-radius:13px; background:linear-gradient(120deg,#1688e3,#0754a0); box-shadow:0 12px 24px rgb(9 96 170 / .22); color:#fff; font-size:14px; font-weight:800; text-shadow:none; transition:transform .18s,box-shadow .18s; }
+.login .button-primary:hover,.login .button-primary:focus { border:0; background:linear-gradient(120deg,#0878d1,#063f83); color:#fff; box-shadow:0 15px 30px rgb(9 96 170 / .3); transform:translateY(-1px); }
+.login #nav,.login #backtoblog { margin:15px 0 0; padding:0; text-align:center; font-size:12px; }
+.login #nav a,.login #backtoblog a { color:#1468ad; font-weight:650; }
+.login #nav a:hover,.login #backtoblog a:hover { color:#073f7b; }
+.login .privacy-policy-page-link { margin:12px 0 0; font-size:11px; }
+.login .message,.login .success,.login #login_error { margin:0 0 16px; padding:11px 13px; border:1px solid #d5e8f7; border-inline-start:4px solid #1688e3; border-radius:12px; background:#f4faff; box-shadow:none; color:#35506d; font-size:12px; }
+.login #login_error { border-inline-start-color:#df5363; background:#fff7f8; }
+.login .language-switcher { margin-top:16px; }
+.login .language-switcher select { border:1px solid var(--esm-line); border-radius:10px; background:#fff; color:var(--esm-ink); }
+.esmairo-login-footer { margin:18px auto 0; color:#6d839b; text-align:center; font-size:10px; letter-spacing:.04em; }
+@media(max-width:480px) { body.login { padding:18px 12px; } .login #login { padding:24px 21px 20px; border-radius:22px; } .login h1 a { width:70px; height:70px; } }
+@media(prefers-reduced-motion:reduce) { .login * { transition:none!important; } }

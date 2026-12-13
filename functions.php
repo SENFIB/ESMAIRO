@@ -10,8 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $esmairo_version_file = get_template_directory() . '/VERSION';
-$esmairo_version = is_readable( $esmairo_version_file ) ? trim( file_get_contents( $esmairo_version_file ) ) : '2.3.0';
-define( 'ESMAIRO_VERSION', preg_match( '/^\d+\.\d+\.\d+$/', $esmairo_version ) ? $esmairo_version : '2.3.0' );
+$esmairo_version = is_readable( $esmairo_version_file ) ? trim( file_get_contents( $esmairo_version_file ) ) : '2.2.1';
+define( 'ESMAIRO_VERSION', preg_match( '/^\d+\.\d+\.\d+$/', $esmairo_version ) ? $esmairo_version : '2.2.1' );
 
 require_once get_template_directory() . '/inc/catalog-loader.php';
 require_once get_template_directory() . '/inc/catalog-products.php';
@@ -147,4 +147,30 @@ add_filter( 'wp_nav_menu_items', function ( $items, $args ) {
 
 add_action( 'elementor/theme/register_locations', function ( $manager ) {
     $manager->register_all_core_location();
+} );
+
+/** Route WordPress authentication through a branded ESMAIRO login experience. */
+add_action( 'login_enqueue_scripts', function () {
+    wp_enqueue_style( 'esmairo-login', get_template_directory_uri() . '/assets/css/esmairo-login.css', array(), ESMAIRO_VERSION );
+} );
+add_filter( 'login_headerurl', function () { return home_url( '/' ); } );
+add_filter( 'login_headertext', function () { return 'ESMAIRO'; } );
+add_filter( 'login_body_class', function ( $classes ) { $classes[] = 'esmairo-login-screen'; return $classes; } );
+add_filter( 'login_redirect', function ( $redirect_to, $requested_redirect_to, $user ) {
+    if ( $user instanceof WP_User && user_can( $user, 'manage_options' ) ) {
+        return admin_url( 'admin.php?page=esmairo-settings' );
+    }
+    return $redirect_to ?: home_url( '/' );
+}, 10, 3 );
+add_filter( 'login_message', function ( $message ) {
+    $intro = '<div class="esmairo-login-intro"><span class="eyebrow">ESMAIRO · SECURE ACCESS</span><h2>ورود به پنل اختصاصی</h2><p>مدیریت امن سایت، سفارش‌ها و ابزارهای ESMAIRO</p></div>';
+    return $intro . $message;
+} );
+add_action( 'login_footer', function () {
+    echo '<div class="esmairo-login-footer">محیط امن مدیریت · ESMAIRO</div>';
+} );
+
+/** Load the ESMAIRO admin skin without removing familiar WordPress workflows. */
+add_action( 'admin_enqueue_scripts', function () {
+    wp_enqueue_style( 'esmairo-admin', get_template_directory_uri() . '/assets/css/esmairo-admin.css', array( 'common' ), ESMAIRO_VERSION );
 } );

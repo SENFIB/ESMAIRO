@@ -1,0 +1,42 @@
+/* ESMAIRO control room: branded WordPress administration with the familiar WP tools intact. */
+:root { --esm-admin-bg:#f3f7fc; --esm-admin-card:#fff; --esm-admin-ink:#112640; --esm-admin-muted:#657b92; --esm-admin-line:#dce7f2; --esm-admin-blue:#0869b6; }
+.wp-admin { background:var(--esm-admin-bg); color:var(--esm-admin-ink); }
+.wp-admin #wpcontent,.wp-admin #wpfooter { background:transparent; }
+.wp-admin #wpadminbar { background:linear-gradient(100deg,#071b35,#0a3768); }
+.wp-admin #adminmenuback,.wp-admin #adminmenuwrap,.wp-admin #adminmenu { background:linear-gradient(180deg,#0a1d38,#0c2b4d); }
+.wp-admin #adminmenu a { color:#dceaf8; }
+.wp-admin #adminmenu .wp-submenu { background:#0d2949; }
+.wp-admin #adminmenu li.current a.menu-top,.wp-admin #adminmenu li.wp-has-current-submenu>a.wp-has-current-submenu { background:linear-gradient(100deg,#0878ce,#07549a); color:#fff; }
+.wp-admin #adminmenu .wp-menu-image:before { color:#a9d7ff; }
+.wp-admin .wrap { max-width:1500px; }
+.wp-admin .wrap>h1 { color:#0d3765; font-weight:850; letter-spacing:-.02em; }
+.wp-admin .postbox,.wp-admin .notice,.wp-admin .widefat,.wp-admin .form-table,.wp-admin .card,.wp-admin .stuffbox { overflow:hidden; border:1px solid var(--esm-admin-line); border-radius:15px; background:var(--esm-admin-card); box-shadow:0 8px 26px rgb(11 36 68 / .06); }
+.wp-admin .postbox-header { border-bottom-color:var(--esm-admin-line); }
+.wp-admin .button { min-height:34px; padding-inline:13px; border-radius:9px; border-color:#cedceb; color:#183652; font-weight:650; }
+.wp-admin .button-primary { border-color:#0869b6; background:linear-gradient(120deg,#1688df,#07559f); color:#fff; box-shadow:0 5px 14px rgb(8 105 182 / .16); }
+.wp-admin .button-primary:hover,.wp-admin .button-primary:focus { border-color:#064985; background:linear-gradient(120deg,#0b72c4,#064985); color:#fff; }
+.wp-admin input:not([type=checkbox]):not([type=radio]),.wp-admin select,.wp-admin textarea { min-height:36px; border-color:#d4e0ed; border-radius:9px; box-shadow:none; }
+.wp-admin input:focus,.wp-admin select:focus,.wp-admin textarea:focus { border-color:#47a5e8; box-shadow:0 0 0 3px rgb(8 120 209 / .12); }
+.wp-admin .widefat thead th { background:#f5f9fd; color:#37516d; font-weight:750; }
+.wp-admin .widefat td,.wp-admin .widefat th { padding:11px 12px; border-color:#e7eef6; }
+.wp-admin .nav-tab-wrapper { border-bottom-color:#d6e3f0; }
+.wp-admin .nav-tab { border-color:#d6e3f0; border-radius:10px 10px 0 0; background:#edf4fb; color:#36516e; }
+.wp-admin .nav-tab-active { border-bottom-color:#fff; background:#fff; color:#0759a5; font-weight:800; }
+.wp-admin.toplevel_page_esmairo-settings .wrap>h1 { display:flex; align-items:center; gap:12px; margin-block:20px; }
+.wp-admin.toplevel_page_esmairo-settings .wrap>h1:before { content:"E"; display:grid; place-items:center; width:40px; height:40px; border-radius:13px; background:linear-gradient(145deg,#167bca,#082955); box-shadow:0 7px 18px rgb(8 75 132 / .2); color:white; font-size:22px; font-weight:900; }
+.wp-admin.toplevel_page_esmairo-settings .wrap>p:first-of-type { gap:10px!important; margin-block:14px 20px; }
+.wp-admin.toplevel_page_esmairo-settings .wrap>p:first-of-type .button { min-height:40px; padding-inline:15px; }
+.wp-admin.toplevel_page_esmairo-settings .wrap>form[onsubmit] { border:1px solid #f1cf78!important; border-radius:15px!important; background:linear-gradient(120deg,#fff9e9,#fffdf7)!important; box-shadow:0 6px 20px rgb(139 95 8 / .08); }
+.wp-admin.toplevel_page_esmairo-settings .wrap>form[onsubmit] strong { color:#734c04; font-size:14px; }
+.wp-admin.toplevel_page_esmairo-settings .wrap>form[onsubmit] .button-secondary { border-color:#dcae48; color:#744d08; background:#fff; }
+.wp-admin #esmairo-product-data .form-table th { width:230px; color:#37516d; }
+.wp-admin #esmairo-product-data .form-table td { padding:13px 12px; }
+.wp-admin.esmairo-admin-dark { --esm-admin-bg:#0b1424; --esm-admin-card:#142238; --esm-admin-ink:#e5edf8; --esm-admin-muted:#a9bbd0; --esm-admin-line:#2c405c; color-scheme:dark; }
+.wp-admin.esmairo-admin-dark #adminmenuback,.wp-admin.esmairo-admin-dark #adminmenuwrap,.wp-admin.esmairo-admin-dark #adminmenu { background:#08101d; }
+.wp-admin.esmairo-admin-dark #adminmenu a,.wp-admin.esmairo-admin-dark #adminmenu .wp-submenu a { color:#e5edf8; }
+.wp-admin.esmairo-admin-dark .wrap>h1,.wp-admin.esmairo-admin-dark .wrap h2,.wp-admin.esmairo-admin-dark .wrap h3,.wp-admin.esmairo-admin-dark label,.wp-admin.esmairo-admin-dark .description,.wp-admin.esmairo-admin-dark .form-table th { color:var(--esm-admin-ink); }
+.wp-admin.esmairo-admin-dark input:not([type=checkbox]):not([type=radio]),.wp-admin.esmairo-admin-dark select,.wp-admin.esmairo-admin-dark textarea,.wp-admin.esmairo-admin-dark .widefat td,.wp-admin.esmairo-admin-dark .widefat th { background:#0d192b; color:#e5edf8; border-color:#344864; }
+.wp-admin.esmairo-admin-dark .widefat thead th,.wp-admin.esmairo-admin-dark .nav-tab { background:#101e32; }
+.wp-admin.esmairo-admin-dark .nav-tab-active { background:var(--esm-admin-card); }
+.wp-admin.esmairo-admin-dark .notice { color:#e5edf8; }
+@media(max-width:782px) { .wp-admin #esmairo-product-data .form-table th { width:auto; } .wp-admin .wrap { margin-inline:12px; } }

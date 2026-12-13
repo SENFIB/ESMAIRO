@@ -3,23 +3,21 @@ import { readFileSync, writeFileSync } from "node:fs";
 const versionPath = new URL("../VERSION", import.meta.url);
 const currentVersion = readFileSync(versionPath, "utf8").trim();
 if (!/^\d+\.\d+\.\d+$/.test(currentVersion)) {
-  throw new Error("VERSION must be a semantic version, for example 2.3.0");
+  throw new Error("VERSION must be a semantic version, for example 2.2.1");
 }
 
-// CI passes the workflow run number and attempt so even a rerun gets its own version.
-// The run number forms the monotonic patch sequence; the attempt occupies its final four digits.
+// The checked-in VERSION is the release baseline. On CI, use the workflow run sequence
+// as the patch number, so every new run gets a normal X.Y.Z version (never concatenated).
+// Run 16 starts the 2.2.1 series; later runs become 2.2.2, 2.2.3, and so on.
 const runNumber = process.argv[2];
-const runAttempt = process.argv[3] ?? "1";
 let version = currentVersion;
 if (runNumber !== undefined) {
   if (!/^\d+$/.test(runNumber) || Number(runNumber) < 1 || !Number.isSafeInteger(Number(runNumber))) {
     throw new Error("Build run number must be a positive safe integer");
   }
-  if (!/^\d+$/.test(runAttempt) || Number(runAttempt) < 1 || Number(runAttempt) > 9999) {
-    throw new Error("Build run attempt must be an integer from 1 to 9999");
-  }
-  const [major, minor] = currentVersion.split(".").map(Number);
-  version = `${major}.${minor}.${Number(runNumber) * 10000 + Number(runAttempt)}`;
+  const [major, minor, patch] = currentVersion.split(".").map(Number);
+  const buildPatch = Math.max(patch, Number(runNumber) - 15);
+  version = `${major}.${minor}.${buildPatch}`;
   writeFileSync(versionPath, `${version}\n`);
 }
 
