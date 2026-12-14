@@ -608,7 +608,7 @@ function esmairo_render_dashboard_page() {
           </div>
         </section>
       </div>
-      <p class="esmairo-dashboard-footer">طراحی و مدیریت با <strong>ESMAIRO</strong> <span>·</span> نسخهٔ پوسته <?php echo esc_html( defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.4' ); ?></p>
+      <p class="esmairo-dashboard-footer">طراحی و مدیریت با <strong>ESMAIRO</strong> <span>·</span> نسخهٔ پوسته <?php echo esc_html( defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.5' ); ?></p>
     </div>
     <?php
 }

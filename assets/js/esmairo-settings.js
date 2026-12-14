@@ -110,12 +110,12 @@
     },
     installEyebrow: { fa: 'راهنمای کامل', ar: 'دليل كامل', en: 'Complete Guide' },
     installSelectPlatform: { fa: 'مسیر موردنیاز را انتخاب کنید تا آموزش اختصاصی آن نمایش داده شود.', ar: 'اختر المسار لعرض دليل التثبيت الخاص به.', en: 'Choose a platform to view its dedicated installation guide.' },
-    installWpTitle: { fa: 'WordPress', ar: 'ووردبريس', en: 'WordPress' },
-    installAndroidTitle: { fa: 'Android', ar: 'أندرويد', en: 'Android' },
-    installWindowsTitle: { fa: 'Windows', ar: 'ويندوز', en: 'Windows' },
-    installTitle_wordpress: { fa: 'نصب پوسته در WordPress', ar: 'تثبيت قالب ووردبريس', en: 'Install a WordPress theme' },
-    installTitle_android: { fa: 'نصب برنامه در Android', ar: 'تثبيت تطبيق أندرويد', en: 'Install an Android app' },
-    installTitle_windows: { fa: 'نصب برنامه در Windows', ar: 'تثبيت تطبيق ويندوز', en: 'Install a Windows app' },
+    installWpTitle: { fa: 'وردپرس', ar: 'ووردبريس', en: 'WordPress' },
+    installAndroidTitle: { fa: 'اندروید', ar: 'أندرويد', en: 'Android' },
+    installWindowsTitle: { fa: 'ویندوز', ar: 'ويندوز', en: 'Windows' },
+    installTitle_wordpress: { fa: 'نصب پوسته در وردپرس', ar: 'تثبيت قالب ووردبريس', en: 'Install a WordPress theme' },
+    installTitle_android: { fa: 'نصب برنامه در اندروید', ar: 'تثبيت تطبيق أندرويد', en: 'Install an Android app' },
+    installTitle_windows: { fa: 'نصب برنامه در ویندوز', ar: 'تثبيت تطبيق ويندوز', en: 'Install a Windows app' },
     installWp1: { fa: 'فایل ZIP قالب را دریافت و ذخیره کنید.', ar: 'نزّل ملف القالب ZIP واحفظه.', en: 'Download and save the theme ZIP file.' },
     installWp2: { fa: 'وارد پیشخوان وردپرس شوید.', ar: 'سجّل الدخول إلى لوحة تحكم ووردبريس.', en: 'Sign in to the WordPress dashboard.' },
     installWp3: { fa: 'از نمایش ← پوسته‌ها ← افزودن، فایل ZIP را بارگذاری کنید.', ar: 'من المظهر ← القوالب ← أضف جديداً، ارفع ملف ZIP.', en: 'Go to Appearance → Themes → Add New and upload the ZIP.' },
@@ -133,7 +133,7 @@
       ar: 'دليل تثبيت القوالب في ووردبريس وتثبيت التطبيقات على ويندوز وأندرويد.',
       en: 'Guide for installing themes on WordPress and apps on Windows & Android.'
     },
-    installWpTitle: { fa: '۱. نصب قالب روی وردپرس', ar: '١. تثبيت القالب على ووردبريس', en: '1. Install Theme on WordPress' },
+    installWpSectionTitle: { fa: 'نصب قالب روی وردپرس', ar: 'تثبيت القالب على ووردبريس', en: 'Install a WordPress theme' },
     installWp1: { fa: 'فایل ZIP قالب را بدون استخراج ذخیره کنید.', ar: 'احفظ ملف ZIP للقالب دون فك الضغط.', en: 'Keep the template ZIP file without extracting it.' },
     installWp2: { fa: 'در پیشخوان وردپرس به نمایش > پوسته‌ها > افزودن > بارگذاری پوسته بروید.', ar: 'من لوحة ووردبريس اذهب إلى المظهر > السمات > إضافة > رفع سمة.', en: 'In WordPress go to Appearance > Themes > Add New > Upload Theme.' },
     installWp3: { fa: 'فایل ZIP را بارگذاری، نصب و فعال کنید.', ar: 'ارفع ملف ZIP ثم ثبّته وفعّله.', en: 'Upload the ZIP file, install and activate it.' },
@@ -524,7 +524,7 @@
       + '<span class="esm-tpl-tag">' + escapeHtml(c ? tx(c.label) : tpl.category) + '</span>'
       + '</div>'
       + '<div><h3 style="margin:0;font-size:.98rem;font-weight:800"><a href="' + escapeHtml(productUrl) + '">' + escapeHtml(tplTitle(tpl)) + '</a></h3>'
-      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.4') + '</small>'
+      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.5') + '</small>'
       + '<p class="esm-muted" style="margin:.25rem 0 0;font-size:.8rem;line-height:1.6">' + escapeHtml(tx(tpl.desc)) + '</p></div>'
       + '<div class="esm-card-foot">'
       + '<span class="esm-price esm-accent esm-price-display">' + priceMarkup(tpl, pr) + '</span>'
@@ -773,6 +773,25 @@
     });
   }
 
+  function applyRandomScrollPalette() {
+    function randomVibrantColor() {
+      var hue = Math.floor(Math.random() * 360);
+      var saturation = 74 + Math.floor(Math.random() * 25);
+      var lightness = 44 + Math.floor(Math.random() * 22);
+      return { css: 'hsl(' + hue + ' ' + saturation + '% ' + lightness + '%)', hue: hue };
+    }
+    var root = document.documentElement;
+    var colors = Array.from({ length: 6 }, randomVibrantColor);
+    var gradient = 'linear-gradient(100deg,' + colors.map(function (color, index) {
+      return color.css + ' ' + Math.round(index * 100 / (colors.length - 1)) + '%';
+    }).join(',') + ')';
+    root.style.setProperty('--esm-scroll-gradient', gradient);
+    root.style.setProperty('--esm-scroll-hue', String(colors[0].hue));
+    root.style.setProperty('--esm-scrollbar-color', randomVibrantColor().css);
+  }
+
+  applyRandomScrollPalette();
+
   document.addEventListener('DOMContentLoaded', function () {
     applySettings();
     syncSettingsInputs();
@@ -795,22 +814,6 @@
     var scrollTopRing = document.querySelector('[data-esm-scroll-top-ring]');
     var scrollUpdateQueued = false;
 
-    function applyRandomScrollPalette() {
-      var root = document.documentElement;
-      var hue = Math.floor(Math.random() * 360);
-      var colors = [];
-      for (var i = 0; i < 5; i++) {
-        hue = (hue + 42 + Math.floor(Math.random() * 58)) % 360;
-        colors.push('hsl(' + hue + ' ' + (86 + Math.floor(Math.random() * 12)) + '% ' + (54 + Math.floor(Math.random() * 9)) + '%)');
-      }
-      var gradient = 'linear-gradient(100deg,' + colors.map(function (color, index) {
-        return color + ' ' + Math.round(index * 100 / (colors.length - 1)) + '%';
-      }).join(',') + ')';
-      root.style.setProperty('--esm-scroll-gradient', gradient);
-      root.style.setProperty('--esm-scroll-hue', String(hue));
-      root.style.setProperty('--esm-scrollbar-color', colors[Math.floor(colors.length / 2)]);
-    }
-
     function updateScrollChrome() {
       if (scrollUpdateQueued) return;
       scrollUpdateQueued = true;
@@ -827,7 +830,6 @@
       });
     }
 
-    applyRandomScrollPalette();
     window.addEventListener('scroll', updateScrollChrome, { passive: true });
     window.addEventListener('resize', updateScrollChrome);
     updateScrollChrome();
