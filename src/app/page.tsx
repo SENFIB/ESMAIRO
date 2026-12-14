@@ -6,6 +6,7 @@ import { useApp } from "@/components/app-provider";
 import { LogoMark } from "@/components/logo";
 import { AppCard, SectionTitle, TemplateCard } from "@/components/ui";
 import { CategoryExplorer } from "@/components/category-explorer";
+import { StoriesBar } from "@/components/stories";
 import { APPS, ACTIVE_CATEGORIES, TEMPLATES } from "@/lib/catalog";
 import type { L10n } from "@/lib/i18n";
 
@@ -95,6 +96,7 @@ export default function HomePage() {
 
   return (
     <div className="space-y-14 pb-6">
+      <StoriesBar />
       {/* Hero */}
       <section className="glass-strong fade-in relative overflow-hidden p-6 md:p-10">
         <div aria-hidden="true" className="pointer-events-none absolute -start-20 -top-24 h-72 w-72 rounded-full bg-[hsl(var(--hue)_95%_70%/0.4)] blur-3xl" />

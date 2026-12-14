@@ -22,6 +22,14 @@ add_action( 'admin_menu', function () {
         'dashicons-layout',
         30
     );
+    add_submenu_page(
+        'esmairo-settings',
+        'استوری‌های ESMAIRO',
+        'مدیریت استوری‌ها',
+        'manage_options',
+        'esmairo-stories',
+        'esmairo_render_stories_page'
+    );
 } );
 
 function esmairo_handle_admin_posts() {
@@ -327,3 +335,212 @@ add_action( 'admin_bar_menu', function ( $admin_bar ) {
     if ( ! current_user_can( 'manage_options' ) ) return;
     $admin_bar->add_node( array( 'id' => 'esmairo-admin-theme-toggle', 'title' => '<span class="ab-icon dashicons dashicons-art"></span><span class="ab-label">ESMAIRO · تم روشن / تیره</span>', 'href' => '#', 'meta' => array( 'title' => 'Toggle ESMAIRO admin appearance' ) ) );
 }, 90 );
+
+/** Instagram-style homepage stories stored in WordPress and exposed through a read-only public API. */
+function esmairo_story_palette() {
+    return array(
+        'sunset' => 'linear-gradient(145deg,#ff815d,#a53694 58%,#49208b)',
+        'ocean' => 'linear-gradient(145deg,#32c8dc,#1679c9 55%,#172a77)',
+        'emerald' => 'linear-gradient(145deg,#66d99b,#158b82 55%,#16577a)',
+        'midnight' => 'linear-gradient(145deg,#3f63a8,#22285c 55%,#10152f)',
+    );
+}
+
+function esmairo_purge_expired_stories() {
+    $stories = get_option( 'esmairo_stories_v1', array() );
+    if ( ! is_array( $stories ) || empty( $stories ) ) return;
+    $now = time();
+    $active = array();
+    $changed = false;
+    foreach ( $stories as $story ) {
+        if ( ! is_array( $story ) ) { $changed = true; continue; }
+        if ( (int) ( $story['expires_at'] ?? 0 ) <= $now ) {
+            if ( ! empty( $story['attachment_id'] ) ) wp_delete_attachment( (int) $story['attachment_id'], true );
+            $changed = true;
+            continue;
+        }
+        $active[] = $story;
+    }
+    if ( $changed ) update_option( 'esmairo_stories_v1', array_values( $active ), false );
+}
+add_action( 'esmairo_purge_expired_stories', 'esmairo_purge_expired_stories' );
+
+add_action( 'init', function () {
+    if ( ! wp_next_scheduled( 'esmairo_purge_expired_stories' ) ) {
+        wp_schedule_event( time() + HOUR_IN_SECONDS, 'hourly', 'esmairo_purge_expired_stories' );
+    }
+    // One-time sample for first-time setup; deleting it never causes it to reappear.
+    if ( false === get_option( 'esmairo_story_demo_seeded_v1', false ) ) {
+        $stories = get_option( 'esmairo_stories_v1', array() );
+        if ( empty( $stories ) ) {
+            $now = time();
+            $stories[] = array(
+                'id' => wp_generate_uuid4(),
+                'title' => 'به فروشگاه ما خوش آمدید',
+                'caption' => 'از حضور شما در ESMAIRO خوشحالیم؛ قالب‌ها و اپلیکیشن‌های کاربردی ما را ببینید.',
+                'attachment_id' => 0,
+                'media_type' => 'text',
+                'background' => 'sunset',
+                'created_at' => $now,
+                'expires_at' => $now + DAY_IN_SECONDS,
+            );
+            update_option( 'esmairo_stories_v1', $stories, false );
+        }
+        update_option( 'esmairo_story_demo_seeded_v1', 1, false );
+    }
+}, 20 );
+
+function esmairo_story_admin_redirect( $notice ) {
+    wp_safe_redirect( add_query_arg( array( 'page' => 'esmairo-stories', 'story_notice' => $notice ), admin_url( 'admin.php' ) ) );
+    exit;
+}
+
+function esmairo_handle_story_add() {
+    if ( ! current_user_can( 'manage_options' ) ) wp_die( 'اجازهٔ انجام این کار را ندارید.' );
+    check_admin_referer( 'esmairo_story_add' );
+    $title = isset( $_POST['story_title'] ) ? sanitize_text_field( wp_unslash( $_POST['story_title'] ) ) : '';
+    $caption = isset( $_POST['story_caption'] ) ? sanitize_textarea_field( wp_unslash( $_POST['story_caption'] ) ) : '';
+    $palette = isset( $_POST['story_background'] ) ? sanitize_key( wp_unslash( $_POST['story_background'] ) ) : 'sunset';
+    if ( ! array_key_exists( $palette, esmairo_story_palette() ) ) $palette = 'sunset';
+    $attachment_id = 0;
+    $media_type = 'text';
+
+    if ( ! empty( $_FILES['story_media']['name'] ) ) {
+        $file = $_FILES['story_media'];
+        $type = wp_check_filetype_and_ext( $file['tmp_name'], $file['name'] );
+        $mime = $type['type'] ?? '';
+        if ( ! preg_match( '#^(image/(jpeg|png|webp|gif)|video/(mp4|webm))$#', $mime ) ) {
+            esmairo_story_admin_redirect( 'unsupported' );
+        }
+        if ( (int) $file['size'] > 25 * MB_IN_BYTES ) esmairo_story_admin_redirect( 'too_large' );
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+        require_once ABSPATH . 'wp-admin/includes/media.php';
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+        $attachment_id = media_handle_upload( 'story_media', 0, array(), array( 'test_form' => false ) );
+        if ( is_wp_error( $attachment_id ) ) esmairo_story_admin_redirect( 'upload_failed' );
+        $media_type = 0 === strpos( $mime, 'video/' ) ? 'video' : 'image';
+    }
+
+    if ( '' === $title && '' === $caption && ! $attachment_id ) esmairo_story_admin_redirect( 'empty' );
+    $stories = get_option( 'esmairo_stories_v1', array() );
+    if ( ! is_array( $stories ) ) $stories = array();
+    $now = time();
+    array_unshift( $stories, array(
+        'id' => wp_generate_uuid4(),
+        'title' => $title ?: 'استوری جدید',
+        'caption' => $caption,
+        'attachment_id' => (int) $attachment_id,
+        'media_type' => $media_type,
+        'background' => $palette,
+        'created_at' => $now,
+        'expires_at' => $now + DAY_IN_SECONDS,
+    ) );
+    update_option( 'esmairo_stories_v1', array_slice( $stories, 0, 30 ), false );
+    update_option( 'esmairo_story_demo_seeded_v1', 1, false );
+    esmairo_story_admin_redirect( 'added' );
+}
+add_action( 'admin_post_esmairo_story_add', 'esmairo_handle_story_add' );
+
+function esmairo_handle_story_delete() {
+    if ( ! current_user_can( 'manage_options' ) ) wp_die( 'اجازهٔ انجام این کار را ندارید.' );
+    check_admin_referer( 'esmairo_story_delete' );
+    $id = isset( $_POST['story_id'] ) ? sanitize_text_field( wp_unslash( $_POST['story_id'] ) ) : '';
+    $stories = get_option( 'esmairo_stories_v1', array() );
+    $keep = array();
+    foreach ( is_array( $stories ) ? $stories : array() as $story ) {
+        if ( isset( $story['id'] ) && hash_equals( (string) $story['id'], $id ) ) {
+            if ( ! empty( $story['attachment_id'] ) ) wp_delete_attachment( (int) $story['attachment_id'], true );
+            continue;
+        }
+        $keep[] = $story;
+    }
+    update_option( 'esmairo_stories_v1', array_values( $keep ), false );
+    esmairo_story_admin_redirect( 'deleted' );
+}
+add_action( 'admin_post_esmairo_story_delete', 'esmairo_handle_story_delete' );
+
+function esmairo_render_stories_page() {
+    if ( ! current_user_can( 'manage_options' ) ) return;
+    esmairo_purge_expired_stories();
+    $stories = get_option( 'esmairo_stories_v1', array() );
+    $stories = is_array( $stories ) ? $stories : array();
+    $notice = isset( $_GET['story_notice'] ) ? sanitize_key( wp_unslash( $_GET['story_notice'] ) ) : '';
+    $notices = array(
+        'added' => 'استوری منتشر شد و دقیقاً تا ۲۴ ساعت آینده نمایش داده می‌شود.',
+        'deleted' => 'استوری و فایل رسانه‌ای آن حذف شد.',
+        'unsupported' => 'فرمت مجاز: JPG، PNG، WebP، GIF، MP4 یا WebM.',
+        'too_large' => 'حجم رسانه نمی‌تواند بیشتر از ۲۵ مگابایت باشد.',
+        'upload_failed' => 'بارگذاری رسانه انجام نشد؛ تنظیمات آپلود هاست را بررسی کنید.',
+        'empty' => 'برای استوری، عنوان، متن یا رسانه وارد کنید.',
+    );
+    ?>
+    <div class="wrap esmairo-stories-admin" dir="rtl">
+      <h1>استوری‌های صفحهٔ اصلی</h1>
+      <p class="description">استوری‌های فعال در بالای صفحهٔ خانه نمایش داده می‌شوند؛ هر مورد پس از ۲۴ ساعت و فایل رسانه‌ای آن خودکار پاک می‌شود.</p>
+      <?php if ( isset( $notices[ $notice ] ) ) : ?><div class="notice <?php echo in_array( $notice, array( 'added', 'deleted' ), true ) ? 'notice-success' : 'notice-error'; ?> is-dismissible"><p><?php echo esc_html( $notices[ $notice ] ); ?></p></div><?php endif; ?>
+      <section class="esmairo-story-admin-card">
+        <h2>انتشار استوری تازه</h2>
+        <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data">
+          <?php wp_nonce_field( 'esmairo_story_add' ); ?>
+          <input type="hidden" name="action" value="esmairo_story_add">
+          <div class="esmairo-story-admin-grid">
+            <label>عنوان استوری<input type="text" name="story_title" maxlength="100" placeholder="مثلاً: به فروشگاه ما خوش آمدید"></label>
+            <label>رنگ پس‌زمینهٔ استوری<select name="story_background"><?php foreach ( array( 'sunset' => 'غروب یاقوتی', 'ocean' => 'آبی اقیانوسی', 'emerald' => 'سبز زمردی', 'midnight' => 'شب نیلی' ) as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></label>
+          </div>
+          <label class="esmairo-story-admin-full">متن کوتاه<textarea name="story_caption" rows="3" maxlength="500" placeholder="یک پیام کوتاه برای مخاطبان بنویسید..."></textarea></label>
+          <label class="esmairo-story-upload">تصویر یا ویدئو <input type="file" name="story_media" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"><small>اختیاری · JPG، PNG، WebP، GIF، MP4 یا WebM · حداکثر ۲۵ مگابایت</small></label>
+          <button type="submit" class="button button-primary">انتشار استوری برای ۲۴ ساعت</button>
+        </form>
+      </section>
+      <section class="esmairo-story-admin-list">
+        <h2>استوری‌های فعال <span><?php echo esc_html( (string) count( $stories ) ); ?></span></h2>
+        <?php if ( empty( $stories ) ) : ?><div class="esmairo-story-empty">استوری فعالی ندارید؛ بخش استوری در صفحهٔ خانه پنهان می‌ماند.</div><?php else : ?>
+          <?php foreach ( $stories as $story ) :
+              $remaining = max( 0, (int) $story['expires_at'] - time() );
+              $media_url = ! empty( $story['attachment_id'] ) ? wp_get_attachment_url( (int) $story['attachment_id'] ) : '';
+          ?>
+            <article class="esmairo-story-admin-row">
+              <div class="esmairo-story-admin-preview" style="background:<?php echo esc_attr( esmairo_story_palette()[ $story['background'] ?? 'sunset' ] ?? esmairo_story_palette()['sunset'] ); ?>">
+                <?php if ( $media_url && 'image' === ( $story['media_type'] ?? '' ) ) : ?><img src="<?php echo esc_url( $media_url ); ?>" alt=""><?php elseif ( $media_url && 'video' === ( $story['media_type'] ?? '' ) ) : ?><span class="dashicons dashicons-format-video"></span><?php else : ?><span>ESMAIRO</span><?php endif; ?>
+              </div>
+              <div class="esmairo-story-admin-info"><strong><?php echo esc_html( $story['title'] ?? '' ); ?></strong><p><?php echo esc_html( $story['caption'] ?? '' ); ?></p><small>انقضا: <?php echo esc_html( sprintf( '%d ساعت و %d دقیقهٔ دیگر', (int) floor( $remaining / HOUR_IN_SECONDS ), (int) floor( ( $remaining % HOUR_IN_SECONDS ) / MINUTE_IN_SECONDS ) ) ); ?></small></div>
+              <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('این استوری و رسانهٔ آن برای همیشه حذف شوند؟');">
+                <?php wp_nonce_field( 'esmairo_story_delete' ); ?><input type="hidden" name="action" value="esmairo_story_delete"><input type="hidden" name="story_id" value="<?php echo esc_attr( $story['id'] ); ?>"><button class="button esmairo-story-delete">حذف استوری</button>
+              </form>
+            </article>
+          <?php endforeach; ?>
+        <?php endif; ?>
+      </section>
+    </div>
+    <?php
+}
+
+add_action( 'rest_api_init', function () {
+    register_rest_route( 'esmairo/v1', '/stories', array(
+        'methods' => WP_REST_Server::READABLE,
+        'callback' => function () {
+            esmairo_purge_expired_stories();
+            $stories = get_option( 'esmairo_stories_v1', array() );
+            $palette = esmairo_story_palette();
+            $items = array();
+            foreach ( is_array( $stories ) ? $stories : array() as $story ) {
+                if ( (int) ( $story['expires_at'] ?? 0 ) <= time() ) continue;
+                $media_url = ! empty( $story['attachment_id'] ) ? wp_get_attachment_url( (int) $story['attachment_id'] ) : '';
+                $items[] = array(
+                    'id' => (string) ( $story['id'] ?? '' ),
+                    'title' => (string) ( $story['title'] ?? '' ),
+                    'caption' => (string) ( $story['caption'] ?? '' ),
+                    'mediaUrl' => $media_url ?: '',
+                    'mediaType' => (string) ( $story['media_type'] ?? 'text' ),
+                    'background' => $palette[ $story['background'] ?? 'sunset' ] ?? $palette['sunset'],
+                    'createdAt' => (int) ( $story['created_at'] ?? 0 ),
+                    'expiresAt' => (int) ( $story['expires_at'] ?? 0 ),
+                );
+            }
+            $response = rest_ensure_response( $items );
+            $response->header( 'Cache-Control', 'no-store, max-age=0' );
+            return $response;
+        },
+        'permission_callback' => '__return_true',
+    ) );
+} );

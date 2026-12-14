@@ -7,6 +7,7 @@ import {
   ChevronDown,
   Download,
   Globe,
+  Ellipsis,
   LayoutGrid,
   LayoutTemplate,
   Menu,
@@ -218,6 +219,7 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [mega, setMega] = useState<"products" | "categories" | "more" | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileActionsOpen, setMobileActionsOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [langOpen, setLangOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
@@ -243,6 +245,21 @@ export function SiteHeader() {
     }, 0);
     return () => window.clearTimeout(closeMenus);
   }, [pathname, setMobileOpen]);
+
+  useEffect(() => {
+    if (!mobileActionsOpen) return;
+    const onDown = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest("[data-mobile-actions]")) setMobileActionsOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileActionsOpen(false); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [mobileActionsOpen]);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -355,48 +372,61 @@ export function SiteHeader() {
         </div>
 
         <div className="site-header-actions flex shrink-0 items-center gap-1 sm:gap-2">
-
-          <div className="relative hidden sm:block" ref={langRef}>
-            <button
-              className="site-header-action btn-icon"
-              onClick={() => setLangOpen((v) => !v)}
-              aria-label={t("language")}
-              aria-expanded={langOpen}
-              aria-haspopup="menu"
-              title={t("language")}
-            >
-              <Globe className="h-[1.1rem] w-[1.1rem]" />
+          <div className="hidden items-center gap-1 sm:flex sm:gap-2">
+            <div className="relative" ref={langRef}>
+              <button className="site-header-action btn-icon" onClick={() => setLangOpen((v) => !v)} aria-label={t("language")} aria-expanded={langOpen} aria-haspopup="menu" title={t("language")}>
+                <Globe className="h-[1.1rem] w-[1.1rem]" />
+              </button>
+              {langOpen && <LanguageMenu onPick={() => setLangOpen(false)} />}
+            </div>
+            <button type="button" className={`site-header-action btn-icon ${searchOpen ? "accent-text" : ""}`} data-header-search onClick={() => { setMega(null); setSearchOpen((open) => !open); }} aria-label={tx({ fa: "جستجو", ar: "بحث", en: "Search" })} aria-expanded={searchOpen} aria-controls="site-header-search" title={tx({ fa: "جستجو", ar: "بحث", en: "Search" })}>
+              <Search className="h-[1.1rem] w-[1.1rem]" />
             </button>
-            {langOpen && <LanguageMenu onPick={() => setLangOpen(false)} />}
+            <button className="site-header-action btn-icon" onClick={() => setSettings({ theme: isDark ? "light" : "dark" })} aria-label={t("theme")} title={t("theme")}>
+              {isDark ? <Sun className="h-[1.1rem] w-[1.1rem]" /> : <Moon className="h-[1.1rem] w-[1.1rem]" />}
+            </button>
+            <Link href="/account" className="site-header-action btn-icon" aria-label={t("account")} title={t("account")}>
+              <User className="h-[1.1rem] w-[1.1rem]" />
+            </Link>
+            <button className="site-header-action btn-icon" onClick={() => setCartOpen(true)} aria-label={t("cart")} title={t("cart")}>
+              <ShoppingBag className="h-[1.1rem] w-[1.1rem]" />
+              {cart.length > 0 && <span className="absolute -end-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[hsl(var(--hue)_95%_50%)] px-1 text-[0.65rem] font-bold text-white">{cart.length}</span>}
+            </button>
           </div>
 
-          <button type="button" className={`site-header-action btn-icon ${searchOpen ? "accent-text" : ""}`} data-header-search onClick={() => { setMega(null); setSearchOpen((open) => !open); }} aria-label={tx({ fa: "جستجو", ar: "بحث", en: "Search" })} aria-expanded={searchOpen} aria-controls="site-header-search" title={tx({ fa: "جستجو", ar: "بحث", en: "Search" })}>
-            <Search className="h-[1.1rem] w-[1.1rem]" />
-          </button>
-
-          <button
-            className="site-header-action btn-icon hidden sm:inline-flex"
-            onClick={() => setSettings({ theme: isDark ? "light" : "dark" })}
-            aria-label={t("theme")}
-            title={t("theme")}
-          >
-            {isDark ? <Sun className="h-[1.1rem] w-[1.1rem]" /> : <Moon className="h-[1.1rem] w-[1.1rem]" />}
-          </button>
-
-          <Link href="/account" className="site-header-action btn-icon hidden sm:inline-flex" aria-label={t("account")} title={t("account")}>
-            <User className="h-[1.1rem] w-[1.1rem]" />
-          </Link>
-
-          <button className="site-header-action btn-icon" onClick={() => setCartOpen(true)} aria-label={t("cart")} title={t("cart")}>
-            <ShoppingBag className="h-[1.1rem] w-[1.1rem]" />
-            {cart.length > 0 && (
-              <span className="absolute -end-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[hsl(var(--hue)_95%_50%)] px-1 text-[0.65rem] font-bold text-white">
-                {cart.length}
-              </span>
+          <div className="relative sm:hidden" data-mobile-actions>
+            <button type="button" className="site-header-action btn-icon" onClick={() => setMobileActionsOpen((open) => !open)} aria-label={tx({ fa: "ابزارهای هدر", ar: "أدوات الرأس", en: "Header actions" })} aria-expanded={mobileActionsOpen} aria-controls="mobile-header-actions">
+              <Ellipsis className="h-5 w-5" />
+            </button>
+            {mobileActionsOpen && (
+              <div id="mobile-header-actions" className="mobile-header-menu glass-strong absolute end-0 top-full z-[70] mt-2 w-[min(19rem,calc(100vw-1.5rem))] overflow-hidden p-2.5" dir={lang === "en" ? "ltr" : "rtl"}>
+                <p className="px-2 pb-2 pt-1 text-xs font-extrabold text-muted">{tx({ fa: "دسترسی سریع", ar: "وصول سريع", en: "Quick actions" })}</p>
+                <button type="button" className="mobile-header-menu-item" onClick={() => { setMega(null); setSearchOpen(true); setMobileActionsOpen(false); }}>
+                  <Search className="h-4 w-4 accent-text" /><span>{tx({ fa: "جستجو در سایت", ar: "البحث في الموقع", en: "Search the site" })}</span>
+                </button>
+                <button type="button" className="mobile-header-menu-item" onClick={() => { setCartOpen(true); setMobileActionsOpen(false); }}>
+                  <ShoppingBag className="h-4 w-4 accent-text" /><span>{t("cart")}</span>{cart.length > 0 && <span className="ms-auto rounded-full bg-[hsl(var(--hue)_90%_55%/0.16)] px-2 py-0.5 text-[.65rem] font-bold accent-text">{cart.length}</span>}
+                </button>
+                <Link href="/account" className="mobile-header-menu-item" onClick={() => setMobileActionsOpen(false)}>
+                  <User className="h-4 w-4 accent-text" /><span>{t("account")}</span>
+                </Link>
+                <button type="button" className="mobile-header-menu-item" onClick={() => { setSettings({ theme: isDark ? "light" : "dark" }); setMobileActionsOpen(false); }}>
+                  {isDark ? <Sun className="h-4 w-4 accent-text" /> : <Moon className="h-4 w-4 accent-text" />}<span>{isDark ? tx({ fa: "پوسته روشن", ar: "المظهر الفاتح", en: "Light appearance" }) : tx({ fa: "پوسته تاریک", ar: "المظهر الداكن", en: "Dark appearance" })}</span>
+                </button>
+                <div className="mobile-header-languages">
+                  <span className="text-xs font-bold text-muted">{t("language")}</span>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {LANGS.map((language) => <button type="button" key={language} aria-pressed={lang === language} onClick={() => { setSettings({ lang: language }); setMobileActionsOpen(false); }} className={`rounded-lg border line px-1.5 py-2 text-[.68rem] font-semibold ${lang === language ? "accent-text bg-[hsl(var(--hue)_90%_55%/0.12)]" : ""}`}>{LANG_META[language].label}</button>)}
+                  </div>
+                </div>
+                <button type="button" className="mobile-header-menu-item" onClick={() => { setSettingsOpen(true); setMobileActionsOpen(false); }}>
+                  <Settings2 className="h-4 w-4 accent-text" /><span>{t("settings")}</span>
+                </button>
+              </div>
             )}
-          </button>
+          </div>
 
-          <button className="site-header-action btn-icon lg:hidden" onClick={() => setMobileOpen(true)} aria-label={t("menu")}>
+          <button className="site-header-action btn-icon lg:hidden" onClick={() => { setMobileActionsOpen(false); setMobileOpen(true); }} aria-label={t("menu")}>
             <Menu className="h-5 w-5" />
           </button>
         </div>
@@ -480,27 +510,6 @@ export function SiteHeader() {
                   </div>
                 </>
               )}
-              <div className="mt-2 grid gap-2">
-                <p className="px-1 text-xs font-bold text-muted">{t("language")}</p>
-                <div className="grid grid-cols-3 gap-2" role="group" aria-label={t("language")}>
-                  {LANGS.map((language) => (
-                    <button
-                      key={language}
-                      type="button"
-                      aria-pressed={lang === language}
-                      onClick={() => {
-                        setSettings({ lang: language });
-                        setMobileOpen(false);
-                      }}
-                      className={`surface rounded-xl px-2 py-2.5 text-xs font-semibold transition ${
-                        lang === language ? "accent-text ring-1 ring-[hsl(var(--hue)_85%_55%/0.4)]" : ""
-                      }`}
-                    >
-                      {LANG_META[language].label}
-                    </button>
-                  ))}
-                </div>
-              </div>
               <Link href="/account" onClick={() => setMobileOpen(false)} className="btn-icon justify-self-start" aria-label={t("account")} title={t("account")}>
                 <User className="h-[1.1rem] w-[1.1rem]" />
               </Link>
