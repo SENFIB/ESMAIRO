@@ -20,6 +20,16 @@ $apps_count  = count( $catalog['apps'] );
 $account_url = is_user_logged_in()
     ? ( function_exists( 'wc_get_page_permalink' ) && wc_get_page_permalink( 'myaccount' ) ? wc_get_page_permalink( 'myaccount' ) : admin_url( 'profile.php' ) )
     : wp_login_url( home_url( '/' ) );
+$primary_menu_locations = get_nav_menu_locations();
+$primary_menu_id = isset( $primary_menu_locations['primary'] ) ? (int) $primary_menu_locations['primary'] : 0;
+$primary_menu_items = $primary_menu_id ? wp_get_nav_menu_items( $primary_menu_id ) : array();
+$primary_menu_has_home = false;
+foreach ( (array) $primary_menu_items as $primary_menu_item ) {
+    if ( isset( $primary_menu_item->url, $primary_menu_item->menu_item_parent ) && 0 === (int) $primary_menu_item->menu_item_parent && untrailingslashit( $primary_menu_item->url ) === untrailingslashit( home_url( '/' ) ) ) {
+        $primary_menu_has_home = true;
+        break;
+    }
+}
 ?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -88,7 +98,7 @@ $account_url = is_user_logged_in()
     </div>
 
     <div class="esm-tools">
-      <button type="button" class="esm-icon-btn esm-mobile-toggle" data-esm-mobile-toggle aria-label="باز کردن فهرست" title="فهرست سایت" data-i18n-title="menu">☰</button>
+      <button type="button" class="esm-icon-btn esm-mobile-toggle" data-esm-mobile-toggle aria-label="باز کردن فهرست" title="فهرست سایت" data-i18n-title="menu" aria-expanded="false" aria-controls="esm-mobile-menu">☰</button>
       <div class="esm-tools-controls">
         <button type="button" class="esm-icon-btn" data-esm-search-toggle aria-label="جستجو" data-i18n-title="searchHeader" data-i18n-aria-label="searchHeader" aria-expanded="false" aria-controls="esm-global-search" title="جستجو">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -119,18 +129,38 @@ $account_url = is_user_logged_in()
     </div>
   </div>
 
-  <div class="esm-mobile-menu" data-esm-mobile-menu>
-    <div class="esm-mobile-menu-meta"><span class="esm-mobile-clock" data-esm-clock aria-label="تاریخ و ساعت محلی"></span></div>
+  <div id="esm-mobile-menu" class="esm-mobile-menu" data-esm-mobile-menu>
+    <?php if ( ! $primary_menu_has_home ) : ?>
+      <a class="esm-mobile-home-link" href="<?php echo esc_url( home_url( '/' ) ); ?>" data-i18n="navHome">خانه</a>
+    <?php endif; ?>
     <?php if ( has_nav_menu( 'primary' ) ) : ?>
-      <?php wp_nav_menu( array( 'theme_location' => 'primary', 'container' => false, 'menu_class' => 'esm-mobile-wp-menu', 'fallback_cb' => false ) ); ?>
+      <?php
+      $esm_mobile_home_first = static function ( $items, $args ) {
+          if ( empty( $args->esm_mobile_menu ) ) {
+              return $items;
+          }
+          foreach ( $items as $index => $item ) {
+              if ( 0 === (int) $item->menu_item_parent && isset( $item->url ) && untrailingslashit( $item->url ) === untrailingslashit( home_url( '/' ) ) ) {
+                  $home_item = $item;
+                  unset( $items[ $index ] );
+                  array_unshift( $items, $home_item );
+                  return array_values( $items );
+              }
+          }
+          return $items;
+      };
+      add_filter( 'wp_nav_menu_objects', $esm_mobile_home_first, 10, 2 );
+      wp_nav_menu( array( 'theme_location' => 'primary', 'container' => false, 'menu_class' => 'esm-mobile-wp-menu', 'fallback_cb' => false, 'esm_mobile_menu' => true ) );
+      remove_filter( 'wp_nav_menu_objects', $esm_mobile_home_first, 10 );
+      ?>
     <?php else : ?>
-      <a href="<?php echo esc_url( home_url( '/' ) ); ?>">خانه</a>
       <a href="<?php echo esc_url( $tpl_url ); ?>">قالب‌ها</a>
       <?php if ( $apps_count ) : ?><a href="<?php echo esc_url( $apps_url ); ?>" data-i18n="apps">برنامه‌ها</a><?php endif; ?>
       <a href="<?php echo esc_url( $install_url ); ?>">راهنمای نصب</a>
       <a href="<?php echo esc_url( $contact_url ); ?>" data-i18n="navContact">تماس با ما</a>
       <a href="<?php echo esc_url( $about_url ); ?>" data-i18n="navAbout">درباره ما</a>
     <?php endif; ?>
+    <div class="esm-mobile-menu-meta"><span class="esm-mobile-clock" data-esm-clock aria-label="تاریخ و ساعت محلی"></span></div>
   </div>
   <form id="esm-global-search" class="esm-search-panel esm-glass-strong" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>" data-esm-search-panel hidden>
     <input type="search" name="s" class="esm-input" data-i18n-placeholder="searchAllPlaceholder" placeholder="جستجوی سراسر سایت..." aria-label="جستجوی سراسر سایت">

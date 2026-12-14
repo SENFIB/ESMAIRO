@@ -792,10 +792,17 @@
     }
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && searchPanel && !searchPanel.hidden) {
+      if (e.key !== 'Escape') return;
+      if (searchPanel && !searchPanel.hidden) {
         searchPanel.hidden = true;
         var toggle = document.querySelector('[data-esm-search-toggle]');
         if (toggle) { toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
+      }
+      var mobileMenu = document.querySelector('[data-esm-mobile-menu]');
+      if (mobileMenu && mobileMenu.classList.contains('open')) {
+        mobileMenu.classList.remove('open');
+        var mobileToggle = document.querySelector('[data-esm-mobile-toggle]');
+        if (mobileToggle) { mobileToggle.setAttribute('aria-expanded', 'false'); mobileToggle.focus(); }
       }
     });
 
