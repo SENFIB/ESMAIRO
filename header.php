@@ -88,11 +88,8 @@ $account_url = is_user_logged_in()
     </div>
 
     <div class="esm-tools">
-      <button type="button" class="esm-icon-btn esm-tools-toggle" data-esm-tools-toggle data-i18n-title="headerTools" data-i18n-aria-label="headerTools" aria-label="ابزارها و ساعت" aria-expanded="false" aria-controls="esm-tools-controls" title="ابزارها و ساعت">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="6" r="1.7" fill="var(--bg-1)" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="12" r="1.7" fill="var(--bg-1)" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="18" r="1.7" fill="var(--bg-1)" stroke="currentColor" stroke-width="1.6"/></svg>
-      </button>
-      <div class="esm-tools-controls" id="esm-tools-controls" data-esm-tools-controls>
-        <button type="button" class="esm-icon-btn esm-mobile-toggle" data-esm-mobile-toggle aria-label="باز کردن فهرست" title="فهرست سایت" data-i18n-title="menu">☰</button>
+      <button type="button" class="esm-icon-btn esm-mobile-toggle" data-esm-mobile-toggle aria-label="باز کردن فهرست" title="فهرست سایت" data-i18n-title="menu">☰</button>
+      <div class="esm-tools-controls">
         <button type="button" class="esm-icon-btn" data-esm-search-toggle aria-label="جستجو" data-i18n-title="searchHeader" data-i18n-aria-label="searchHeader" aria-expanded="false" aria-controls="esm-global-search" title="جستجو">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
@@ -123,6 +120,7 @@ $account_url = is_user_logged_in()
   </div>
 
   <div class="esm-mobile-menu" data-esm-mobile-menu>
+    <div class="esm-mobile-menu-meta"><span class="esm-mobile-clock" data-esm-clock aria-label="تاریخ و ساعت محلی"></span></div>
     <?php if ( has_nav_menu( 'primary' ) ) : ?>
       <?php wp_nav_menu( array( 'theme_location' => 'primary', 'container' => false, 'menu_class' => 'esm-mobile-wp-menu', 'fallback_cb' => false ) ); ?>
     <?php else : ?>

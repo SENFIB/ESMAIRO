@@ -43,7 +43,6 @@
     accountTitle: { fa: 'حساب کاربری', ar: 'الحساب', en: 'Account' },
     navAdminPrices: { fa: 'مدیریت قیمت‌ها', ar: 'إدارة الأسعار', en: 'Price Manager' },
     language: { fa: 'زبان', ar: 'اللغة', en: 'Language' },
-    headerTools: { fa: 'ابزارها و ساعت', ar: 'الأدوات والساعة', en: 'Tools and clock' },
     searchHeader: { fa: 'جستجو', ar: 'بحث', en: 'Search' },
     menu: { fa: 'فهرست سایت', ar: 'قائمة الموقع', en: 'Site menu' },
     toggleTheme: { fa: 'تغییر تم', ar: 'تبديل السمة', en: 'Toggle theme' },
@@ -517,7 +516,7 @@
       + '<span class="esm-tpl-tag">' + escapeHtml(c ? tx(c.label) : tpl.category) + '</span>'
       + '</div>'
       + '<div><h3 style="margin:0;font-size:.98rem;font-weight:800"><a href="' + escapeHtml(productUrl) + '">' + escapeHtml(tplTitle(tpl)) + '</a></h3>'
-      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.1') + '</small>'
+      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.2') + '</small>'
       + '<p class="esm-muted" style="margin:.25rem 0 0;font-size:.8rem;line-height:1.6">' + escapeHtml(tx(tpl.desc)) + '</p></div>'
       + '<div class="esm-card-foot">'
       + '<span class="esm-price esm-accent esm-price-display">' + priceMarkup(tpl, pr) + '</span>'
@@ -792,15 +791,7 @@
       if (moreToggle) moreToggle.setAttribute('aria-expanded', 'false');
     }
 
-    function closeToolsMenu() {
-      var toolsRoot = document.querySelector('.esm-tools');
-      var toolsToggle = document.querySelector('[data-esm-tools-toggle]');
-      if (toolsRoot) toolsRoot.classList.remove('open');
-      if (toolsToggle) toolsToggle.setAttribute('aria-expanded', 'false');
-    }
-
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeToolsMenu();
       if (e.key === 'Escape' && searchPanel && !searchPanel.hidden) {
         searchPanel.hidden = true;
         var toggle = document.querySelector('[data-esm-search-toggle]');
@@ -811,22 +802,6 @@
     document.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
-
-      var toolsToggle = t.closest('[data-esm-tools-toggle]');
-      var toolsRoot = document.querySelector('.esm-tools');
-      var toolsPanel = document.querySelector('[data-esm-tools-controls]');
-      if (toolsToggle && toolsRoot) {
-        var toolsWillOpen = !toolsRoot.classList.contains('open');
-        closeToolsMenu();
-        if (toolsWillOpen) {
-          toolsRoot.classList.add('open');
-          toolsToggle.setAttribute('aria-expanded', 'true');
-        }
-        return;
-      }
-      if (toolsRoot && toolsRoot.classList.contains('open')) {
-        if (!toolsRoot.contains(t) || (toolsPanel && toolsPanel.contains(t) && !t.closest('[data-esm-lang-toggle]'))) closeToolsMenu();
-      }
 
       var searchToggle = t.closest('[data-esm-search-toggle]');
       if (searchToggle && searchPanel) {
@@ -860,8 +835,23 @@
 
       var mobileToggle = t.closest('[data-esm-mobile-toggle]');
       var mobileMenu = document.querySelector('[data-esm-mobile-menu]');
-      if (mobileToggle) { if (mobileMenu) mobileMenu.classList.toggle('open'); return; }
-      if (mobileMenu && !t.closest('[data-esm-mobile-menu]')) mobileMenu.classList.remove('open');
+      if (mobileToggle) {
+        if (mobileMenu) {
+          var menuWillOpen = !mobileMenu.classList.contains('open');
+          mobileMenu.classList.toggle('open', menuWillOpen);
+          mobileToggle.setAttribute('aria-expanded', menuWillOpen ? 'true' : 'false');
+        }
+        return;
+      }
+      if (mobileMenu && mobileMenu.contains(t) && t.closest('a')) {
+        mobileMenu.classList.remove('open');
+        var openMenuToggle = document.querySelector('[data-esm-mobile-toggle]');
+        if (openMenuToggle) openMenuToggle.setAttribute('aria-expanded', 'false');
+      } else if (mobileMenu && !t.closest('[data-esm-mobile-menu]')) {
+        mobileMenu.classList.remove('open');
+        var closedMenuToggle = document.querySelector('[data-esm-mobile-toggle]');
+        if (closedMenuToggle) closedMenuToggle.setAttribute('aria-expanded', 'false');
+      }
 
       var megaBtn = t.closest('[data-esm-mega-toggle]');
       if (megaBtn) {
