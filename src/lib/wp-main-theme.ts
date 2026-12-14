@@ -64,7 +64,7 @@ const ROOT_THEME_FILES = [
 function readThemeVersion(cwd: string): string {
   const version = readFileSync(path.join(cwd, "VERSION"), "utf8").trim();
   if (!/^\d+\.\d+\.\d+$/.test(version)) {
-    throw new Error("VERSION must contain a semantic version such as 2.2.3");
+    throw new Error("VERSION must contain a semantic version such as 2.2.4");
   }
   return version;
 }

@@ -19,7 +19,7 @@ if not files:
 
 version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 if not re.fullmatch(r"\d+\.\d+\.\d+", version):
-    raise SystemExit("VERSION must contain a semantic version such as 2.2.3")
+    raise SystemExit("VERSION must contain a semantic version such as 2.2.4")
 if "style.css" not in files:
     raise SystemExit("Theme source manifest must include style.css")
 

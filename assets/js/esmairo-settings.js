@@ -45,6 +45,8 @@
     searchHeader: { fa: 'جستجو', ar: 'بحث', en: 'Search' },
     menu: { fa: 'فهرست سایت', ar: 'قائمة الموقع', en: 'Site menu' },
     menuClose: { fa: 'بستن فهرست', ar: 'إغلاق القائمة', en: 'Close menu' },
+    pageProgress: { fa: 'پیشرفت پیمایش صفحه', ar: 'تقدم التمرير في الصفحة', en: 'Page scroll progress' },
+    scrollToTop: { fa: 'بازگشت به بالای صفحه', ar: 'العودة إلى أعلى الصفحة', en: 'Back to top' },
     toggleTheme: { fa: 'تغییر تم', ar: 'تبديل السمة', en: 'Toggle theme' },
     templates: { fa: 'قالب‌ها', ar: 'القوالب', en: 'Templates' },
     apps: { fa: 'برنامه‌ها', ar: 'التطبيقات', en: 'Apps' },
@@ -522,7 +524,7 @@
       + '<span class="esm-tpl-tag">' + escapeHtml(c ? tx(c.label) : tpl.category) + '</span>'
       + '</div>'
       + '<div><h3 style="margin:0;font-size:.98rem;font-weight:800"><a href="' + escapeHtml(productUrl) + '">' + escapeHtml(tplTitle(tpl)) + '</a></h3>'
-      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.3') + '</small>'
+      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.4') + '</small>'
       + '<p class="esm-muted" style="margin:.25rem 0 0;font-size:.8rem;line-height:1.6">' + escapeHtml(tx(tpl.desc)) + '</p></div>'
       + '<div class="esm-card-foot">'
       + '<span class="esm-price esm-accent esm-price-display">' + priceMarkup(tpl, pr) + '</span>'
@@ -787,10 +789,53 @@
     var megaCategories = document.getElementById('esm-mega-categories');
     var langMenu = document.getElementById('esm-lang-menu');
     var searchPanel = document.querySelector('[data-esm-search-panel]');
+    var scrollProgress = document.querySelector('[data-esm-scroll-progress]');
+    var scrollProgressFill = document.querySelector('[data-esm-scroll-progress-fill]');
+    var scrollTopButton = document.querySelector('[data-esm-scroll-top]');
+    var scrollTopRing = document.querySelector('[data-esm-scroll-top-ring]');
+    var scrollUpdateQueued = false;
+
+    function applyRandomScrollPalette() {
+      var root = document.documentElement;
+      var hue = Math.floor(Math.random() * 360);
+      var colors = [];
+      for (var i = 0; i < 5; i++) {
+        hue = (hue + 42 + Math.floor(Math.random() * 58)) % 360;
+        colors.push('hsl(' + hue + ' ' + (86 + Math.floor(Math.random() * 12)) + '% ' + (54 + Math.floor(Math.random() * 9)) + '%)');
+      }
+      var gradient = 'linear-gradient(100deg,' + colors.map(function (color, index) {
+        return color + ' ' + Math.round(index * 100 / (colors.length - 1)) + '%';
+      }).join(',') + ')';
+      root.style.setProperty('--esm-scroll-gradient', gradient);
+      root.style.setProperty('--esm-scroll-hue', String(hue));
+      root.style.setProperty('--esm-scrollbar-color', colors[Math.floor(colors.length / 2)]);
+    }
+
+    function updateScrollChrome() {
+      if (scrollUpdateQueued) return;
+      scrollUpdateQueued = true;
+      window.requestAnimationFrame(function () {
+        scrollUpdateQueued = false;
+        var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        var progress = maxScroll > 0 ? Math.max(0, Math.min(1, scrollTop / maxScroll)) : 0;
+        var percentage = Math.round(progress * 100);
+        if (scrollProgressFill) scrollProgressFill.style.width = percentage + '%';
+        if (scrollProgress) scrollProgress.setAttribute('aria-valuenow', String(percentage));
+        if (scrollTopRing) scrollTopRing.style.strokeDashoffset = String(150.8 * (1 - progress));
+        if (scrollTopButton) scrollTopButton.hidden = scrollTop < 280;
+      });
+    }
+
+    applyRandomScrollPalette();
+    window.addEventListener('scroll', updateScrollChrome, { passive: true });
+    window.addEventListener('resize', updateScrollChrome);
+    updateScrollChrome();
 
     function closeMegas() {
       if (megaProducts) megaProducts.classList.remove('open');
       if (megaCategories) megaCategories.classList.remove('open');
+      document.querySelectorAll('[data-esm-mega-toggle]').forEach(function (toggle) { toggle.setAttribute('aria-expanded', 'false'); });
       var installMenu = document.querySelector('[data-esm-install-menu]');
       if (installMenu) installMenu.hidden = true;
       var installToggle = document.querySelector('[data-esm-install-toggle]');
@@ -827,6 +872,7 @@
         var installToggle = document.querySelector('[data-esm-install-toggle]');
         if (installToggle) { installToggle.setAttribute('aria-expanded', 'false'); installToggle.focus(); }
       }
+      closeMegas();
       var mobileMenu = document.querySelector('[data-esm-mobile-menu]');
       if (mobileMenu && mobileMenu.classList.contains('open')) closeMobileMenu(true);
     });
@@ -834,6 +880,13 @@
     document.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
+
+      var scrollTopTrigger = t.closest('[data-esm-scroll-top]');
+      if (scrollTopTrigger) {
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+        return;
+      }
 
       var searchToggle = t.closest('[data-esm-search-toggle]');
       if (searchToggle && searchPanel) {
@@ -907,6 +960,7 @@
         closeMegas();
         if (willOpen && target) {
           target.classList.add('open');
+          megaBtn.setAttribute('aria-expanded', 'true');
           setActiveHeaderTab(which);
         }
         return;

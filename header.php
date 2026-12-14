@@ -68,12 +68,12 @@ $account_url = is_user_logged_in()
 
       <nav class="esm-nav" aria-label="Main">
           <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="esm-nav-btn <?php echo 'home' === $active_tab ? 'active' : ''; ?>" data-esm-tab="home" data-i18n="navHome">خانه</a>
-          <button type="button" class="esm-nav-btn <?php echo 'products' === $active_tab ? 'active' : ''; ?>" data-esm-tab="products" data-esm-mega-toggle="products"><span data-i18n="navProducts">محصولات</span> ▾</button>
+          <button type="button" class="esm-nav-btn <?php echo 'products' === $active_tab ? 'active' : ''; ?>" data-esm-tab="products" data-esm-mega-toggle="products" aria-expanded="false" aria-controls="esm-mega-products"><span data-i18n="navProducts">محصولات</span><span class="esm-dropdown-indicator" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></span></button>
           <?php if ( ! empty( $catalog['categories'] ) ) : ?>
-            <button type="button" class="esm-nav-btn <?php echo 'categories' === $active_tab ? 'active' : ''; ?>" data-esm-tab="categories" data-esm-mega-toggle="categories"><span data-i18n="navCategories">دسته‌بندی</span> ▾</button>
+            <button type="button" class="esm-nav-btn <?php echo 'categories' === $active_tab ? 'active' : ''; ?>" data-esm-tab="categories" data-esm-mega-toggle="categories" aria-expanded="false" aria-controls="esm-mega-categories"><span data-i18n="navCategories">دسته‌بندی</span><span class="esm-dropdown-indicator" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></span></button>
           <?php endif; ?>
           <div class="esm-nav-install">
-            <button type="button" class="esm-nav-btn <?php echo 'install' === $active_tab ? 'active' : ''; ?>" data-esm-install-toggle aria-expanded="false" aria-haspopup="true" aria-controls="esm-header-install-menu"><span data-i18n="navInstall">آموزش نصب</span><span aria-hidden="true">⌄</span></button>
+            <button type="button" class="esm-nav-btn <?php echo 'install' === $active_tab ? 'active' : ''; ?>" data-esm-install-toggle aria-expanded="false" aria-haspopup="true" aria-controls="esm-header-install-menu"><span data-i18n="navInstall">آموزش نصب</span><span class="esm-dropdown-indicator" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></span></button>
             <div id="esm-header-install-menu" class="esm-nav-install-menu esm-glass-strong" data-esm-install-menu hidden>
               <a href="<?php echo esc_url( $install_windows_url ); ?>" data-i18n="installWindowsTitle">Windows</a>
               <a href="<?php echo esc_url( $install_android_url ); ?>" data-i18n="installAndroidTitle">Android</a>
@@ -117,6 +117,9 @@ $account_url = is_user_logged_in()
       </div>
     </div>
   </div>
+  <div class="esm-scroll-progress" data-esm-scroll-progress role="progressbar" aria-label="پیشرفت پیمایش صفحه" data-i18n-aria-label="pageProgress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <span class="esm-scroll-progress-fill" data-esm-scroll-progress-fill></span>
+  </div>
 
   <button type="button" class="esm-mobile-menu-backdrop" data-esm-mobile-backdrop aria-label="بستن فهرست" data-i18n-aria-label="menuClose" tabindex="-1"></button>
   <nav id="esm-mobile-menu" class="esm-mobile-menu" data-esm-mobile-menu aria-label="فهرست سایت">
@@ -128,7 +131,7 @@ $account_url = is_user_logged_in()
 
     <div class="esm-mobile-menu-group">
       <button type="button" class="esm-mobile-menu-trigger" data-esm-mobile-submenu-toggle="products" aria-expanded="false" aria-controls="esm-mobile-products-menu">
-        <span data-i18n="navProducts">محصولات</span><span class="esm-mobile-chevron" aria-hidden="true">⌄</span>
+        <span data-i18n="navProducts">محصولات</span><span class="esm-mobile-chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></span>
       </button>
       <div id="esm-mobile-products-menu" class="esm-mobile-submenu" data-esm-mobile-submenu="products" hidden>
         <a href="<?php echo esc_url( $tpl_url ); ?>" data-i18n="productsWordpress">قالب‌های وردپرس</a>
@@ -139,7 +142,7 @@ $account_url = is_user_logged_in()
 
     <div class="esm-mobile-menu-group">
       <button type="button" class="esm-mobile-menu-trigger" data-esm-mobile-submenu-toggle="install" aria-expanded="false" aria-controls="esm-mobile-install-menu">
-        <span data-i18n="navInstall">آموزش نصب</span><span class="esm-mobile-chevron" aria-hidden="true">⌄</span>
+        <span data-i18n="navInstall">آموزش نصب</span><span class="esm-mobile-chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></span>
       </button>
       <div id="esm-mobile-install-menu" class="esm-mobile-submenu" data-esm-mobile-submenu="install" hidden>
         <a href="<?php echo esc_url( $install_windows_url ); ?>" data-i18n="installWindowsTitle">Windows</a>
@@ -161,7 +164,11 @@ $account_url = is_user_logged_in()
   <div id="esm-mega-products" class="esm-glass-strong esm-mega" data-esm-mega-box>
     <div class="esm-grid-3">
       <a href="<?php echo esc_url( $tpl_url ); ?>" class="esm-surface esm-card">
-        <strong data-i18n="productsWordpress">قالب‌های وردپرس</strong>
+        <strong
+          data-i18n-fa="<?php echo esc_attr( 'قالب‌های WordPress (' . $tpl_count . ')' ); ?>"
+          data-i18n-ar="<?php echo esc_attr( 'قوالب WordPress (' . $tpl_count . ')' ); ?>"
+          data-i18n-en="<?php echo esc_attr( 'WordPress Themes (' . $tpl_count . ')' ); ?>"
+        >قالب‌های WordPress (<?php echo esc_html( (string) $tpl_count ); ?>)</strong>
         <span class="esm-muted" style="font-size:.8rem" data-i18n="megaTplDesc">مشاهده، پیش‌نمایش و دانلود قالب‌های آماده برای هر کسب‌وکار.</span>
       </a>
       <a href="<?php echo esc_url( $windows_apps_url ); ?>" class="esm-surface esm-card">
@@ -202,4 +209,11 @@ $account_url = is_user_logged_in()
     </div>
   </div>
 </header>
+<button type="button" class="esm-scroll-top" data-esm-scroll-top aria-label="بازگشت به بالای صفحه" data-i18n-aria-label="scrollToTop" data-i18n-title="scrollToTop" title="بازگشت به بالا" hidden>
+  <svg viewBox="0 0 56 56" aria-hidden="true">
+    <circle class="esm-scroll-top-ring-track" cx="28" cy="28" r="24"/>
+    <circle class="esm-scroll-top-ring-progress" data-esm-scroll-top-ring cx="28" cy="28" r="24"/>
+    <path class="esm-scroll-top-arrow" d="M28 38V18m0 0-8 8m8-8 8 8"/>
+  </svg>
+</button>
 <?php endif; ?>
