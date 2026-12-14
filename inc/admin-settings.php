@@ -24,6 +24,14 @@ add_action( 'admin_menu', function () {
     );
     add_submenu_page(
         'esmairo-settings',
+        'داشبورد ESMAIRO',
+        'داشبورد اختصاصی',
+        'manage_options',
+        'esmairo-dashboard',
+        'esmairo_render_dashboard_page'
+    );
+    add_submenu_page(
+        'esmairo-settings',
         'استوری‌های ESMAIRO',
         'مدیریت استوری‌ها',
         'manage_options',
@@ -370,14 +378,27 @@ add_action( 'init', function () {
         wp_schedule_event( time() + HOUR_IN_SECONDS, 'hourly', 'esmairo_purge_expired_stories' );
     }
     // One-time sample for first-time setup; deleting it never causes it to reappear.
+    $stories = get_option( 'esmairo_stories_v1', array() );
+    // Keep the one-time sample wording consistent on sites updated from the earlier preview build.
+    if ( is_array( $stories ) ) {
+        $migrated = false;
+        foreach ( $stories as &$existing_story ) {
+            if ( empty( $existing_story['attachment_id'] ) && 'به فروشگاه ما خوش آمدید' === ( $existing_story['title'] ?? '' ) ) {
+                $existing_story['title'] = 'خوش آمدید به فروشگاه ما';
+                $existing_story['caption'] = 'از حضور شما در فروشگاه ESMAIRO خوشحالیم؛ استوری‌های ما را ببینید و با قالب‌ها و برنامه‌های کاربردی آشنا شوید.';
+                $migrated = true;
+            }
+        }
+        unset( $existing_story );
+        if ( $migrated ) update_option( 'esmairo_stories_v1', $stories, false );
+    }
     if ( false === get_option( 'esmairo_story_demo_seeded_v1', false ) ) {
-        $stories = get_option( 'esmairo_stories_v1', array() );
         if ( empty( $stories ) ) {
             $now = time();
             $stories[] = array(
                 'id' => wp_generate_uuid4(),
-                'title' => 'به فروشگاه ما خوش آمدید',
-                'caption' => 'از حضور شما در ESMAIRO خوشحالیم؛ قالب‌ها و اپلیکیشن‌های کاربردی ما را ببینید.',
+                'title' => 'خوش آمدید به فروشگاه ما',
+                'caption' => 'از حضور شما در فروشگاه ESMAIRO خوشحالیم؛ استوری‌های ما را ببینید و با قالب‌ها و برنامه‌های کاربردی آشنا شوید.',
                 'attachment_id' => 0,
                 'media_type' => 'text',
                 'background' => 'sunset',
@@ -543,4 +564,59 @@ add_action( 'rest_api_init', function () {
         },
         'permission_callback' => '__return_true',
     ) );
+} );
+
+/** Replace the plain first-visit WordPress dashboard with the ESMAIRO control room. */
+function esmairo_render_dashboard_page() {
+    if ( ! current_user_can( 'manage_options' ) ) return;
+    if ( function_exists( 'esmairo_purge_expired_stories' ) ) esmairo_purge_expired_stories();
+    $stories = get_option( 'esmairo_stories_v1', array() );
+    $stories = is_array( $stories ) ? $stories : array();
+    $catalog = esmairo_get_catalog();
+    $email_log = get_option( 'esmairo_email_log', array() );
+    $latest_story = $stories ? $stories[0] : null;
+    ?>
+    <div class="wrap esmairo-dashboard" dir="rtl">
+      <section class="esmairo-dashboard-hero">
+        <div class="esmairo-dashboard-brand"><span class="esmairo-dashboard-mark">E</span><div><span class="esmairo-dashboard-eyebrow">ESMAIRO · CONTROL ROOM</span><h1>مرکز فرمان اختصاصی شما</h1><p>مدیریت ساده و یکپارچهٔ فروشگاه، محتوا و استوری‌های ESMAIRO.</p></div></div>
+        <a class="esmairo-dashboard-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=esmairo-stories' ) ); ?>"><span class="dashicons dashicons-format-image"></span> انتشار استوری تازه</a>
+      </section>
+      <section class="esmairo-dashboard-stats">
+        <a class="esmairo-dashboard-stat stat-stories" href="<?php echo esc_url( admin_url( 'admin.php?page=esmairo-stories' ) ); ?>"><span class="dashicons dashicons-format-gallery"></span><span><small>استوری‌های فعال</small><strong><?php echo esc_html( (string) count( $stories ) ); ?></strong></span><i>مدیریت استوری ←</i></a>
+        <a class="esmairo-dashboard-stat stat-products" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_template' ) ); ?>"><span class="dashicons dashicons-layout"></span><span><small>قالب‌های فروشگاه</small><strong><?php echo esc_html( (string) count( $catalog['templates'] ?? array() ) ); ?></strong></span><i>مدیریت قالب‌ها ←</i></a>
+        <a class="esmairo-dashboard-stat stat-messages" href="<?php echo esc_url( admin_url( 'admin.php?page=esmairo-settings&tab=emails' ) ); ?>"><span class="dashicons dashicons-email-alt"></span><span><small>درخواست‌های ثبت‌شده</small><strong><?php echo esc_html( (string) ( is_array( $email_log ) ? count( $email_log ) : 0 ) ); ?></strong></span><i>مشاهده پیام‌ها ←</i></a>
+      </section>
+      <div class="esmairo-dashboard-columns">
+        <section class="esmairo-dashboard-card esmairo-dashboard-welcome">
+          <div class="esmairo-dashboard-card-heading"><div><span class="esmairo-dashboard-eyebrow">در یک نگاه</span><h2>وضعیت صفحهٔ اصلی</h2></div><span class="esmairo-dashboard-live"><i></i> آنلاین</span></div>
+          <?php if ( $latest_story ) : ?>
+            <div class="esmairo-dashboard-story"><span class="esmairo-dashboard-story-ring"><span>E</span></span><div><strong><?php echo esc_html( $latest_story['title'] ?? '' ); ?></strong><p><?php echo esc_html( $latest_story['caption'] ?? '' ); ?></p><small>این استوری پس از ۲۴ ساعت خودکار حذف می‌شود.</small></div></div>
+          <?php else : ?>
+            <div class="esmairo-dashboard-empty"><span class="dashicons dashicons-format-image"></span><p>استوری فعالی وجود ندارد؛ بخش استوری در صفحهٔ خانه مخفی است.</p><a href="<?php echo esc_url( admin_url( 'admin.php?page=esmairo-stories' ) ); ?>">افزودن اولین استوری</a></div>
+          <?php endif; ?>
+        </section>
+        <section class="esmairo-dashboard-card">
+          <div class="esmairo-dashboard-card-heading"><div><span class="esmairo-dashboard-eyebrow">دسترسی سریع</span><h2>ابزارهای مدیریت</h2></div></div>
+          <div class="esmairo-dashboard-links">
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=esmairo-stories' ) ); ?>"><span class="dashicons dashicons-format-image"></span><span><strong>استوری‌ها</strong><small>انتشار، زمان‌بندی و حذف</small></span><b>←</b></a>
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=esmairo-settings' ) ); ?>"><span class="dashicons dashicons-money-alt"></span><span><strong>قیمت و تخفیف</strong><small>قیمت‌گذاری مستقل فروشگاه</small></span><b>←</b></a>
+            <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_app' ) ); ?>"><span class="dashicons dashicons-smartphone"></span><span><strong>برنامه‌ها</strong><small>مدیریت برنامه‌ها و فایل‌ها</small></span><b>←</b></a>
+            <a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener"><span class="dashicons dashicons-external"></span><span><strong>مشاهدهٔ سایت</strong><small>بازکردن سایت در زبانهٔ تازه</small></span><b>←</b></a>
+          </div>
+        </section>
+      </div>
+      <p class="esmairo-dashboard-footer">طراحی و مدیریت با <strong>ESMAIRO</strong> <span>·</span> نسخهٔ پوسته <?php echo esc_html( defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.1' ); ?></p>
+    </div>
+    <?php
+}
+
+add_action( 'wp_dashboard_setup', function () {
+    if ( ! current_user_can( 'manage_options' ) ) return;
+    remove_meta_box( 'dashboard_primary', 'dashboard', 'side' );
+    remove_meta_box( 'dashboard_quick_press', 'dashboard', 'side' );
+    remove_meta_box( 'dashboard_activity', 'dashboard', 'normal' );
+    remove_meta_box( 'dashboard_right_now', 'dashboard', 'normal' );
+    wp_add_dashboard_widget( 'esmairo_dashboard_shortcuts', 'ESMAIRO · دسترسی سریع', function () {
+        echo '<div class="esmairo-wp-dashboard-widget"><p>پنل یکپارچهٔ مدیریت فروشگاه و محتوای ESMAIRO</p><a href="' . esc_url( admin_url( 'admin.php?page=esmairo-dashboard' ) ) . '">ورود به مرکز فرمان ESMAIRO</a><a href="' . esc_url( admin_url( 'admin.php?page=esmairo-stories' ) ) . '">مدیریت استوری‌ها</a></div>';
+    } );
 } );

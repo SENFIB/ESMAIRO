@@ -158,7 +158,7 @@ add_filter( 'login_headertext', function () { return 'ESMAIRO'; } );
 add_filter( 'login_body_class', function ( $classes ) { $classes[] = 'esmairo-login-screen'; return $classes; } );
 add_filter( 'login_redirect', function ( $redirect_to, $requested_redirect_to, $user ) {
     if ( $user instanceof WP_User && user_can( $user, 'manage_options' ) ) {
-        return admin_url( 'admin.php?page=esmairo-settings' );
+        return admin_url( 'admin.php?page=esmairo-dashboard' );
     }
     return $redirect_to ?: home_url( '/' );
 }, 10, 3 );

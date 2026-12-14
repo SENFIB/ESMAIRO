@@ -5,8 +5,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
+  ChevronLeft,
   Download,
   Globe,
+  Languages,
   Ellipsis,
   LayoutGrid,
   LayoutTemplate,
@@ -187,42 +189,44 @@ function CategoriesMega({ onPick }: { onPick: () => void }) {
   );
 }
 
-function LanguageMenu({ onPick }: { onPick?: () => void }) {
-  const { lang, setSettings } = useApp();
+function SitePreferencesPanel({ onClose }: { onClose?: () => void }) {
+  const { t, tx, lang, setSettings, isDark, setSettingsOpen } = useApp();
   return (
-    <div className="glass-strong absolute end-0 top-full z-50 mt-2 w-44 p-1.5" role="menu" aria-label="Language">
-      {LANGS.map((l) => (
-        <button
-          key={l}
-          role="menuitemradio"
-          aria-checked={lang === l}
-          onClick={() => {
-            setSettings({ lang: l });
-            onPick?.();
-          }}
-          className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
-            lang === l ? "bg-[hsl(var(--hue)_95%_60%/0.18)] accent-text" : "hover:bg-[hsl(var(--hue)_95%_60%/0.1)]"
-          }`}
-        >
-          <span>{LANG_META[l].label}</span>
-          {lang === l && <span className="h-2 w-2 rounded-full bg-[hsl(var(--hue)_95%_50%)]" />}
-        </button>
-      ))}
+    <div className="site-preferences-panel" dir={lang === "en" ? "ltr" : "rtl"}>
+      <div className="site-preferences-section">
+        <div className="site-preferences-heading"><Globe className="h-4 w-4 accent-text" /><span>{t("language")}</span></div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {LANGS.map((language) => (
+            <button type="button" key={language} aria-pressed={lang === language} onClick={() => { setSettings({ lang: language }); onClose?.(); }} className={`site-preferences-language ${lang === language ? "is-active" : ""}`}>
+              {LANG_META[language].label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <button type="button" className="site-preferences-action" onClick={() => setSettings({ theme: isDark ? "light" : "dark" })}>
+        {isDark ? <Sun className="h-4 w-4 accent-text" /> : <Moon className="h-4 w-4 accent-text" />}
+        <span>{isDark ? tx({ fa: "حالت روشن", ar: "الوضع الفاتح", en: "Light mode" }) : tx({ fa: "حالت تیره", ar: "الوضع الداكن", en: "Dark mode" })}</span>
+        <span className={`site-preferences-switch ${isDark ? "is-on" : ""}`} aria-hidden="true"><i /></span>
+      </button>
+      <button type="button" className="site-preferences-action" onClick={() => { setSettingsOpen(true); onClose?.(); }}>
+        <Settings2 className="h-4 w-4 accent-text" /><span>{tx({ fa: "تنظیمات کامل ظاهر سایت", ar: "إعدادات مظهر الموقع", en: "Full appearance settings" })}</span><ChevronLeft className="ms-auto h-4 w-4 text-muted" />
+      </button>
     </div>
   );
 }
 
 export function SiteHeader() {
-  const { t, tx, lang, setSettings, isDark, cart, setCartOpen, setSettingsOpen, mobileOpen, setMobileOpen } = useApp();
+  const { t, tx, lang, cart, setCartOpen, setSettingsOpen, mobileOpen, setMobileOpen } = useApp();
   const pathname = usePathname();
   const [hasCatQuery, setHasCatQuery] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [mega, setMega] = useState<"products" | "categories" | "more" | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileActionsOpen, setMobileActionsOpen] = useState(false);
+  const [mobilePreferencesOpen, setMobilePreferencesOpen] = useState(false);
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const [langOpen, setLangOpen] = useState(false);
-  const langRef = useRef<HTMLDivElement>(null);
+  const preferencesRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -233,7 +237,9 @@ export function SiteHeader() {
 
   useEffect(() => {
     const closeMenus = window.setTimeout(() => {
-      setLangOpen(false);
+      setPreferencesOpen(false);
+      setMobilePreferencesOpen(false);
+      setMobileActionsOpen(false);
       setMega(null);
       setSearchOpen(false);
       setMobileOpen(false);
@@ -250,9 +256,17 @@ export function SiteHeader() {
     if (!mobileActionsOpen) return;
     const onDown = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
-      if (!target.closest("[data-mobile-actions]")) setMobileActionsOpen(false);
+      if (!target.closest("[data-mobile-actions]")) {
+        setMobileActionsOpen(false);
+        setMobilePreferencesOpen(false);
+      }
     };
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileActionsOpen(false); };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileActionsOpen(false);
+        setMobilePreferencesOpen(false);
+      }
+    };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -296,13 +310,18 @@ export function SiteHeader() {
   }, [mega]);
 
   useEffect(() => {
-    if (!langOpen) return;
+    if (!preferencesOpen) return;
     const onDown = (e: MouseEvent) => {
-      if (langRef.current && !langRef.current.contains(e.target as Node)) setLangOpen(false);
+      if (preferencesRef.current && !preferencesRef.current.contains(e.target as Node)) setPreferencesOpen(false);
     };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setPreferencesOpen(false); };
     document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [langOpen]);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [preferencesOpen]);
 
   // Strictly ONE tab receives the active highlight at any moment.
   const activeTab: TabKey | null = (() => {
@@ -373,17 +392,14 @@ export function SiteHeader() {
 
         <div className="site-header-actions flex shrink-0 items-center gap-1 sm:gap-2">
           <div className="hidden items-center gap-1 sm:flex sm:gap-2">
-            <div className="relative" ref={langRef}>
-              <button className="site-header-action btn-icon" onClick={() => setLangOpen((v) => !v)} aria-label={t("language")} aria-expanded={langOpen} aria-haspopup="menu" title={t("language")}>
-                <Globe className="h-[1.1rem] w-[1.1rem]" />
+            <div className="relative" ref={preferencesRef}>
+              <button className="site-header-action btn-icon" onClick={() => setPreferencesOpen((open) => !open)} aria-label={tx({ fa: "زبان و ظاهر سایت", ar: "لغة ومظهر الموقع", en: "Language and appearance" })} aria-expanded={preferencesOpen} aria-haspopup="true" aria-controls="site-preferences-content" title={tx({ fa: "زبان و ظاهر", ar: "اللغة والمظهر", en: "Language & appearance" })}>
+                <Languages className="h-[1.1rem] w-[1.1rem]" />
               </button>
-              {langOpen && <LanguageMenu onPick={() => setLangOpen(false)} />}
+              {preferencesOpen && <div id="site-preferences-content" className="site-preferences-popover glass-strong absolute end-0 top-full z-50 mt-2"><SitePreferencesPanel onClose={() => setPreferencesOpen(false)} /></div>}
             </div>
             <button type="button" className={`site-header-action btn-icon ${searchOpen ? "accent-text" : ""}`} data-header-search onClick={() => { setMega(null); setSearchOpen((open) => !open); }} aria-label={tx({ fa: "جستجو", ar: "بحث", en: "Search" })} aria-expanded={searchOpen} aria-controls="site-header-search" title={tx({ fa: "جستجو", ar: "بحث", en: "Search" })}>
               <Search className="h-[1.1rem] w-[1.1rem]" />
-            </button>
-            <button className="site-header-action btn-icon" onClick={() => setSettings({ theme: isDark ? "light" : "dark" })} aria-label={t("theme")} title={t("theme")}>
-              {isDark ? <Sun className="h-[1.1rem] w-[1.1rem]" /> : <Moon className="h-[1.1rem] w-[1.1rem]" />}
             </button>
             <Link href="/account" className="site-header-action btn-icon" aria-label={t("account")} title={t("account")}>
               <User className="h-[1.1rem] w-[1.1rem]" />
@@ -410,18 +426,10 @@ export function SiteHeader() {
                 <Link href="/account" className="mobile-header-menu-item" onClick={() => setMobileActionsOpen(false)}>
                   <User className="h-4 w-4 accent-text" /><span>{t("account")}</span>
                 </Link>
-                <button type="button" className="mobile-header-menu-item" onClick={() => { setSettings({ theme: isDark ? "light" : "dark" }); setMobileActionsOpen(false); }}>
-                  {isDark ? <Sun className="h-4 w-4 accent-text" /> : <Moon className="h-4 w-4 accent-text" />}<span>{isDark ? tx({ fa: "پوسته روشن", ar: "المظهر الفاتح", en: "Light appearance" }) : tx({ fa: "پوسته تاریک", ar: "المظهر الداكن", en: "Dark appearance" })}</span>
+                <button type="button" className="mobile-header-menu-item" aria-expanded={mobilePreferencesOpen} onClick={() => setMobilePreferencesOpen((open) => !open)}>
+                  <Languages className="h-4 w-4 accent-text" /><span>{tx({ fa: "زبان و ظاهر سایت", ar: "لغة ومظهر الموقع", en: "Language & appearance" })}</span><ChevronDown className={`ms-auto h-4 w-4 transition ${mobilePreferencesOpen ? "rotate-180" : ""}`} />
                 </button>
-                <div className="mobile-header-languages">
-                  <span className="text-xs font-bold text-muted">{t("language")}</span>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {LANGS.map((language) => <button type="button" key={language} aria-pressed={lang === language} onClick={() => { setSettings({ lang: language }); setMobileActionsOpen(false); }} className={`rounded-lg border line px-1.5 py-2 text-[.68rem] font-semibold ${lang === language ? "accent-text bg-[hsl(var(--hue)_90%_55%/0.12)]" : ""}`}>{LANG_META[language].label}</button>)}
-                  </div>
-                </div>
-                <button type="button" className="mobile-header-menu-item" onClick={() => { setSettingsOpen(true); setMobileActionsOpen(false); }}>
-                  <Settings2 className="h-4 w-4 accent-text" /><span>{t("settings")}</span>
-                </button>
+                {mobilePreferencesOpen && <div className="mobile-preferences-panel"><SitePreferencesPanel onClose={() => { setMobilePreferencesOpen(false); setMobileActionsOpen(false); }} /></div>}
               </div>
             )}
           </div>
