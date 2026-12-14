@@ -147,8 +147,9 @@ function esmairo_render_admin_page() {
       <?php endif; ?>
 
       <p style="display:flex;gap:8px;flex-wrap:wrap">
-        <a class="button button-primary" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_template' ) ); ?>">مدیریت قالب‌ها</a>
-        <a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_app' ) ); ?>">مدیریت برنامه‌ها و بارگذاری فایل نصب</a>
+        <a class="button button-primary" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_template' ) ); ?>">مدیریت قالب‌های WordPress</a>
+        <a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_app&esmairo_platform=windows' ) ); ?>">مدیریت برنامه‌های Windows</a>
+        <a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_app&esmairo_platform=android' ) ); ?>">مدیریت برنامه‌های Android</a>
         <a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_script' ) ); ?>">مدیریت اسکریپت‌ها و کدها</a>
         <a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_plugin' ) ); ?>">مدیریت افزونه‌های WordPress</a>
       </p>
@@ -600,12 +601,14 @@ function esmairo_render_dashboard_page() {
           <div class="esmairo-dashboard-links">
             <a href="<?php echo esc_url( admin_url( 'admin.php?page=esmairo-stories' ) ); ?>"><span class="dashicons dashicons-format-image"></span><span><strong>استوری‌ها</strong><small>انتشار، زمان‌بندی و حذف</small></span><b>←</b></a>
             <a href="<?php echo esc_url( admin_url( 'admin.php?page=esmairo-settings' ) ); ?>"><span class="dashicons dashicons-money-alt"></span><span><strong>قیمت و تخفیف</strong><small>قیمت‌گذاری مستقل فروشگاه</small></span><b>←</b></a>
-            <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_app' ) ); ?>"><span class="dashicons dashicons-smartphone"></span><span><strong>برنامه‌ها</strong><small>مدیریت برنامه‌ها و فایل‌ها</small></span><b>←</b></a>
+            <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_template' ) ); ?>"><span class="dashicons dashicons-layout"></span><span><strong>قالب‌های WordPress</strong><small>مدیریت و بارگذاری قالب‌ها</small></span><b>←</b></a>
+            <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_app&esmairo_platform=windows' ) ); ?>"><span class="dashicons dashicons-desktop"></span><span><strong>برنامه‌های Windows</strong><small>فهرست و فایل نصب مستقل</small></span><b>←</b></a>
+            <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_app&esmairo_platform=android' ) ); ?>"><span class="dashicons dashicons-smartphone"></span><span><strong>برنامه‌های Android</strong><small>فهرست و فایل APK مستقل</small></span><b>←</b></a>
             <a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener"><span class="dashicons dashicons-external"></span><span><strong>مشاهدهٔ سایت</strong><small>بازکردن سایت در زبانهٔ تازه</small></span><b>←</b></a>
           </div>
         </section>
       </div>
-      <p class="esmairo-dashboard-footer">طراحی و مدیریت با <strong>ESMAIRO</strong> <span>·</span> نسخهٔ پوسته <?php echo esc_html( defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.2' ); ?></p>
+      <p class="esmairo-dashboard-footer">طراحی و مدیریت با <strong>ESMAIRO</strong> <span>·</span> نسخهٔ پوسته <?php echo esc_html( defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.3' ); ?></p>
     </div>
     <?php
 }

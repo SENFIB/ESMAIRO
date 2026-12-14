@@ -11,15 +11,16 @@ if ( 'templates' === $cur_page && '' !== $cur_cat ) {
     $active_tab = $cur_page;
 }
 $tpl_url     = add_query_arg( array( 'esmairo_page' => 'templates' ), home_url( '/' ) );
-$apps_url    = add_query_arg( array( 'esmairo_page' => 'apps' ), home_url( '/' ) );
-$install_url = add_query_arg( array( 'esmairo_page' => 'install' ), home_url( '/' ) );
+$windows_apps_url = add_query_arg( array( 'esmairo_page' => 'apps', 'platform' => 'windows' ), home_url( '/' ) );
+$android_apps_url = add_query_arg( array( 'esmairo_page' => 'apps', 'platform' => 'android' ), home_url( '/' ) );
 $install_wordpress_url = add_query_arg( array( 'esmairo_page' => 'install', 'guide' => 'wordpress' ), home_url( '/' ) );
 $install_windows_url   = add_query_arg( array( 'esmairo_page' => 'install', 'guide' => 'windows' ), home_url( '/' ) );
 $install_android_url   = add_query_arg( array( 'esmairo_page' => 'install', 'guide' => 'android' ), home_url( '/' ) );
 $contact_url = add_query_arg( array( 'esmairo_page' => 'contact' ), home_url( '/' ) );
 $about_url   = add_query_arg( array( 'esmairo_page' => 'about' ), home_url( '/' ) );
 $tpl_count   = count( $catalog['templates'] );
-$apps_count  = count( $catalog['apps'] );
+$windows_apps_count = count( array_filter( $catalog['apps'], function ( $app ) { return ! empty( $app['windows'] ); } ) );
+$android_apps_count = count( array_filter( $catalog['apps'], function ( $app ) { return ! empty( $app['android'] ); } ) );
 $account_url = is_user_logged_in()
     ? ( function_exists( 'wc_get_page_permalink' ) && wc_get_page_permalink( 'myaccount' ) ? wc_get_page_permalink( 'myaccount' ) : admin_url( 'profile.php' ) )
     : wp_login_url( home_url( '/' ) );
@@ -66,27 +67,22 @@ $account_url = is_user_logged_in()
       </a>
 
       <nav class="esm-nav" aria-label="Main">
-        <?php if ( has_nav_menu( 'primary' ) ) : ?>
-          <?php wp_nav_menu( array( 'theme_location' => 'primary', 'container' => false, 'menu_class' => 'esm-wp-menu', 'fallback_cb' => false ) ); ?>
-        <?php else : ?>
           <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="esm-nav-btn <?php echo 'home' === $active_tab ? 'active' : ''; ?>" data-esm-tab="home" data-i18n="navHome">خانه</a>
           <button type="button" class="esm-nav-btn <?php echo 'products' === $active_tab ? 'active' : ''; ?>" data-esm-tab="products" data-esm-mega-toggle="products"><span data-i18n="navProducts">محصولات</span> ▾</button>
           <?php if ( ! empty( $catalog['categories'] ) ) : ?>
             <button type="button" class="esm-nav-btn <?php echo 'categories' === $active_tab ? 'active' : ''; ?>" data-esm-tab="categories" data-esm-mega-toggle="categories"><span data-i18n="navCategories">دسته‌بندی</span> ▾</button>
           <?php endif; ?>
-          <a href="<?php echo esc_url( $contact_url ); ?>" class="esm-nav-btn <?php echo 'contact' === $active_tab ? 'active' : ''; ?>" data-esm-tab="contact" data-i18n="navContact">تماس با ما</a>
-          <a href="<?php echo esc_url( $about_url ); ?>" class="esm-nav-btn <?php echo 'about' === $active_tab ? 'active' : ''; ?>" data-i18n="navAbout">درباره ما</a>
-          <div class="esm-nav-more">
-            <button type="button" class="esm-nav-btn" data-esm-more-toggle aria-expanded="false" aria-haspopup="true"><span data-i18n="moreMenu">بیشتر</span><span aria-hidden="true">⌄</span></button>
-            <div class="esm-nav-more-menu esm-glass-strong" data-esm-more-menu hidden>
-              <a href="<?php echo esc_url( $install_url ); ?>" data-esm-tab="install" data-i18n="navInstall">آموزش نصب</a>
-              <?php if ( current_user_can( 'manage_options' ) ) : ?>
-                <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_template' ) ); ?>" class="esm-accent">مدیریت محصولات</a>
-              <?php endif; ?>
+          <div class="esm-nav-install">
+            <button type="button" class="esm-nav-btn <?php echo 'install' === $active_tab ? 'active' : ''; ?>" data-esm-install-toggle aria-expanded="false" aria-haspopup="true" aria-controls="esm-header-install-menu"><span data-i18n="navInstall">آموزش نصب</span><span aria-hidden="true">⌄</span></button>
+            <div id="esm-header-install-menu" class="esm-nav-install-menu esm-glass-strong" data-esm-install-menu hidden>
+              <a href="<?php echo esc_url( $install_windows_url ); ?>" data-i18n="installWindowsTitle">Windows</a>
+              <a href="<?php echo esc_url( $install_android_url ); ?>" data-i18n="installAndroidTitle">Android</a>
+              <a href="<?php echo esc_url( $install_wordpress_url ); ?>" data-i18n="installWpTitle">WordPress</a>
             </div>
           </div>
+          <a href="<?php echo esc_url( $about_url ); ?>" class="esm-nav-btn <?php echo 'about' === $active_tab ? 'active' : ''; ?>" data-i18n="navAbout">درباره ما</a>
+          <a href="<?php echo esc_url( $contact_url ); ?>" class="esm-nav-btn <?php echo 'contact' === $active_tab ? 'active' : ''; ?>" data-esm-tab="contact" data-i18n="navContact">تماس با ما</a>
 
-        <?php endif; ?>
       </nav>
     </div>
 
@@ -135,8 +131,9 @@ $account_url = is_user_logged_in()
         <span data-i18n="navProducts">محصولات</span><span class="esm-mobile-chevron" aria-hidden="true">⌄</span>
       </button>
       <div id="esm-mobile-products-menu" class="esm-mobile-submenu" data-esm-mobile-submenu="products" hidden>
-        <a href="<?php echo esc_url( $tpl_url ); ?>" data-i18n="templates">قالب‌ها</a>
-        <?php if ( $apps_count ) : ?><a href="<?php echo esc_url( $apps_url ); ?>" data-i18n="apps">برنامه‌ها</a><?php endif; ?>
+        <a href="<?php echo esc_url( $tpl_url ); ?>" data-i18n="productsWordpress">قالب‌های وردپرس</a>
+        <a href="<?php echo esc_url( $windows_apps_url ); ?>" data-i18n="appsWindows">برنامه Windows</a>
+        <a href="<?php echo esc_url( $android_apps_url ); ?>" data-i18n="appsAndroid">برنامه Android</a>
       </div>
     </div>
 
@@ -145,9 +142,9 @@ $account_url = is_user_logged_in()
         <span data-i18n="navInstall">آموزش نصب</span><span class="esm-mobile-chevron" aria-hidden="true">⌄</span>
       </button>
       <div id="esm-mobile-install-menu" class="esm-mobile-submenu" data-esm-mobile-submenu="install" hidden>
-        <a href="<?php echo esc_url( $install_wordpress_url ); ?>" data-i18n="installWpTitle">WordPress</a>
         <a href="<?php echo esc_url( $install_windows_url ); ?>" data-i18n="installWindowsTitle">Windows</a>
         <a href="<?php echo esc_url( $install_android_url ); ?>" data-i18n="installAndroidTitle">Android</a>
+        <a href="<?php echo esc_url( $install_wordpress_url ); ?>" data-i18n="installWpTitle">WordPress</a>
       </div>
     </div>
 
@@ -162,25 +159,27 @@ $account_url = is_user_logged_in()
 
   <!-- Products Dropdown ONLY -->
   <div id="esm-mega-products" class="esm-glass-strong esm-mega" data-esm-mega-box>
-    <div class="esm-grid-2">
+    <div class="esm-grid-3">
       <a href="<?php echo esc_url( $tpl_url ); ?>" class="esm-surface esm-card">
-        <strong
-          data-i18n-fa="<?php echo esc_attr( 'قالب‌های وردپرس (' . $tpl_count . ' قالب)' ); ?>"
-          data-i18n-ar="<?php echo esc_attr( 'قوالب ووردبريس (' . $tpl_count . ' قالب)' ); ?>"
-          data-i18n-en="<?php echo esc_attr( 'WordPress Themes (' . $tpl_count . ' themes)' ); ?>"
-        >قالب‌های وردپرس (<?php echo $tpl_count; ?> قالب)</strong>
+        <strong data-i18n="productsWordpress">قالب‌های وردپرس</strong>
         <span class="esm-muted" style="font-size:.8rem" data-i18n="megaTplDesc">مشاهده، پیش‌نمایش و دانلود قالب‌های آماده برای هر کسب‌وکار.</span>
       </a>
-      <?php if ( $apps_count ) : ?>
-      <a href="<?php echo esc_url( $apps_url ); ?>" class="esm-surface esm-card">
+      <a href="<?php echo esc_url( $windows_apps_url ); ?>" class="esm-surface esm-card">
         <strong
-          data-i18n-fa="<?php echo esc_attr( 'برنامه‌ها (' . $apps_count . ' برنامه)' ); ?>"
-          data-i18n-ar="<?php echo esc_attr( 'التطبيقات (' . $apps_count . ' تطبيقات)' ); ?>"
-          data-i18n-en="<?php echo esc_attr( 'Apps (' . $apps_count . ' apps)' ); ?>"
-        >برنامه‌ها (<?php echo $apps_count; ?> برنامه)</strong>
-        <span class="esm-muted" style="font-size:.8rem" data-i18n="megaAppsDesc">برنامه‌های ویندوز و موبایل ESMAIRO با راهنمای نصب تصویری.</span>
+          data-i18n-fa="<?php echo esc_attr( 'برنامه‌های Windows (' . $windows_apps_count . ')' ); ?>"
+          data-i18n-ar="<?php echo esc_attr( 'تطبيقات Windows (' . $windows_apps_count . ')' ); ?>"
+          data-i18n-en="<?php echo esc_attr( 'Windows Apps (' . $windows_apps_count . ')' ); ?>"
+        >برنامه‌های Windows (<?php echo esc_html( (string) $windows_apps_count ); ?>)</strong>
+        <span class="esm-muted" style="font-size:.8rem" data-i18n="megaWindowsDesc">برنامه‌ها و فایل‌های نصب ویژهٔ Windows.</span>
       </a>
-      <?php endif; ?>
+      <a href="<?php echo esc_url( $android_apps_url ); ?>" class="esm-surface esm-card">
+        <strong
+          data-i18n-fa="<?php echo esc_attr( 'برنامه‌های Android (' . $android_apps_count . ')' ); ?>"
+          data-i18n-ar="<?php echo esc_attr( 'تطبيقات Android (' . $android_apps_count . ')' ); ?>"
+          data-i18n-en="<?php echo esc_attr( 'Android Apps (' . $android_apps_count . ')' ); ?>"
+        >برنامه‌های Android (<?php echo esc_html( (string) $android_apps_count ); ?>)</strong>
+        <span class="esm-muted" style="font-size:.8rem" data-i18n="megaAndroidDesc">برنامه‌ها و فایل‌های نصب ویژهٔ Android.</span>
+      </a>
     </div>
   </div>
 

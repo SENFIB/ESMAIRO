@@ -18,6 +18,15 @@ if ( ! in_array( $selected_guide, array( 'wordpress', 'windows', 'android' ), tr
 $tpl_url     = add_query_arg( array( 'esmairo_page' => 'templates' ), home_url( '/' ) );
 $apps_url    = add_query_arg( array( 'esmairo_page' => 'apps' ), home_url( '/' ) );
 $install_url = add_query_arg( array( 'esmairo_page' => 'install' ), home_url( '/' ) );
+$apps_platform = isset( $_GET['platform'] ) ? sanitize_key( wp_unslash( $_GET['platform'] ) ) : '';
+if ( ! in_array( $apps_platform, array( '', 'windows', 'android' ), true ) ) {
+    $apps_platform = '';
+}
+$apps_for_listing = array_values( array_filter( (array) $catalog['apps'], function ( $app ) use ( $apps_platform ) {
+    if ( 'windows' === $apps_platform ) return ! empty( $app['windows'] );
+    if ( 'android' === $apps_platform ) return ! empty( $app['android'] );
+    return true;
+} ) );
 $tpl_count   = count( $catalog['templates'] );
 $apps_count  = count( $catalog['apps'] );
 $cat_count   = count( $catalog['categories'] );
@@ -84,16 +93,16 @@ if ( 'home' === $view && is_page() && have_posts() ) {
     <!-- DEDICATED APPS PAGE -->
     <section class="esm-glass-strong esm-hero">
       <span class="esm-pill">ESMAIRO</span>
-      <h1 data-i18n="apps">برنامه‌ها</h1>
+      <h1 data-i18n="<?php echo 'windows' === $apps_platform ? 'appsWindows' : ( 'android' === $apps_platform ? 'appsAndroid' : 'apps' ); ?>"><?php echo 'windows' === $apps_platform ? 'برنامه Windows' : ( 'android' === $apps_platform ? 'برنامه Android' : 'برنامه‌ها' ); ?></h1>
       <p class="esm-muted" style="max-width:42rem;margin:0" data-i18n="appsHeroSub">برنامه‌های ویندوز و موبایل ESMAIRO با دانلود مستقیم و راهنمای نصب.</p>
     </section>
-    <?php if ( ! empty( $catalog['apps'] ) ) : ?><section class="esm-section">
+    <?php if ( ! empty( $apps_for_listing ) ) : ?><section class="esm-section">
       <div class="esm-grid-3">
-        <?php foreach ( $catalog['apps'] as $app ) : ?>
+        <?php foreach ( $apps_for_listing as $app ) : ?>
           <article class="esm-glass esm-card">
             <?php if ( ! empty( $app['previewImage'] ) ) : ?><a href="<?php echo esc_url( $app['permalink'] ?? $install_url ); ?>"><img class="esm-card-img" src="<?php echo esc_url( $app['previewImage'] ); ?>" alt="<?php echo esc_attr( $app['localizedName']['fa'] ?? $app['name'] ); ?>" loading="lazy"></a><?php endif; ?>
             <strong style="font-size:1.12rem"><a href="<?php echo esc_url( $app['permalink'] ?? $install_url ); ?>" data-i18n-fa="<?php echo esc_attr( $app['localizedName']['fa'] ?? $app['name'] ); ?>" data-i18n-ar="<?php echo esc_attr( $app['localizedName']['ar'] ?? $app['name'] ); ?>" data-i18n-en="<?php echo esc_attr( $app['localizedName']['en'] ?? $app['name'] ); ?>"><?php echo esc_html( $app['localizedName']['fa'] ?? $app['name'] ); ?></a></strong>
-            <span class="esm-muted" style="font-size:.78rem">v<?php echo esc_html( $app['version'] ); ?> · <span data-i18n="winAndAndroid">ویندوز و اندروید</span></span>
+            <span class="esm-muted" style="font-size:.78rem">v<?php echo esc_html( $app['version'] ); ?> · <span data-i18n="<?php echo 'windows' === $apps_platform ? 'appsWindows' : ( 'android' === $apps_platform ? 'appsAndroid' : 'winAndAndroid' ); ?>"><?php echo 'windows' === $apps_platform ? 'Windows' : ( 'android' === $apps_platform ? 'Android' : 'ویندوز و اندروید' ); ?></span></span>
             <p
               class="esm-muted"
               style="margin:0;font-size:.86rem"
@@ -105,7 +114,9 @@ if ( 'home' === $view && is_page() && have_posts() ) {
           </article>
         <?php endforeach; ?>
       </div>
-    </section><?php endif; ?>
+    </section><?php else : ?>
+      <section class="esm-section"><p class="esm-muted" data-i18n="noAppsForPlatform">فعلاً برنامه‌ای برای این سیستم‌عامل منتشر نشده است.</p></section>
+    <?php endif; ?>
 
   <?php elseif ( 'install' === $view ) : ?>
     <section class="esm-glass-strong esm-hero">

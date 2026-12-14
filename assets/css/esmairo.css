@@ -125,11 +125,11 @@ html.dark .esm-brand-name { background: linear-gradient(90deg, #ffffff, #dbeffe,
 .esm-brand-sub { font-size: 0.64rem; font-weight: 600; color: var(--muted); margin-top: 0.25rem; }
 
 .esm-nav { display: flex; align-items: center; gap: 0.25rem; }
-.esm-nav-more { position:relative; }
-.esm-nav-more-menu { position:absolute; inset-inline-end:0; top:calc(100% + .45rem); z-index:90; display:grid; gap:.2rem; width:13rem; padding:.45rem; }
-.esm-nav-more-menu a { display:block; padding:.65rem .8rem; border-radius:10px; font-size:.82rem; font-weight:650; white-space:nowrap; }
-.esm-nav-more-menu a:hover { background:rgb(var(--glass-rgb) / .55); color:hsl(var(--hue) 85% 48%); }
-.esm-nav-more-menu[hidden] { display:none !important; }
+.esm-nav-install { position:relative; }
+.esm-nav-install-menu { position:absolute; inset-inline-end:0; top:calc(100% + .45rem); z-index:90; display:grid; gap:.2rem; width:13rem; padding:.45rem; }
+.esm-nav-install-menu a { display:block; padding:.65rem .8rem; border-radius:10px; font-size:.82rem; font-weight:650; white-space:nowrap; }
+.esm-nav-install-menu a:hover { background:rgb(var(--glass-rgb) / .55); color:hsl(var(--hue) 85% 48%); }
+.esm-nav-install-menu[hidden] { display:none !important; }
 .esm-nav-btn {
   display: inline-flex;
   align-items: center;

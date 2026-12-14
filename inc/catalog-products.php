@@ -51,6 +51,30 @@ function esmairo_register_product_types() {
 }
 add_action( 'init', 'esmairo_register_product_types', 5 );
 
+/** Filter the Apps admin list into independent Windows and Android upload queues. */
+add_action( 'pre_get_posts', function ( $query ) {
+    if ( ! is_admin() || ! $query->is_main_query() || 'esmairo_app' !== $query->get( 'post_type' ) ) return;
+    $platform = isset( $_GET['esmairo_platform'] ) ? sanitize_key( wp_unslash( $_GET['esmairo_platform'] ) ) : '';
+    if ( ! in_array( $platform, array( 'windows', 'android' ), true ) ) return;
+    $meta_query = (array) $query->get( 'meta_query' );
+    $meta_query[] = array( 'key' => '_esmairo_' . $platform . '_url', 'value' => '', 'compare' => '!=' );
+    $query->set( 'meta_query', $meta_query );
+} );
+
+add_filter( 'views_edit-esmairo_app', function ( $views ) {
+    $platform = isset( $_GET['esmairo_platform'] ) ? sanitize_key( wp_unslash( $_GET['esmairo_platform'] ) ) : '';
+    $base = admin_url( 'edit.php?post_type=esmairo_app' );
+    $windows_url = add_query_arg( 'esmairo_platform', 'windows', $base );
+    $android_url = add_query_arg( 'esmairo_platform', 'android', $base );
+    $windows_add_url = admin_url( 'post-new.php?post_type=esmairo_app&esmairo_platform=windows' );
+    $android_add_url = admin_url( 'post-new.php?post_type=esmairo_app&esmairo_platform=android' );
+    $views['esmairo_windows'] = '<a href="' . esc_url( $windows_url ) . '"' . ( 'windows' === $platform ? ' class="current"' : '' ) . '>برنامه‌های Windows</a>';
+    $views['esmairo_android'] = '<a href="' . esc_url( $android_url ) . '"' . ( 'android' === $platform ? ' class="current"' : '' ) . '>برنامه‌های Android</a>';
+    $views['esmairo_add_windows'] = '<a href="' . esc_url( $windows_add_url ) . '">+ بارگذاری برنامه Windows</a>';
+    $views['esmairo_add_android'] = '<a href="' . esc_url( $android_add_url ) . '">+ بارگذاری برنامه Android</a>';
+    return $views;
+} );
+
 function esmairo_product_meta_fields( $kind ) {
     $common = array(
         'slug' => array( 'شناسه لاتین (برای لینک و ZIP)', 'text' ),
@@ -83,8 +107,8 @@ function esmairo_product_meta_fields( $kind ) {
         'price_usdt' => array( 'قیمت تتر (USDT)', 'number' ),
         'price_toman' => array( 'قیمت تومان', 'number' ),
         'version' => array( 'نسخه', 'text' ),
-        'windows_url' => array( 'لینک فایل ویندوز (از کتابخانه رسانه)', 'media' ),
-        'android_url' => array( 'لینک فایل اندروید (از کتابخانه رسانه)', 'media' ),
+        'windows_url' => array( 'فایل نصب Windows (انتخاب مستقل از کتابخانه رسانه)', 'media' ),
+        'android_url' => array( 'فایل APK اندروید (انتخاب مستقل از کتابخانه رسانه)', 'media' ),
     ) );
 }
 
@@ -92,8 +116,16 @@ function esmairo_product_meta_box( $post ) {
     $kind = 'esmairo_template' === $post->post_type ? 'template' : ( 'esmairo_script' === $post->post_type ? 'script' : ( 'esmairo_plugin' === $post->post_type ? 'plugin' : 'app' ) );
     wp_nonce_field( 'esmairo_save_product', 'esmairo_product_nonce' );
     echo '<p class="description">عنوان و توضیح اصلی را در ویرایشگر وردپرس وارد کنید. تصویر شاخص برای کارت محصول و تصویر پوسته در پیشخوان وردپرس استفاده می‌شود. برای زبان‌های دیگر، ترجمه‌ها را اینجا بنویسید.</p>';
+    $fields = esmairo_product_meta_fields( $kind );
+    if ( 'app' === $kind && isset( $_GET['esmairo_platform'] ) ) {
+        $platform_view = sanitize_key( wp_unslash( $_GET['esmairo_platform'] ) );
+        if ( 'windows' === $platform_view || 'android' === $platform_view ) {
+            unset( $fields[ 'android' === $platform_view ? 'windows_url' : 'android_url' ] );
+            echo '<p class="notice notice-info inline"><strong>بارگذاری مستقل ' . esc_html( 'windows' === $platform_view ? 'Windows' : 'Android' ) . ':</strong> فقط فیلد فایل این پلتفرم نمایش داده می‌شود؛ فایل پلتفرم دیگر حفظ خواهد شد.</p>';
+        }
+    }
     echo '<table class="form-table"><tbody>';
-    foreach ( esmairo_product_meta_fields( $kind ) as $key => $field ) {
+    foreach ( $fields as $key => $field ) {
         $value = get_post_meta( $post->ID, '_esmairo_' . $key, true );
         $name = 'esmairo_meta[' . esc_attr( $key ) . ']';
         echo '<tr><th><label for="esmairo-' . esc_attr( $key ) . '">' . esc_html( $field[0] ) . '</label></th><td>';

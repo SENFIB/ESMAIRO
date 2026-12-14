@@ -30,7 +30,6 @@
     navInstall: { fa: 'آموزش نصب', ar: 'دليل التثبيت', en: 'Install Guide' },
     navContact: { fa: 'تماس با ما', ar: 'اتصل بنا', en: 'Contact' },
     navAbout: { fa: 'درباره ما', ar: 'من نحن', en: 'About us' },
-    moreMenu: { fa: 'بیشتر', ar: 'المزيد', en: 'More' },
     aboutIntro: { fa: 'ESMAIRO برای ساخت و ارائه ابزارهای دیجیتال کاربردی، قالب‌های وردپرس و برنامه‌های قابل‌اعتماد فعالیت می‌کند.', ar: 'تعمل ESMAIRO على تطوير أدوات رقمية عملية وقوالب ووردبريس وتطبيقات موثوقة.', en: 'ESMAIRO builds practical digital tools, WordPress themes and reliable applications.' },
     searchAllPlaceholder: { fa: 'جستجوی سراسر سایت...', ar: 'ابحث في الموقع بالكامل...', en: 'Search the entire site...' },
     lineScriptsTitle: { fa: 'اسکریپت‌ها و کدها', ar: 'السكريبتات والأكواد', en: 'Scripts & Code' },
@@ -49,6 +48,12 @@
     toggleTheme: { fa: 'تغییر تم', ar: 'تبديل السمة', en: 'Toggle theme' },
     templates: { fa: 'قالب‌ها', ar: 'القوالب', en: 'Templates' },
     apps: { fa: 'برنامه‌ها', ar: 'التطبيقات', en: 'Apps' },
+    productsWordpress: { fa: 'قالب‌های WordPress', ar: 'قوالب WordPress', en: 'WordPress Themes' },
+    appsWindows: { fa: 'برنامه Windows', ar: 'تطبيقات Windows', en: 'Windows Apps' },
+    appsAndroid: { fa: 'برنامه Android', ar: 'تطبيقات Android', en: 'Android Apps' },
+    noAppsForPlatform: { fa: 'فعلاً برنامه‌ای برای این سیستم‌عامل منتشر نشده است.', ar: 'لا توجد تطبيقات منشورة لهذا النظام حالياً.', en: 'No apps have been published for this platform yet.' },
+    megaWindowsDesc: { fa: 'برنامه‌ها و فایل‌های نصب ویژهٔ Windows.', ar: 'تطبيقات وملفات تثبيت Windows.', en: 'Windows apps and installers.' },
+    megaAndroidDesc: { fa: 'برنامه‌ها و فایل‌های نصب ویژهٔ Android.', ar: 'تطبيقات وملفات تثبيت Android.', en: 'Android apps and installers.' },
     megaTplDesc: {
       fa: 'مشاهده، پیش‌نمایش و دانلود قالب‌های آماده برای هر کسب‌وکار.',
       ar: 'تصفّح ومعاينة وتنزيل قوالب جاهزة لكل نشاط تجاري.',
@@ -517,7 +522,7 @@
       + '<span class="esm-tpl-tag">' + escapeHtml(c ? tx(c.label) : tpl.category) + '</span>'
       + '</div>'
       + '<div><h3 style="margin:0;font-size:.98rem;font-weight:800"><a href="' + escapeHtml(productUrl) + '">' + escapeHtml(tplTitle(tpl)) + '</a></h3>'
-      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.2') + '</small>'
+      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.3') + '</small>'
       + '<p class="esm-muted" style="margin:.25rem 0 0;font-size:.8rem;line-height:1.6">' + escapeHtml(tx(tpl.desc)) + '</p></div>'
       + '<div class="esm-card-foot">'
       + '<span class="esm-price esm-accent esm-price-display">' + priceMarkup(tpl, pr) + '</span>'
@@ -573,10 +578,10 @@
     var shown = filtered.slice(0, catalogLimit);
     grid.innerHTML = shown.map(templateCardHtml).join('') || '<p class="esm-muted">' + escapeHtml(tr('noResults')) + '</p>';
 
-    var moreBtn = document.getElementById('esm-load-more');
-    if (moreBtn) {
-      moreBtn.style.display = filtered.length > catalogLimit ? '' : 'none';
-      moreBtn.textContent = tr('loadMore') + ' (' + (filtered.length - catalogLimit) + ')';
+    var installBtn = document.getElementById('esm-load-more');
+    if (installBtn) {
+      installBtn.style.display = filtered.length > catalogLimit ? '' : 'none';
+      installBtn.textContent = tr('loadMore') + ' (' + (filtered.length - catalogLimit) + ')';
     }
     localizePageNumbers();
   }
@@ -786,10 +791,10 @@
     function closeMegas() {
       if (megaProducts) megaProducts.classList.remove('open');
       if (megaCategories) megaCategories.classList.remove('open');
-      var moreMenu = document.querySelector('[data-esm-more-menu]');
-      if (moreMenu) moreMenu.hidden = true;
-      var moreToggle = document.querySelector('[data-esm-more-toggle]');
-      if (moreToggle) moreToggle.setAttribute('aria-expanded', 'false');
+      var installMenu = document.querySelector('[data-esm-install-menu]');
+      if (installMenu) installMenu.hidden = true;
+      var installToggle = document.querySelector('[data-esm-install-toggle]');
+      if (installToggle) installToggle.setAttribute('aria-expanded', 'false');
     }
 
     function closeMobileMenu(restoreFocus) {
@@ -816,6 +821,12 @@
         var toggle = document.querySelector('[data-esm-search-toggle]');
         if (toggle) { toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
       }
+      var installMenu = document.querySelector('[data-esm-install-menu]');
+      if (installMenu && !installMenu.hidden) {
+        installMenu.hidden = true;
+        var installToggle = document.querySelector('[data-esm-install-toggle]');
+        if (installToggle) { installToggle.setAttribute('aria-expanded', 'false'); installToggle.focus(); }
+      }
       var mobileMenu = document.querySelector('[data-esm-mobile-menu]');
       if (mobileMenu && mobileMenu.classList.contains('open')) closeMobileMenu(true);
     });
@@ -839,19 +850,19 @@
         if (searchBtn) searchBtn.setAttribute('aria-expanded', 'false');
       }
 
-      var moreToggle = t.closest('[data-esm-more-toggle]');
-      var moreMenu = document.querySelector('[data-esm-more-menu]');
-      if (moreToggle && moreMenu) {
-        var moreWillOpen = moreMenu.hidden;
+      var installToggle = t.closest('[data-esm-install-toggle]');
+      var installMenu = document.querySelector('[data-esm-install-menu]');
+      if (installToggle && installMenu) {
+        var installWillOpen = installMenu.hidden;
         closeMegas();
-        moreMenu.hidden = !moreWillOpen;
-        moreToggle.setAttribute('aria-expanded', moreWillOpen ? 'true' : 'false');
+        installMenu.hidden = !installWillOpen;
+        installToggle.setAttribute('aria-expanded', installWillOpen ? 'true' : 'false');
         return;
       }
-      if (moreMenu && !moreMenu.contains(t) && !t.closest('[data-esm-more-toggle]')) {
-        moreMenu.hidden = true;
-        var moreBtn = document.querySelector('[data-esm-more-toggle]');
-        if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
+      if (installMenu && !installMenu.contains(t) && !t.closest('[data-esm-install-toggle]')) {
+        installMenu.hidden = true;
+        var installBtn = document.querySelector('[data-esm-install-toggle]');
+        if (installBtn) installBtn.setAttribute('aria-expanded', 'false');
       }
 
       var mobileToggle = t.closest('[data-esm-mobile-toggle]');
