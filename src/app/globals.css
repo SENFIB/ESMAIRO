@@ -422,3 +422,17 @@ body {
   background: rgb(120 160 200 / 0.4);
   border-radius: 999px;
 }
+
+/* Keep the mobile masthead inside narrow viewports; move language selection into its menu. */
+@media (max-width: 639px) {
+  .site-header-bar { min-width: 0; }
+}
+@media (max-width: 380px) {
+  .site-header-bar { gap: .375rem !important; padding-inline: .5rem !important; }
+  .site-header-actions { gap: .25rem !important; }
+  .site-header-action { width: 2.125rem; height: 2.125rem; }
+  .site-header-brand > a { gap: .4rem; }
+  .site-header-brand > a > span:last-child > span:last-child { display: none; }
+  .site-header-brand > a > span:last-child > span:first-child > span:first-child { font-size: .9rem; letter-spacing: .12em; }
+  .site-header-brand svg { width: 2.25rem; height: 2.25rem; }
+}
