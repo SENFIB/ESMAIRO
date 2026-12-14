@@ -107,6 +107,7 @@ html.dark .esm-accent { color: hsl(var(--hue) 100% 74%); }
 /* Sticky Glass Header */
 .esm-header { position: sticky; top: 0.75rem; z-index: 60; }
 .esm-header-bar { position:relative; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.65rem 1rem; }
+.esm-header-brand { display:flex; min-width:0; align-items:center; gap:1.1rem; }
 .esm-logo { display: inline-flex; align-items: center; gap: 0.65rem; flex-shrink: 0; }
 .esm-logo-text { display: flex; flex-direction: column; line-height: 1.15; }
 .esm-brand-row { display: inline-flex; align-items: center; gap: 0.35rem; direction: ltr; }
@@ -149,7 +150,9 @@ html.dark .esm-nav-btn.active { color: hsl(var(--hue) 100% 74%); }
 .esm-mega { position: absolute; inset-inline: 0; top: 100%; margin-top: 0.5rem; padding: 1rem; display: none; max-height: 75vh; overflow-y: auto; z-index: 65; }
 .esm-mega.open { display: block; }
 
-.esm-tools { display: flex; align-items: center; gap: 0.4rem; }
+.esm-tools { position:relative; display: flex; align-items: center; gap: 0.4rem; flex:0 0 auto; }
+.esm-tools-controls { display:flex; align-items:center; gap:.4rem; }
+.esm-tools-toggle { display:none; width:2.65rem; height:2.65rem; border-radius:14px; background:linear-gradient(145deg,rgb(var(--glass-rgb) / .88),rgb(var(--glass-rgb) / .5)); box-shadow:0 8px 22px rgb(7 51 92 / .14); }
 .esm-clock { font-size: 0.74rem; padding: 0.32rem 0.65rem; border-radius: 10px; border: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .esm-account-link { display:inline-flex; align-items:center; justify-content:center; width:2.5rem; height:2.5rem; padding:.2rem; border:1px solid rgb(14 116 190 / .22); border-radius:999px; color:var(--text); background:linear-gradient(135deg,rgb(var(--glass-rgb) / .82),rgb(var(--glass-rgb) / .42)); box-shadow:0 7px 22px rgb(14 116 190 / .13); transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
@@ -300,8 +303,40 @@ html.dark .esm-alert-err { color: #fca5a5; }
 
 @media (max-width: 960px) {
   .esm-nav { display: none; }
-  .esm-clock { display: none; }
+  .esm-header-brand { flex:1 1 auto; gap:.55rem; }
+  .esm-header-brand .esm-logo { max-width:100%; }
+  .esm-header-brand .custom-logo { width:auto; max-width:min(42vw,150px); max-height:44px; object-fit:contain; }
+  .esm-tools-toggle { display:inline-flex; }
+  .esm-tools-controls { display:none; }
+  .esm-tools.open .esm-tools-controls {
+    position:absolute; inset-inline-end:0; top:calc(100% + .65rem); z-index:95;
+    display:flex; width:min(21rem,calc(100vw - 1.5rem)); max-height:min(78vh,680px);
+    flex-direction:column; align-items:stretch; gap:.35rem; overflow-y:auto; overscroll-behavior:contain;
+    padding:.65rem; border:1px solid var(--glass-border); border-radius:18px;
+    background:rgb(var(--glass-rgb) / .96); box-shadow:0 22px 60px rgb(8 31 57 / .24);
+    -webkit-backdrop-filter:blur(24px) saturate(170%); backdrop-filter:blur(24px) saturate(170%);
+    animation:esm-tools-pop .16s ease-out both;
+  }
+  .esm-tools-controls .esm-icon-btn,.esm-tools-controls .esm-account-link {
+    display:flex; width:100%; min-height:2.75rem; height:auto; flex:0 0 auto;
+    align-items:center; justify-content:flex-start; gap:.75rem; padding:.55rem .75rem;
+    border-radius:12px; text-align:start; text-decoration:none;
+  }
+  .esm-tools-controls .esm-icon-btn::after,.esm-tools-controls .esm-account-link::after {
+    content:attr(title); color:var(--text); font-size:.82rem; font-weight:700;
+  }
+  .esm-tools-controls .esm-icon-btn:hover,.esm-tools-controls .esm-account-link:hover { background:hsl(var(--hue) 88% 55% / .1); transform:none; }
+  .esm-tools-controls .esm-mobile-toggle { display:flex!important; }
+  .esm-tools-controls .esm-clock { display:block; width:100%; padding:.75rem; border-radius:12px; background:rgb(var(--glass-rgb) / .45); color:var(--muted); text-align:center; font-size:.78rem; }
+  .esm-tools-controls .esm-lang-wrap { width:100%; }
+  .esm-tools-controls .esm-lang-wrap>.esm-icon-btn { width:100%; }
+  .esm-tools-controls .esm-lang-menu { position:static; width:100%; margin:.25rem 0 0; padding:.3rem; }
+  .esm-tools-controls .esm-lang-menu.open { display:grid; }
+  .esm-tools-controls .esm-badge { inset-inline-start:1.7rem; inset-inline-end:auto; top:.25rem; }
+  .esm-tools-controls .esm-account-avatar { width:1.9rem; height:1.9rem; }
 }
+@keyframes esm-tools-pop { from { opacity:0; transform:translateY(-5px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media (prefers-reduced-motion:reduce) { .esm-tools.open .esm-tools-controls { animation:none; } }
 
 
 /* ESMAIRO catalog detail, responsive preview and WordPress reviews */

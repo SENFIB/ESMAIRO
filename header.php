@@ -33,7 +33,7 @@ $account_url = is_user_logged_in()
 <?php if ( ! function_exists( 'elementor_theme_do_location' ) || ! elementor_theme_do_location( 'header' ) ) : ?>
 <header class="esm-header esm-page-w">
   <div class="esm-glass-strong esm-header-bar">
-    <div style="display:flex;align-items:center;gap:1.1rem">
+    <div class="esm-header-brand">
       <a class="esm-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>">
         <?php if ( has_custom_logo() ) : the_custom_logo(); else : ?>
           <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true">
@@ -88,32 +88,37 @@ $account_url = is_user_logged_in()
     </div>
 
     <div class="esm-tools">
-      <button type="button" class="esm-icon-btn esm-mobile-toggle" data-esm-mobile-toggle aria-label="باز کردن فهرست">☰</button>
-      <button type="button" class="esm-icon-btn" data-esm-search-toggle aria-label="جستجو" aria-expanded="false" aria-controls="esm-global-search" title="جستجو">
-        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <button type="button" class="esm-icon-btn esm-tools-toggle" data-esm-tools-toggle data-i18n-title="headerTools" data-i18n-aria-label="headerTools" aria-label="ابزارها و ساعت" aria-expanded="false" aria-controls="esm-tools-controls" title="ابزارها و ساعت">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="6" r="1.7" fill="var(--bg-1)" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="12" r="1.7" fill="var(--bg-1)" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="18" r="1.7" fill="var(--bg-1)" stroke="currentColor" stroke-width="1.6"/></svg>
       </button>
-      <span class="esm-clock" data-esm-clock></span>
+      <div class="esm-tools-controls" id="esm-tools-controls" data-esm-tools-controls>
+        <button type="button" class="esm-icon-btn esm-mobile-toggle" data-esm-mobile-toggle aria-label="باز کردن فهرست" title="فهرست سایت" data-i18n-title="menu">☰</button>
+        <button type="button" class="esm-icon-btn" data-esm-search-toggle aria-label="جستجو" data-i18n-title="searchHeader" data-i18n-aria-label="searchHeader" aria-expanded="false" aria-controls="esm-global-search" title="جستجو">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <span class="esm-clock" data-esm-clock aria-label="تاریخ و ساعت محلی"></span>
 
-      <a class="esm-account-link" href="<?php echo esc_url( $account_url ); ?>" aria-label="حساب کاربری" data-i18n-aria-label="accountTitle" data-i18n-title="accountTitle" title="حساب کاربری">
-        <span class="esm-account-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.8"/><path d="M4.8 20c.5-3.3 3.2-5.2 7.2-5.2s6.7 1.9 7.2 5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18.2 4.5l.55 1.4 1.4.55-1.4.55-.55 1.4-.55-1.4-1.4-.55 1.4-.55.55-1.4Z" fill="currentColor"/></svg></span>
-      </a>
+        <a class="esm-account-link" href="<?php echo esc_url( $account_url ); ?>" aria-label="حساب کاربری" data-i18n-aria-label="accountTitle" data-i18n-title="accountTitle" title="حساب کاربری">
+          <span class="esm-account-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.8"/><path d="M4.8 20c.5-3.3 3.2-5.2 7.2-5.2s6.7 1.9 7.2 5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18.2 4.5l.55 1.4 1.4.55-1.4.55-.55 1.4-.55-1.4-1.4-.55 1.4-.55.55-1.4Z" fill="currentColor"/></svg></span>
+        </a>
 
-      <div class="esm-lang-wrap">
-        <button type="button" class="esm-icon-btn" data-esm-lang-toggle data-i18n-title="language" title="زبان" aria-label="Language">🌐</button>
-        <div id="esm-lang-menu" class="esm-glass-strong esm-lang-menu">
-          <button type="button" class="esm-lang-item active" data-esm-pick-lang="fa">فارسی</button>
-          <button type="button" class="esm-lang-item" data-esm-pick-lang="ar">العربية</button>
-          <button type="button" class="esm-lang-item" data-esm-pick-lang="en">English</button>
+        <div class="esm-lang-wrap">
+          <button type="button" class="esm-icon-btn" data-esm-lang-toggle data-i18n-title="language" title="زبان" aria-label="Language">🌐</button>
+          <div id="esm-lang-menu" class="esm-glass-strong esm-lang-menu">
+            <button type="button" class="esm-lang-item active" data-esm-pick-lang="fa">فارسی</button>
+            <button type="button" class="esm-lang-item" data-esm-pick-lang="ar">العربية</button>
+            <button type="button" class="esm-lang-item" data-esm-pick-lang="en">English</button>
+          </div>
         </div>
+
+        <button type="button" class="esm-icon-btn" data-esm-toggle-theme data-i18n-title="toggleTheme" title="تغییر تم" aria-label="Theme">◐</button>
+        <button type="button" class="esm-icon-btn" data-esm-open-settings data-i18n-title="settingsTitle" title="تنظیمات" aria-label="Settings">⚙</button>
+
+        <button type="button" class="esm-icon-btn" data-esm-open-cart data-i18n-title="cartTitle" title="سبد خرید" aria-label="Cart">
+          🛍
+          <span class="esm-badge" data-esm-cart-badge style="display:none">0</span>
+        </button>
       </div>
-
-      <button type="button" class="esm-icon-btn" data-esm-toggle-theme data-i18n-title="toggleTheme" title="تغییر تم" aria-label="Theme">◐</button>
-      <button type="button" class="esm-icon-btn" data-esm-open-settings data-i18n-title="settingsTitle" title="تنظیمات" aria-label="Settings">⚙</button>
-
-      <button type="button" class="esm-icon-btn" data-esm-open-cart data-i18n-title="cartTitle" title="سبد خرید" aria-label="Cart">
-        🛍
-        <span class="esm-badge" data-esm-cart-badge style="display:none">0</span>
-      </button>
     </div>
   </div>
 

@@ -43,6 +43,9 @@
     accountTitle: { fa: 'حساب کاربری', ar: 'الحساب', en: 'Account' },
     navAdminPrices: { fa: 'مدیریت قیمت‌ها', ar: 'إدارة الأسعار', en: 'Price Manager' },
     language: { fa: 'زبان', ar: 'اللغة', en: 'Language' },
+    headerTools: { fa: 'ابزارها و ساعت', ar: 'الأدوات والساعة', en: 'Tools and clock' },
+    searchHeader: { fa: 'جستجو', ar: 'بحث', en: 'Search' },
+    menu: { fa: 'فهرست سایت', ar: 'قائمة الموقع', en: 'Site menu' },
     toggleTheme: { fa: 'تغییر تم', ar: 'تبديل السمة', en: 'Toggle theme' },
     templates: { fa: 'قالب‌ها', ar: 'القوالب', en: 'Templates' },
     apps: { fa: 'برنامه‌ها', ar: 'التطبيقات', en: 'Apps' },
@@ -789,7 +792,15 @@
       if (moreToggle) moreToggle.setAttribute('aria-expanded', 'false');
     }
 
+    function closeToolsMenu() {
+      var toolsRoot = document.querySelector('.esm-tools');
+      var toolsToggle = document.querySelector('[data-esm-tools-toggle]');
+      if (toolsRoot) toolsRoot.classList.remove('open');
+      if (toolsToggle) toolsToggle.setAttribute('aria-expanded', 'false');
+    }
+
     document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeToolsMenu();
       if (e.key === 'Escape' && searchPanel && !searchPanel.hidden) {
         searchPanel.hidden = true;
         var toggle = document.querySelector('[data-esm-search-toggle]');
@@ -800,6 +811,22 @@
     document.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
+
+      var toolsToggle = t.closest('[data-esm-tools-toggle]');
+      var toolsRoot = document.querySelector('.esm-tools');
+      var toolsPanel = document.querySelector('[data-esm-tools-controls]');
+      if (toolsToggle && toolsRoot) {
+        var toolsWillOpen = !toolsRoot.classList.contains('open');
+        closeToolsMenu();
+        if (toolsWillOpen) {
+          toolsRoot.classList.add('open');
+          toolsToggle.setAttribute('aria-expanded', 'true');
+        }
+        return;
+      }
+      if (toolsRoot && toolsRoot.classList.contains('open')) {
+        if (!toolsRoot.contains(t) || (toolsPanel && toolsPanel.contains(t) && !t.closest('[data-esm-lang-toggle]'))) closeToolsMenu();
+      }
 
       var searchToggle = t.closest('[data-esm-search-toggle]');
       if (searchToggle && searchPanel) {
