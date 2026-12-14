@@ -13,6 +13,9 @@ if ( 'templates' === $cur_page && '' !== $cur_cat ) {
 $tpl_url     = add_query_arg( array( 'esmairo_page' => 'templates' ), home_url( '/' ) );
 $apps_url    = add_query_arg( array( 'esmairo_page' => 'apps' ), home_url( '/' ) );
 $install_url = add_query_arg( array( 'esmairo_page' => 'install' ), home_url( '/' ) );
+$install_wordpress_url = add_query_arg( array( 'esmairo_page' => 'install', 'guide' => 'wordpress' ), home_url( '/' ) );
+$install_windows_url   = add_query_arg( array( 'esmairo_page' => 'install', 'guide' => 'windows' ), home_url( '/' ) );
+$install_android_url   = add_query_arg( array( 'esmairo_page' => 'install', 'guide' => 'android' ), home_url( '/' ) );
 $contact_url = add_query_arg( array( 'esmairo_page' => 'contact' ), home_url( '/' ) );
 $about_url   = add_query_arg( array( 'esmairo_page' => 'about' ), home_url( '/' ) );
 $tpl_count   = count( $catalog['templates'] );
@@ -20,16 +23,6 @@ $apps_count  = count( $catalog['apps'] );
 $account_url = is_user_logged_in()
     ? ( function_exists( 'wc_get_page_permalink' ) && wc_get_page_permalink( 'myaccount' ) ? wc_get_page_permalink( 'myaccount' ) : admin_url( 'profile.php' ) )
     : wp_login_url( home_url( '/' ) );
-$primary_menu_locations = get_nav_menu_locations();
-$primary_menu_id = isset( $primary_menu_locations['primary'] ) ? (int) $primary_menu_locations['primary'] : 0;
-$primary_menu_items = $primary_menu_id ? wp_get_nav_menu_items( $primary_menu_id ) : array();
-$primary_menu_has_home = false;
-foreach ( (array) $primary_menu_items as $primary_menu_item ) {
-    if ( isset( $primary_menu_item->url, $primary_menu_item->menu_item_parent ) && 0 === (int) $primary_menu_item->menu_item_parent && untrailingslashit( $primary_menu_item->url ) === untrailingslashit( home_url( '/' ) ) ) {
-        $primary_menu_has_home = true;
-        break;
-    }
-}
 ?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -81,12 +74,12 @@ foreach ( (array) $primary_menu_items as $primary_menu_item ) {
           <?php if ( ! empty( $catalog['categories'] ) ) : ?>
             <button type="button" class="esm-nav-btn <?php echo 'categories' === $active_tab ? 'active' : ''; ?>" data-esm-tab="categories" data-esm-mega-toggle="categories"><span data-i18n="navCategories">دسته‌بندی</span> ▾</button>
           <?php endif; ?>
+          <a href="<?php echo esc_url( $contact_url ); ?>" class="esm-nav-btn <?php echo 'contact' === $active_tab ? 'active' : ''; ?>" data-esm-tab="contact" data-i18n="navContact">تماس با ما</a>
+          <a href="<?php echo esc_url( $about_url ); ?>" class="esm-nav-btn <?php echo 'about' === $active_tab ? 'active' : ''; ?>" data-i18n="navAbout">درباره ما</a>
           <div class="esm-nav-more">
             <button type="button" class="esm-nav-btn" data-esm-more-toggle aria-expanded="false" aria-haspopup="true"><span data-i18n="moreMenu">بیشتر</span><span aria-hidden="true">⌄</span></button>
             <div class="esm-nav-more-menu esm-glass-strong" data-esm-more-menu hidden>
               <a href="<?php echo esc_url( $install_url ); ?>" data-esm-tab="install" data-i18n="navInstall">آموزش نصب</a>
-              <a href="<?php echo esc_url( $contact_url ); ?>" data-esm-tab="contact" data-i18n="navContact">تماس با ما</a>
-              <a href="<?php echo esc_url( $about_url ); ?>" data-i18n="navAbout">درباره ما</a>
               <?php if ( current_user_can( 'manage_options' ) ) : ?>
                 <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=esmairo_template' ) ); ?>" class="esm-accent">مدیریت محصولات</a>
               <?php endif; ?>
@@ -129,39 +122,39 @@ foreach ( (array) $primary_menu_items as $primary_menu_item ) {
     </div>
   </div>
 
-  <div id="esm-mobile-menu" class="esm-mobile-menu" data-esm-mobile-menu>
-    <?php if ( ! $primary_menu_has_home ) : ?>
-      <a class="esm-mobile-home-link" href="<?php echo esc_url( home_url( '/' ) ); ?>" data-i18n="navHome">خانه</a>
-    <?php endif; ?>
-    <?php if ( has_nav_menu( 'primary' ) ) : ?>
-      <?php
-      $esm_mobile_home_first = static function ( $items, $args ) {
-          if ( empty( $args->esm_mobile_menu ) ) {
-              return $items;
-          }
-          foreach ( $items as $index => $item ) {
-              if ( 0 === (int) $item->menu_item_parent && isset( $item->url ) && untrailingslashit( $item->url ) === untrailingslashit( home_url( '/' ) ) ) {
-                  $home_item = $item;
-                  unset( $items[ $index ] );
-                  array_unshift( $items, $home_item );
-                  return array_values( $items );
-              }
-          }
-          return $items;
-      };
-      add_filter( 'wp_nav_menu_objects', $esm_mobile_home_first, 10, 2 );
-      wp_nav_menu( array( 'theme_location' => 'primary', 'container' => false, 'menu_class' => 'esm-mobile-wp-menu', 'fallback_cb' => false, 'esm_mobile_menu' => true ) );
-      remove_filter( 'wp_nav_menu_objects', $esm_mobile_home_first, 10 );
-      ?>
-    <?php else : ?>
-      <a href="<?php echo esc_url( $tpl_url ); ?>">قالب‌ها</a>
-      <?php if ( $apps_count ) : ?><a href="<?php echo esc_url( $apps_url ); ?>" data-i18n="apps">برنامه‌ها</a><?php endif; ?>
-      <a href="<?php echo esc_url( $install_url ); ?>">راهنمای نصب</a>
-      <a href="<?php echo esc_url( $contact_url ); ?>" data-i18n="navContact">تماس با ما</a>
-      <a href="<?php echo esc_url( $about_url ); ?>" data-i18n="navAbout">درباره ما</a>
-    <?php endif; ?>
+  <button type="button" class="esm-mobile-menu-backdrop" data-esm-mobile-backdrop aria-label="بستن فهرست" data-i18n-aria-label="menuClose" tabindex="-1"></button>
+  <nav id="esm-mobile-menu" class="esm-mobile-menu" data-esm-mobile-menu aria-label="فهرست سایت">
+    <div class="esm-mobile-menu-heading">
+      <strong data-i18n="menu">فهرست سایت</strong>
+      <button type="button" class="esm-mobile-menu-close" data-esm-mobile-close aria-label="بستن فهرست" data-i18n-aria-label="menuClose" title="بستن">×</button>
+    </div>
+    <a class="esm-mobile-home-link" href="<?php echo esc_url( home_url( '/' ) ); ?>" data-i18n="navHome">خانه</a>
+
+    <div class="esm-mobile-menu-group">
+      <button type="button" class="esm-mobile-menu-trigger" data-esm-mobile-submenu-toggle="products" aria-expanded="false" aria-controls="esm-mobile-products-menu">
+        <span data-i18n="navProducts">محصولات</span><span class="esm-mobile-chevron" aria-hidden="true">⌄</span>
+      </button>
+      <div id="esm-mobile-products-menu" class="esm-mobile-submenu" data-esm-mobile-submenu="products" hidden>
+        <a href="<?php echo esc_url( $tpl_url ); ?>" data-i18n="templates">قالب‌ها</a>
+        <?php if ( $apps_count ) : ?><a href="<?php echo esc_url( $apps_url ); ?>" data-i18n="apps">برنامه‌ها</a><?php endif; ?>
+      </div>
+    </div>
+
+    <div class="esm-mobile-menu-group">
+      <button type="button" class="esm-mobile-menu-trigger" data-esm-mobile-submenu-toggle="install" aria-expanded="false" aria-controls="esm-mobile-install-menu">
+        <span data-i18n="navInstall">آموزش نصب</span><span class="esm-mobile-chevron" aria-hidden="true">⌄</span>
+      </button>
+      <div id="esm-mobile-install-menu" class="esm-mobile-submenu" data-esm-mobile-submenu="install" hidden>
+        <a href="<?php echo esc_url( $install_wordpress_url ); ?>" data-i18n="installWpTitle">WordPress</a>
+        <a href="<?php echo esc_url( $install_windows_url ); ?>" data-i18n="installWindowsTitle">Windows</a>
+        <a href="<?php echo esc_url( $install_android_url ); ?>" data-i18n="installAndroidTitle">Android</a>
+      </div>
+    </div>
+
+    <a href="<?php echo esc_url( $contact_url ); ?>" data-i18n="navContact">تماس با ما</a>
+    <a href="<?php echo esc_url( $about_url ); ?>" data-i18n="navAbout">درباره ما</a>
     <div class="esm-mobile-menu-meta"><span class="esm-mobile-clock" data-esm-clock aria-label="تاریخ و ساعت محلی"></span></div>
-  </div>
+  </nav>
   <form id="esm-global-search" class="esm-search-panel esm-glass-strong" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>" data-esm-search-panel hidden>
     <input type="search" name="s" class="esm-input" data-i18n-placeholder="searchAllPlaceholder" placeholder="جستجوی سراسر سایت..." aria-label="جستجوی سراسر سایت">
     <button class="esm-icon-btn" type="submit" aria-label="جستجو"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>

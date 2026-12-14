@@ -10,6 +10,10 @@ get_header();
 $catalog = function_exists( 'esmairo_get_public_catalog' ) ? esmairo_get_public_catalog() : array( 'categories' => array(), 'templates' => array(), 'apps' => array() );
 $view    = isset( $_GET['esmairo_page'] ) ? sanitize_key( wp_unslash( $_GET['esmairo_page'] ) ) : 'home';
 $cat_key = isset( $_GET['cat'] ) ? sanitize_key( wp_unslash( $_GET['cat'] ) ) : 'all';
+$selected_guide = isset( $_GET['guide'] ) ? sanitize_key( wp_unslash( $_GET['guide'] ) ) : 'wordpress';
+if ( ! in_array( $selected_guide, array( 'wordpress', 'windows', 'android' ), true ) ) {
+    $selected_guide = 'wordpress';
+}
 
 $tpl_url     = add_query_arg( array( 'esmairo_page' => 'templates' ), home_url( '/' ) );
 $apps_url    = add_query_arg( array( 'esmairo_page' => 'apps' ), home_url( '/' ) );
@@ -111,18 +115,18 @@ if ( 'home' === $view && is_page() && have_posts() ) {
     </section>
     <section class="esm-section">
       <div class="esm-preview-group esm-install-choice" role="tablist" aria-label="Installation platform">
-        <button class="esm-preview-control is-active" type="button" data-install-choice="wordpress" data-i18n="installWpTitle">WordPress</button>
-        <button class="esm-preview-control" type="button" data-install-choice="android" data-i18n="installAndroidTitle">Android</button>
-        <button class="esm-preview-control" type="button" data-install-choice="windows" data-i18n="installWindowsTitle">Windows</button>
+        <button class="esm-preview-control <?php echo 'wordpress' === $selected_guide ? 'is-active' : ''; ?>" type="button" data-install-choice="wordpress" data-i18n="installWpTitle">WordPress</button>
+        <button class="esm-preview-control <?php echo 'windows' === $selected_guide ? 'is-active' : ''; ?>" type="button" data-install-choice="windows" data-i18n="installWindowsTitle">Windows</button>
+        <button class="esm-preview-control <?php echo 'android' === $selected_guide ? 'is-active' : ''; ?>" type="button" data-install-choice="android" data-i18n="installAndroidTitle">Android</button>
       </div>
-      <?php foreach ( array( 'wordpress', 'android', 'windows' ) as $guide_platform ) :
+      <?php foreach ( array( 'wordpress', 'windows', 'android' ) as $guide_platform ) :
         $guide_steps = array(
           'wordpress' => array( array( 'installWp1', 'فایل ZIP قالب را دریافت و ذخیره کنید.' ), array( 'installWp2', 'وارد پیشخوان وردپرس شوید.' ), array( 'installWp3', 'از نمایش ← پوسته‌ها ← افزودن، فایل ZIP را بارگذاری کنید.' ), array( 'installWp4', 'پوسته را فعال و صفحات سایت را بررسی کنید.' ) ),
           'android' => array( array( 'guideAndroid1', 'فایل نصب را فقط از منبع رسمی دریافت کنید.' ), array( 'guideAndroid2', 'فایل APK را از اعلان دانلود یا پوشهٔ دریافت‌ها باز کنید.' ), array( 'guideAndroid3', 'نام برنامه و مجوزهای درخواست‌شده را بررسی و نصب را تأیید کنید.' ), array( 'guideAndroid4', 'پس از اتمام نصب، برنامه را اجرا کنید.' ) ),
           'windows' => array( array( 'guideWindows1', 'نصب‌کننده را فقط از منبع رسمی دریافت کنید.' ), array( 'guideWindows2', 'پوشهٔ دریافت‌ها را باز و فایل را بررسی کنید.' ), array( 'guideWindows3', 'نصب‌کننده را اجرا و پیام امنیتی را بررسی کنید؛ محافظت را خاموش نکنید.' ), array( 'guideWindows4', 'مراحل نصب را کامل و برنامه را از منوی Start اجرا کنید.' ) ),
         );
       ?>
-      <section class="esm-install-platform" data-install-panel="<?php echo esc_attr( $guide_platform ); ?>" <?php echo 'wordpress' !== $guide_platform ? 'hidden' : ''; ?>>
+      <section class="esm-install-platform" data-install-panel="<?php echo esc_attr( $guide_platform ); ?>" <?php echo $selected_guide !== $guide_platform ? 'hidden' : ''; ?>>
         <h2 class="esm-install-subtitle" data-i18n="installTitle_<?php echo esc_attr( $guide_platform ); ?>"><?php echo esc_html( ucfirst( $guide_platform ) ); ?></h2>
         <div class="esm-grid-2 esm-install-guides">
         <?php foreach ( $guide_steps[ $guide_platform ] as $step_index => $step ) : ?>
