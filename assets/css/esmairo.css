@@ -135,7 +135,7 @@ html.dark .esm-brand-name { background: linear-gradient(90deg, #ffffff, #dbeffe,
 .esm-nav-products-menu b,.esm-mobile-submenu b { display:inline-grid; min-width:1.8rem; height:1.8rem; flex:0 0 auto; place-items:center; padding-inline:.35rem; border:1px solid hsl(var(--hue) 78% 55% / .15); border-radius:999px; color:var(--esm-accent,hsl(var(--hue) 85% 45%)); background:hsl(var(--hue) 80% 55% / .09); font-size:.75rem; font-variant-numeric:tabular-nums; }
 @keyframes esm-products-menu-in { from { opacity:0; transform:translateY(-5px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
 .esm-nav-install { position:relative; }
-.esm-nav-install-menu { position:absolute; inset-inline-end:0; top:100%; z-index:90; display:grid; grid-template-columns:1fr; gap:.2rem; width:min(18rem,calc(100vw - 2rem)); margin-top:.55rem; padding:.5rem; border:1px solid hsl(var(--hue) 78% 55% / .2); border-radius:16px; box-shadow:0 20px 54px rgb(8 26 48 / .22),inset 0 1px rgb(255 255 255 / .55); }
+.esm-nav-install-menu { position:absolute; inset-inline-start:0; top:100%; z-index:90; display:grid; grid-template-columns:1fr; gap:.2rem; width:min(18rem,calc(100vw - 2rem)); margin-top:.55rem; padding:.5rem; border:1px solid hsl(var(--hue) 78% 55% / .2); border-radius:16px; box-shadow:0 20px 54px rgb(8 26 48 / .22),inset 0 1px rgb(255 255 255 / .55); }
 .esm-nav-install-menu a { display:flex; align-items:center; justify-content:flex-start; min-width:0; padding:.65rem .75rem; border-radius:10px; font-size:.82rem; font-weight:700; text-align:start; white-space:nowrap; }
 .esm-nav-install-menu a:hover { background:rgb(var(--glass-rgb) / .55); color:hsl(var(--hue) 85% 48%); }
 .esm-nav-install-menu[hidden] { display:none !important; }
