@@ -77,9 +77,6 @@
     heroCtaTemplates: { fa: 'مشاهده قالب‌ها', ar: 'استعرض القوالب', en: 'Browse Templates' },
     heroAdminBtn: { fa: 'مدیریت قیمت‌ها (ادمین)', ar: 'إدارة الأسعار (مدير)', en: 'Manage Prices (Admin)' },
     statTemplates: { fa: 'قالب آماده', ar: 'قالب جاهز', en: 'Ready Templates' },
-    statApps: { fa: 'برنامه', ar: 'تطبيقات', en: 'Apps' },
-    statLangs: { fa: 'زبان', ar: 'لغات', en: 'Languages' },
-    statCategories: { fa: 'دسته‌بندی', ar: 'تصنيفات', en: 'Categories' },
     productLinesTitle: { fa: 'محصولات ESMAIRO', ar: 'منتجات ESMAIRO', en: 'ESMAIRO Products' },
     lineWpThemes: { fa: 'قالب وردپرس', ar: 'قوالب ووردبريس', en: 'WordPress Themes' },
     lineWpDesc: {
@@ -540,7 +537,7 @@
       + '<span class="esm-tpl-tag">' + escapeHtml(c ? tx(c.label) : tpl.category) + '</span>'
       + '</div>'
       + '<div><h3 style="margin:0;font-size:.98rem;font-weight:800"><a href="' + escapeHtml(productUrl) + '">' + escapeHtml(tplTitle(tpl)) + '</a></h3>'
-      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.6') + '</small>'
+      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.7') + '</small>'
       + '<small class="esm-product-tagline esm-muted">' + escapeHtml(tx(tpl.tagline)) + '</small>'
       + '<p class="esm-muted" style="margin:.25rem 0 0;font-size:.8rem;line-height:1.6">' + escapeHtml(tx(tpl.desc)) + '</p></div>'
       + '<div class="esm-card-foot">'

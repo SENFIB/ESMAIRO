@@ -21,6 +21,10 @@ $about_url   = add_query_arg( array( 'esmairo_page' => 'about' ), home_url( '/' 
 $tpl_count   = count( $catalog['templates'] );
 $windows_apps_count = count( array_filter( $catalog['apps'], function ( $app ) { return ! empty( $app['windows'] ); } ) );
 $android_apps_count = count( array_filter( $catalog['apps'], function ( $app ) { return ! empty( $app['android'] ); } ) );
+$plugins_count = count( $catalog['plugins'] ?? array() );
+$scripts_count = count( $catalog['scripts'] ?? array() );
+$plugins_url = home_url( '/#esm-plugins-list' );
+$scripts_url = home_url( '/#esm-scripts-list' );
 $account_url = is_user_logged_in()
     ? ( function_exists( 'wc_get_page_permalink' ) && wc_get_page_permalink( 'myaccount' ) ? wc_get_page_permalink( 'myaccount' ) : admin_url( 'profile.php' ) )
     : wp_login_url( home_url( '/' ) );
@@ -68,7 +72,16 @@ $account_url = is_user_logged_in()
 
       <nav class="esm-nav" aria-label="Main">
           <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="esm-nav-btn <?php echo 'home' === $active_tab ? 'active' : ''; ?>" data-esm-tab="home" data-i18n="navHome">خانه</a>
-          <button type="button" class="esm-nav-btn <?php echo 'products' === $active_tab ? 'active' : ''; ?>" data-esm-tab="products" data-esm-mega-toggle="products" aria-expanded="false" aria-controls="esm-mega-products"><span data-i18n="navProducts">محصولات</span><span class="esm-dropdown-indicator" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></span></button>
+          <div class="esm-nav-products">
+            <button type="button" class="esm-nav-btn <?php echo 'products' === $active_tab ? 'active' : ''; ?>" data-esm-tab="products" data-esm-mega-toggle="products" aria-expanded="false" aria-haspopup="true" aria-controls="esm-mega-products"><span data-i18n="navProducts">محصولات</span><span class="esm-dropdown-indicator" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></span></button>
+            <div id="esm-mega-products" class="esm-glass-strong esm-nav-products-menu" data-esm-mega-box>
+              <a href="<?php echo esc_url( $tpl_url ); ?>"><span data-i18n="productsWordpress">قالب‌های WordPress</span><b><?php echo esc_html( number_format_i18n( $tpl_count ) ); ?></b></a>
+              <a href="<?php echo esc_url( $windows_apps_url ); ?>"><span data-i18n="appsWindows">برنامه Windows</span><b><?php echo esc_html( number_format_i18n( $windows_apps_count ) ); ?></b></a>
+              <a href="<?php echo esc_url( $android_apps_url ); ?>"><span data-i18n="appsAndroid">برنامه Android</span><b><?php echo esc_html( number_format_i18n( $android_apps_count ) ); ?></b></a>
+              <a href="<?php echo esc_url( $plugins_url ); ?>"><span data-i18n="linePluginsTitle">افزونه‌های WordPress</span><b><?php echo esc_html( number_format_i18n( $plugins_count ) ); ?></b></a>
+              <a href="<?php echo esc_url( $scripts_url ); ?>"><span data-i18n="lineScriptsTitle">اسکریپت‌ها و کدها</span><b><?php echo esc_html( number_format_i18n( $scripts_count ) ); ?></b></a>
+            </div>
+          </div>
           <?php if ( ! empty( $catalog['categories'] ) ) : ?>
             <button type="button" class="esm-nav-btn <?php echo 'categories' === $active_tab ? 'active' : ''; ?>" data-esm-tab="categories" data-esm-mega-toggle="categories" aria-expanded="false" aria-controls="esm-mega-categories"><span data-i18n="navCategories">دسته‌بندی</span><span class="esm-dropdown-indicator" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></span></button>
           <?php endif; ?>
@@ -134,9 +147,11 @@ $account_url = is_user_logged_in()
         <span data-i18n="navProducts">محصولات</span><span class="esm-mobile-chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></span>
       </button>
       <div id="esm-mobile-products-menu" class="esm-mobile-submenu" data-esm-mobile-submenu="products" hidden>
-        <a href="<?php echo esc_url( $tpl_url ); ?>" data-i18n="productsWordpress">قالب‌های وردپرس</a>
-        <a href="<?php echo esc_url( $windows_apps_url ); ?>" data-i18n="appsWindows">برنامه Windows</a>
-        <a href="<?php echo esc_url( $android_apps_url ); ?>" data-i18n="appsAndroid">برنامه Android</a>
+        <a href="<?php echo esc_url( $tpl_url ); ?>"><span data-i18n="productsWordpress">قالب‌های WordPress</span><b><?php echo esc_html( number_format_i18n( $tpl_count ) ); ?></b></a>
+        <a href="<?php echo esc_url( $windows_apps_url ); ?>"><span data-i18n="appsWindows">برنامه Windows</span><b><?php echo esc_html( number_format_i18n( $windows_apps_count ) ); ?></b></a>
+        <a href="<?php echo esc_url( $android_apps_url ); ?>"><span data-i18n="appsAndroid">برنامه Android</span><b><?php echo esc_html( number_format_i18n( $android_apps_count ) ); ?></b></a>
+        <a href="<?php echo esc_url( $plugins_url ); ?>"><span data-i18n="linePluginsTitle">افزونه‌های WordPress</span><b><?php echo esc_html( number_format_i18n( $plugins_count ) ); ?></b></a>
+        <a href="<?php echo esc_url( $scripts_url ); ?>"><span data-i18n="lineScriptsTitle">اسکریپت‌ها و کدها</span><b><?php echo esc_html( number_format_i18n( $scripts_count ) ); ?></b></a>
       </div>
     </div>
 
@@ -159,36 +174,6 @@ $account_url = is_user_logged_in()
     <input type="search" name="s" class="esm-input" data-i18n-placeholder="searchAllPlaceholder" placeholder="جستجوی سراسر سایت..." aria-label="جستجوی سراسر سایت">
     <button class="esm-icon-btn" type="submit" aria-label="جستجو"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
   </form>
-
-  <!-- Products Dropdown ONLY -->
-  <div id="esm-mega-products" class="esm-glass-strong esm-mega" data-esm-mega-box>
-    <div class="esm-grid-3">
-      <a href="<?php echo esc_url( $tpl_url ); ?>" class="esm-surface esm-card">
-        <strong
-          data-i18n-fa="<?php echo esc_attr( 'قالب‌های WordPress (' . $tpl_count . ')' ); ?>"
-          data-i18n-ar="<?php echo esc_attr( 'قوالب WordPress (' . $tpl_count . ')' ); ?>"
-          data-i18n-en="<?php echo esc_attr( 'WordPress Themes (' . $tpl_count . ')' ); ?>"
-        >قالب‌های WordPress (<?php echo esc_html( (string) $tpl_count ); ?>)</strong>
-        <span class="esm-muted" style="font-size:.8rem" data-i18n="megaTplDesc">مشاهده، پیش‌نمایش و دانلود قالب‌های آماده برای هر کسب‌وکار.</span>
-      </a>
-      <a href="<?php echo esc_url( $windows_apps_url ); ?>" class="esm-surface esm-card">
-        <strong
-          data-i18n-fa="<?php echo esc_attr( 'برنامه‌های Windows (' . $windows_apps_count . ')' ); ?>"
-          data-i18n-ar="<?php echo esc_attr( 'تطبيقات Windows (' . $windows_apps_count . ')' ); ?>"
-          data-i18n-en="<?php echo esc_attr( 'Windows Apps (' . $windows_apps_count . ')' ); ?>"
-        >برنامه‌های Windows (<?php echo esc_html( (string) $windows_apps_count ); ?>)</strong>
-        <span class="esm-muted" style="font-size:.8rem" data-i18n="megaWindowsDesc">برنامه‌ها و فایل‌های نصب ویژهٔ Windows.</span>
-      </a>
-      <a href="<?php echo esc_url( $android_apps_url ); ?>" class="esm-surface esm-card">
-        <strong
-          data-i18n-fa="<?php echo esc_attr( 'برنامه‌های Android (' . $android_apps_count . ')' ); ?>"
-          data-i18n-ar="<?php echo esc_attr( 'تطبيقات Android (' . $android_apps_count . ')' ); ?>"
-          data-i18n-en="<?php echo esc_attr( 'Android Apps (' . $android_apps_count . ')' ); ?>"
-        >برنامه‌های Android (<?php echo esc_html( (string) $android_apps_count ); ?>)</strong>
-        <span class="esm-muted" style="font-size:.8rem" data-i18n="megaAndroidDesc">برنامه‌ها و فایل‌های نصب ویژهٔ Android.</span>
-      </a>
-    </div>
-  </div>
 
   <!-- Categories Dropdown ONLY — each category opens its own dedicated page -->
   <div id="esm-mega-categories" class="esm-glass-strong esm-mega" data-esm-mega-box>

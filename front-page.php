@@ -29,7 +29,10 @@ $apps_for_listing = array_values( array_filter( (array) $catalog['apps'], functi
 } ) );
 $tpl_count   = count( $catalog['templates'] );
 $apps_count  = count( $catalog['apps'] );
-$cat_count   = count( $catalog['categories'] );
+$windows_apps_count = count( array_filter( $catalog['apps'], function ( $app ) { return ! empty( $app['windows'] ); } ) );
+$android_apps_count = count( array_filter( $catalog['apps'], function ( $app ) { return ! empty( $app['android'] ); } ) );
+$plugins_count = count( $catalog['plugins'] ?? array() );
+$scripts_count = count( $catalog['scripts'] ?? array() );
 
 $use_custom_page = false;
 if ( 'home' === $view && is_page() && have_posts() ) {
@@ -203,10 +206,11 @@ if ( 'home' === $view && is_page() && have_posts() ) {
         <?php endif; ?>
       </div>
       <div class="esm-stats">
-        <div class="esm-surface esm-stat"><strong class="esm-accent"><?php echo $tpl_count; ?></strong><span data-i18n="statTemplates">قالب آماده</span></div>
-        <?php if ( $apps_count ) : ?><div class="esm-surface esm-stat"><strong class="esm-accent"><?php echo $apps_count; ?></strong><span data-i18n="statApps">برنامه</span></div><?php endif; ?>
-        <div class="esm-surface esm-stat"><strong class="esm-accent">3</strong><span data-i18n="statLangs">زبان</span></div>
-        <div class="esm-surface esm-stat"><strong class="esm-accent"><?php echo $cat_count; ?></strong><span data-i18n="statCategories">دسته‌بندی</span></div>
+        <div class="esm-surface esm-stat"><strong class="esm-accent"><?php echo esc_html( number_format_i18n( $tpl_count ) ); ?></strong><span data-i18n="statTemplates">قالب آماده</span></div>
+        <div class="esm-surface esm-stat"><strong class="esm-accent"><?php echo esc_html( number_format_i18n( $windows_apps_count ) ); ?></strong><span data-i18n="appsWindows">برنامه Windows</span></div>
+        <div class="esm-surface esm-stat"><strong class="esm-accent"><?php echo esc_html( number_format_i18n( $android_apps_count ) ); ?></strong><span data-i18n="appsAndroid">برنامه Android</span></div>
+        <div class="esm-surface esm-stat"><strong class="esm-accent"><?php echo esc_html( number_format_i18n( $plugins_count ) ); ?></strong><span data-i18n="linePluginsTitle">افزونه‌های WordPress</span></div>
+        <div class="esm-surface esm-stat"><strong class="esm-accent"><?php echo esc_html( number_format_i18n( $scripts_count ) ); ?></strong><span data-i18n="lineScriptsTitle">اسکریپت‌ها و کدها</span></div>
       </div>
     </section>
 
@@ -280,7 +284,7 @@ if ( 'home' === $view && is_page() && have_posts() ) {
     </section><?php endif; ?>
 
     <?php foreach ( array( 'scripts' => 'lineScriptsTitle', 'plugins' => 'linePluginsTitle' ) as $addon_type => $addon_i18n ) : if ( ! empty( $catalog[ $addon_type ] ) ) : ?>
-      <section class="esm-section"><div class="esm-sec-head"><h2 data-i18n="<?php echo esc_attr( $addon_i18n ); ?>"><?php echo 'scripts' === $addon_type ? 'اسکریپت‌ها و کدها' : 'افزونه‌های WordPress'; ?></h2></div><div class="esm-grid-3">
+      <section id="<?php echo esc_attr( 'scripts' === $addon_type ? 'esm-scripts-list' : 'esm-plugins-list' ); ?>" class="esm-section"><div class="esm-sec-head"><h2 data-i18n="<?php echo esc_attr( $addon_i18n ); ?>"><?php echo 'scripts' === $addon_type ? 'اسکریپت‌ها و کدها' : 'افزونه‌های WordPress'; ?></h2></div><div class="esm-grid-3">
         <?php foreach ( $catalog[ $addon_type ] as $addon ) : ?><article class="esm-glass esm-card">
           <?php if ( ! empty( $addon['previewImage'] ) ) : ?><img class="esm-card-img" src="<?php echo esc_url( $addon['previewImage'] ); ?>" alt="" loading="lazy"><?php endif; ?>
           <strong data-i18n-fa="<?php echo esc_attr( $addon['localizedName']['fa'] ?? '' ); ?>" data-i18n-ar="<?php echo esc_attr( $addon['localizedName']['ar'] ?? '' ); ?>" data-i18n-en="<?php echo esc_attr( $addon['localizedName']['en'] ?? '' ); ?>"><?php echo esc_html( $addon['localizedName']['fa'] ?? '' ); ?></strong>

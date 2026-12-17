@@ -70,7 +70,7 @@ function esmairo_product_record_from_post( $post, $kind, $source = array() ) {
     ) );
 
     if ( 'template' === $kind ) {
-        $record['version'] = defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.6';
+        $record['version'] = defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.7';
         $record['category'] = sanitize_key( $meta( 'category', $source['category'] ?? 'other' ) );
         $record['variant'] = array( 'fa' => $fa_name, 'ar' => $ar_name, 'en' => $en_name );
         $record['price'] = (float) $meta( 'price_usdt', $source['price'] ?? 8 );

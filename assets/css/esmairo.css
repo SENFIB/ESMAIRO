@@ -127,6 +127,13 @@ html.dark .esm-brand-name { background: linear-gradient(90deg, #ffffff, #dbeffe,
 .esm-brand-sub { font-size: 0.64rem; font-weight: 600; color: var(--muted); margin-top: 0.25rem; }
 
 .esm-nav { display: flex; align-items: center; gap: 0.25rem; }
+ .esm-nav-products { position:relative; }
+.esm-nav-products-menu { position:absolute; inset-inline-start:0; top:100%; z-index:92; display:none; grid-template-columns:1fr; gap:.2rem; width:min(21rem,calc(100vw - 2rem)); margin-top:.55rem; padding:.5rem; border:1px solid hsl(var(--hue) 78% 55% / .22); border-radius:16px; box-shadow:0 20px 54px rgb(8 26 48 / .22),inset 0 1px rgb(255 255 255 / .55); }
+.esm-nav-products-menu.open { display:grid; animation:esm-products-menu-in .18s ease-out both; }
+.esm-nav-products-menu a { display:flex; align-items:center; justify-content:space-between; gap:1rem; min-width:0; padding:.66rem .75rem; border:1px solid transparent; border-radius:11px; color:var(--text); font-size:.83rem; font-weight:750; text-align:start; transition:background .18s,border-color .18s,transform .18s; }
+.esm-nav-products-menu a:hover,.esm-nav-products-menu a:focus-visible { border-color:hsl(var(--hue) 78% 55% / .16); background:rgb(var(--glass-rgb) / .58); color:var(--esm-accent,hsl(var(--hue) 85% 45%)); transform:translateX(-2px); }
+.esm-nav-products-menu b,.esm-mobile-submenu b { display:inline-grid; min-width:1.8rem; height:1.8rem; flex:0 0 auto; place-items:center; padding-inline:.35rem; border:1px solid hsl(var(--hue) 78% 55% / .15); border-radius:999px; color:var(--esm-accent,hsl(var(--hue) 85% 45%)); background:hsl(var(--hue) 80% 55% / .09); font-size:.75rem; font-variant-numeric:tabular-nums; }
+@keyframes esm-products-menu-in { from { opacity:0; transform:translateY(-5px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
 .esm-nav-install { position:relative; }
 .esm-nav-install-menu { position:absolute; inset-inline-end:0; top:100%; z-index:90; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.25rem; width:min(29rem,calc(100vw - 2rem)); margin-top:.55rem; padding:.55rem; border:1px solid hsl(var(--hue) 78% 55% / .2); border-radius:16px; box-shadow:0 20px 54px rgb(8 26 48 / .22),inset 0 1px rgb(255 255 255 / .55); }
 .esm-nav-install-menu a { display:flex; align-items:center; justify-content:center; min-width:0; padding:.65rem .55rem; border-radius:10px; font-size:.82rem; font-weight:700; text-align:center; white-space:nowrap; }
@@ -477,7 +484,7 @@ html.dark .esm-sale-price { color:#6ee7a8; }
 .esm-mobile-menu-trigger[aria-expanded="true"] .esm-mobile-chevron { transform:rotate(180deg); box-shadow:0 3px 10px hsl(var(--hue) 80% 50% / .22); }
 .esm-mobile-submenu { display:grid; gap:.1rem; margin-inline-start:.8rem; padding-inline-start:.45rem; border-inline-start:2px solid var(--line); }
 .esm-mobile-submenu[hidden] { display:none !important; }
-.esm-mobile-submenu a { padding:.55rem .85rem; color:var(--muted); font-size:.9rem; }
+.esm-mobile-submenu a { display:flex; align-items:center; justify-content:space-between; gap:.8rem; padding:.55rem .85rem; color:var(--muted); font-size:.9rem; }
 .esm-mobile-menu-meta { margin-block-start:auto; }
 html.esm-mobile-menu-lock,html.esm-mobile-menu-lock body { overflow:hidden!important; overscroll-behavior:none; }
 @keyframes esm-mobile-drawer-in { from { opacity:.7; transform:translateX(-105%); } to { opacity:1; transform:translateX(0); } }
@@ -553,3 +560,5 @@ body.woocommerce .woocommerce-MyAccount-content table.shop_table th { background
 /* Global ESMAIRO appearance accent, adjustable from the admin appearance panel. */
 .esm-accent{color:var(--esm-accent,hsl(var(--hue) 92% 42%))!important}.esm-btn:not(.esm-btn-ghost){background:var(--esm-accent,hsl(var(--hue) 95% 48%))}.esm-nav-btn.active,.esm-preview-control.is-active{background:color-mix(in srgb,var(--esm-accent,hsl(var(--hue) 85% 48%)) 18%,transparent);color:var(--esm-accent,hsl(var(--hue) 92% 42%))}.esm-dropdown-indicator{color:var(--esm-accent,hsl(var(--hue) 85% 48%))}
 .esm-product-tagline{display:block;margin:.25rem 0;font-size:.8rem;font-weight:700;line-height:1.7}
+
+@media(prefers-reduced-motion:reduce){.esm-nav-products-menu.open{animation:none}.esm-nav-products-menu a{transition:none}}
