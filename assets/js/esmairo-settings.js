@@ -547,7 +547,7 @@
       + '<span class="esm-tpl-tag">' + escapeHtml(c ? tx(c.label) : tpl.category) + '</span>'
       + '</div>'
       + '<div><h3 style="margin:0;font-size:.98rem;font-weight:800"><a href="' + escapeHtml(productUrl) + '">' + escapeHtml(tplTitle(tpl)) + '</a></h3>'
-      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.9') + '</small>'
+      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.10') + '</small>'
       + '<small class="esm-product-tagline esm-muted">' + escapeHtml(tx(tpl.tagline)) + '</small>'
       + '<p class="esm-muted" style="margin:.25rem 0 0;font-size:.8rem;line-height:1.6">' + escapeHtml(tx(tpl.desc)) + '</p></div>'
       + '<div class="esm-card-foot">'

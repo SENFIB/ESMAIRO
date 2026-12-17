@@ -64,17 +64,21 @@ body {
   overflow-x: clip;
   max-width: 100%;
   background:
-    radial-gradient(900px 500px at 10% -10%, hsl(var(--hue) 100% 75% / 0.42), transparent 60%),
-    radial-gradient(800px 500px at 110% 10%, hsl(calc(var(--hue) + 25) 100% 70% / 0.32), transparent 60%),
-    linear-gradient(180deg, var(--bg-3), var(--bg-1) 40%, var(--bg-2));
+    radial-gradient(circle at 1px 1px, rgb(20 58 100 / .035) .7px, transparent 1px) 0 0 / 26px 26px,
+    radial-gradient(ellipse 68rem 40rem at 4% -14%, hsl(var(--hue) 96% 73% / .36), transparent 68%),
+    radial-gradient(ellipse 55rem 36rem at 104% 8%, hsl(calc(var(--hue) + 56) 92% 70% / .27), transparent 70%),
+    radial-gradient(ellipse 48rem 34rem at 54% 92%, hsl(calc(var(--hue) + 190) 88% 76% / .16), transparent 72%),
+    linear-gradient(148deg, var(--bg-3) 0%, var(--bg-1) 48%, var(--bg-2) 100%);
   background-attachment: fixed;
 }
 
 html.dark body {
   background:
-    radial-gradient(1000px 600px at 15% -10%, hsl(var(--hue) 100% 55% / 0.22), transparent 60%),
-    radial-gradient(900px 550px at 110% 0%, hsl(calc(var(--hue) + 35) 100% 60% / 0.14), transparent 55%),
-    linear-gradient(180deg, var(--bg-3), var(--bg-1) 45%, var(--bg-2));
+    radial-gradient(circle at 1px 1px, rgb(190 220 255 / .045) .7px, transparent 1px) 0 0 / 26px 26px,
+    radial-gradient(ellipse 72rem 44rem at 6% -16%, hsl(var(--hue) 92% 58% / .22), transparent 68%),
+    radial-gradient(ellipse 56rem 34rem at 105% 6%, hsl(calc(var(--hue) + 62) 88% 58% / .17), transparent 70%),
+    radial-gradient(ellipse 46rem 34rem at 56% 96%, hsl(calc(var(--hue) + 192) 88% 54% / .1), transparent 72%),
+    linear-gradient(148deg, var(--bg-3) 0%, var(--bg-1) 52%, var(--bg-2) 100%);
 }
 
 [data-anim="off"] *, [data-anim="off"] *::before, [data-anim="off"] *::after { transition: none !important; animation: none !important; }
@@ -250,6 +254,7 @@ html.dark .esm-pill { color: hsl(var(--hue) 100% 74%); }
 .esm-sec-head h2 { margin: 0; font-size: 1.5rem; font-weight: 800; }
 
 .esm-hero { padding: 2rem; }
+.esm-glass-strong.esm-hero { background:radial-gradient(ellipse at 4% 0%,hsl(var(--hue) 92% 63% / .18),transparent 54%),radial-gradient(ellipse at 100% 100%,hsl(calc(var(--hue) + 58) 88% 66% / .13),transparent 50%),rgb(var(--glass-rgb) / min(1,calc(var(--glass-alpha) + .24))); border-color:hsl(var(--hue) 80% 60% / .2); box-shadow:0 25px 65px -38px hsl(var(--hue) 82% 38% / .32),var(--shadow); }
 .esm-hero h1 { margin: 0.5rem 0; font-size: clamp(1.9rem, 3.6vw, 2.85rem); font-weight: 800; }
 .esm-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.25rem; }
 

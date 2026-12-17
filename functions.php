@@ -10,8 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $esmairo_version_file = get_template_directory() . '/VERSION';
-$esmairo_version = is_readable( $esmairo_version_file ) ? trim( file_get_contents( $esmairo_version_file ) ) : '2.2.9';
-define( 'ESMAIRO_VERSION', preg_match( '/^\d+\.\d+\.\d+$/', $esmairo_version ) ? $esmairo_version : '2.2.9' );
+$esmairo_version = is_readable( $esmairo_version_file ) ? trim( file_get_contents( $esmairo_version_file ) ) : '2.2.10';
+define( 'ESMAIRO_VERSION', preg_match( '/^\d+\.\d+\.\d+$/', $esmairo_version ) ? $esmairo_version : '2.2.10' );
 
 require_once get_template_directory() . '/inc/catalog-loader.php';
 require_once get_template_directory() . '/inc/catalog-products.php';
