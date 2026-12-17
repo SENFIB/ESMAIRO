@@ -1,0 +1,3 @@
+@font-face{font-family:Estedad;src:url("../fonts/estedad-arabic-variable.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Estedad;src:url("../fonts/estedad-latin-variable.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+FEFF,U+FFFD}
+body,.editor-styles-wrapper,.editor-styles-wrapper :where(button,input,select,textarea),.editor-post-title__input,.components-button,.components-input-control__input{font-family:Estedad,system-ui,sans-serif!important}
