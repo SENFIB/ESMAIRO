@@ -19,7 +19,7 @@ if not files:
 
 version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 if not re.fullmatch(r"\d+\.\d+\.\d+", version):
-    raise SystemExit("VERSION must contain a semantic version such as 2.2.7")
+    raise SystemExit("VERSION must contain a semantic version such as 2.2.8")
 if "style.css" not in files:
     raise SystemExit("Theme source manifest must include style.css")
 
@@ -67,10 +67,16 @@ with zipfile.ZipFile(OUTPUT) as archive:
             raise SystemExit(f"Removed starter-demo file is still packaged: {removed}")
     if any(name.startswith("esmairo-theme/assets/images/demos/") for name in names):
         raise SystemExit("Starter-demo artwork must not be included in the theme package")
-    for platform in ("wordpress", "android", "windows"):
-        for step in range(1, 5):
-            expected = f"esmairo-theme/assets/images/guides/{platform}/step-{step}.svg"
-            if expected not in names:
-                raise SystemExit(f"Missing installation guide asset: {expected}")
+    for relative_path in (
+        "assets/images/guides/wordpress/themes-screen.png",
+        "assets/images/guides/wordpress/upload-theme-button.png",
+        "assets/images/guides/wordpress/choose-theme-file.jpg",
+        "assets/images/guides/wordpress/install-success.png",
+        "assets/images/guides/android-play-protect.png",
+        "assets/images/guides/windows-app-browser-control.png",
+    ):
+        expected = f"esmairo-theme/{relative_path}"
+        if expected not in names:
+            raise SystemExit(f"Missing real installation guide screenshot: {expected}")
 
 print(f"Built {OUTPUT.relative_to(ROOT)} ({OUTPUT.stat().st_size:,} bytes, {len(files)} source files).")

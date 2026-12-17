@@ -148,16 +148,29 @@ if ( 'home' === $view && is_page() && have_posts() ) {
       ?>
       <section class="esm-install-platform" data-install-panel="<?php echo esc_attr( $guide_platform ); ?>" <?php echo $selected_guide !== $guide_platform ? 'hidden' : ''; ?>>
         <h2 class="esm-install-subtitle" data-i18n="installTitle_<?php echo esc_attr( $guide_platform ); ?>"><?php echo esc_html( ucfirst( $guide_platform ) ); ?></h2>
-        <?php if ( 'android' === $guide_platform ) : ?>
-          <article class="esm-glass esm-card esm-install-safety-guide"><h3 data-i18n="playProtectTitle">بررسی Play Protect برای APK معتبر</h3><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/guides/android-play-protect.png' ); ?>" alt="" data-i18n-alt="installAndroidImageAlt" loading="lazy"><p data-i18n="installAndStep">Android: In Play Store go to profile &gt; Play Protect &gt; Settings. For a verified APK only, temporarily turn off “Scan apps with Play Protect”; turn it back on and scan immediately after installation. Grant unknown-source permission only to the installer you trust.</p></article>
-        <?php elseif ( 'windows' === $guide_platform ) : ?>
-          <article class="esm-glass esm-card esm-install-safety-guide"><h3 data-i18n="smartControlTitle">بررسی Smart App Control در ویندوز ۱۱</h3><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/guides/windows-app-browser-control.png' ); ?>" alt="" data-i18n-alt="installWindowsImageAlt" loading="lazy"><p data-i18n="installWinStep">Windows 11: Open Windows Security &gt; App &amp; browser control &gt; Smart App Control settings. Turn it off only after independently verifying the official installer. Re-enable protection after installation whenever Windows permits.</p></article>
-        <?php endif; ?>
-        <div class="esm-grid-2 esm-install-guides">
-        <?php foreach ( $guide_steps[ $guide_platform ] as $step_index => $step ) : ?>
-          <article class="esm-glass esm-card esm-install-guide">
-            <figure class="esm-guide-figure"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/guides/' . $guide_platform . '/step-' . ( $step_index + 1 ) . '.svg' ); ?>" alt="" loading="lazy"><figcaption data-i18n="<?php echo esc_attr( $step[0] ); ?>"><?php echo esc_html( $step[1] ); ?></figcaption></figure>
+        <?php if ( 'wordpress' === $guide_platform ) : ?>
+          <div class="esm-install-real-gallery" aria-label="WordPress installation screenshots">
+            <figure class="esm-glass esm-install-real-shot"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/guides/wordpress/themes-screen.png' ); ?>" alt="" data-i18n-alt="guideWpThemesAlt" loading="lazy"><figcaption><span data-i18n="guideWpThemesCaption">صفحهٔ پوسته‌ها در پیشخوان WordPress</span><a href="https://wordpress.org/documentation/article/appearance-themes-screen/" target="_blank" rel="noopener noreferrer" data-i18n="guideImageSource">منبع تصویر</a></figcaption></figure>
+            <figure class="esm-glass esm-install-real-shot"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/guides/wordpress/upload-theme-button.png' ); ?>" alt="" data-i18n-alt="guideWpUploadAlt" loading="lazy"><figcaption><span data-i18n="guideWpUploadCaption">دکمهٔ بارگذاری پوسته</span><a href="https://www.wpzoom.com/blog/wordpress-theme-installation/" target="_blank" rel="noopener noreferrer" data-i18n="guideImageSource">منبع تصویر</a></figcaption></figure>
+            <figure class="esm-glass esm-install-real-shot"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/guides/wordpress/choose-theme-file.jpg' ); ?>" alt="" data-i18n-alt="guideWpFileAlt" loading="lazy"><figcaption><span data-i18n="guideWpFileCaption">انتخاب فایل ZIP قالب</span><a href="https://www.siteground.com/tutorials/wordpress/install-themes" target="_blank" rel="noopener noreferrer" data-i18n="guideImageSource">منبع تصویر</a></figcaption></figure>
+            <figure class="esm-glass esm-install-real-shot"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/guides/wordpress/install-success.png' ); ?>" alt="" data-i18n-alt="guideWpSuccessAlt" loading="lazy"><figcaption><span data-i18n="guideWpSuccessCaption">پیام نصب موفق و فعال‌سازی قالب</span><a href="https://wordpress.org/documentation/article/appearance-themes-screen/" target="_blank" rel="noopener noreferrer" data-i18n="guideImageSource">منبع تصویر</a></figcaption></figure>
+          </div>
+        <?php elseif ( 'android' === $guide_platform ) : ?>
+          <article class="esm-glass esm-card esm-install-safety-guide">
+            <h3 data-i18n="playProtectTitle">راهنمای تصویری Play Protect اندروید</h3>
+            <figure><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/guides/android-play-protect.png' ); ?>" alt="" data-i18n-alt="installAndroidImageAlt" loading="lazy"><figcaption><a href="https://techysnoop.com/turn-off-google-play-protect-on-android-phone-tv/" target="_blank" rel="noopener noreferrer" data-i18n="guideImageSource">منبع تصویر</a></figcaption></figure>
+            <p data-i18n="installAndStep">Android: In Play Store go to profile &gt; Play Protect &gt; Settings. For a verified APK only, temporarily turn off “Scan apps with Play Protect”; turn it back on and scan immediately after installation. Grant unknown-source permission only to the installer you trust.</p>
           </article>
+        <?php elseif ( 'windows' === $guide_platform ) : ?>
+          <article class="esm-glass esm-card esm-install-safety-guide">
+            <h3 data-i18n="smartControlTitle">راهنمای تصویری Smart App Control ویندوز</h3>
+            <figure><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/guides/windows-app-browser-control.png' ); ?>" alt="" data-i18n-alt="installWindowsImageAlt" loading="lazy"><figcaption><a href="https://support.microsoft.com/en-us/windows/security/windows-security/app-browser-control-in-the-windows-security-app" target="_blank" rel="noopener noreferrer" data-i18n="guideOfficialSource">راهنمای رسمی Microsoft</a></figcaption></figure>
+            <p data-i18n="installWinStep">Windows 11: Open Windows Security &gt; App &amp; browser control &gt; Smart App Control settings. Turn it off only after independently verifying the official installer. Re-enable protection after installation whenever Windows permits.</p>
+          </article>
+        <?php endif; ?>
+        <div class="esm-install-steps">
+        <?php foreach ( $guide_steps[ $guide_platform ] as $step_index => $step ) : ?>
+          <article class="esm-glass esm-card esm-install-guide"><span class="esm-install-step-number"><?php echo esc_html( number_format_i18n( $step_index + 1 ) ); ?></span><p data-i18n="<?php echo esc_attr( $step[0] ); ?>"><?php echo esc_html( $step[1] ); ?></p></article>
         <?php endforeach; ?>
         </div>
       </section>

@@ -37,18 +37,10 @@ const ROOT_THEME_FILES = [
   "assets/fonts/estedad-latin-variable.woff2",
   "assets/images/guides/windows-app-browser-control.png",
   "assets/images/guides/android-play-protect.png",
-  "assets/images/guides/wordpress/step-1.svg",
-  "assets/images/guides/wordpress/step-2.svg",
-  "assets/images/guides/wordpress/step-3.svg",
-  "assets/images/guides/wordpress/step-4.svg",
-  "assets/images/guides/android/step-1.svg",
-  "assets/images/guides/android/step-2.svg",
-  "assets/images/guides/android/step-3.svg",
-  "assets/images/guides/android/step-4.svg",
-  "assets/images/guides/windows/step-1.svg",
-  "assets/images/guides/windows/step-2.svg",
-  "assets/images/guides/windows/step-3.svg",
-  "assets/images/guides/windows/step-4.svg",
+  "assets/images/guides/wordpress/themes-screen.png",
+  "assets/images/guides/wordpress/upload-theme-button.png",
+  "assets/images/guides/wordpress/choose-theme-file.jpg",
+  "assets/images/guides/wordpress/install-success.png",
   "assets/images/previews/clinic-reception.jpg",
   "assets/images/previews/fashion-boutique.jpg",
   "assets/images/previews/gourmet-dining.jpg",
@@ -65,7 +57,7 @@ const ROOT_THEME_FILES = [
 function readThemeVersion(cwd: string): string {
   const version = readFileSync(path.join(cwd, "VERSION"), "utf8").trim();
   if (!/^\d+\.\d+\.\d+$/.test(version)) {
-    throw new Error("VERSION must contain a semantic version such as 2.2.7");
+    throw new Error("VERSION must contain a semantic version such as 2.2.8");
   }
   return version;
 }

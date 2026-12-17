@@ -141,6 +141,16 @@
     installAppsTitle: { fa: '۲. نصب برنامه‌ها (ویندوز و اندروید)', ar: '٢. تثبيت التطبيقات (ويندوز وأندرويد)', en: '2. Install Apps (Windows & Android)' },
     playProtectTitle: { fa: 'راهنمای تصویری Play Protect اندروید', ar: 'دليل مصور لـ Play Protect على Android', en: 'Android Play Protect visual guide' },
     smartControlTitle: { fa: 'راهنمای تصویری Smart App Control ویندوز', ar: 'دليل مصور لـ Smart App Control في Windows', en: 'Windows Smart App Control visual guide' },
+    guideImageSource: { fa: 'منبع تصویر', ar: 'مصدر الصورة', en: 'Image source' },
+    guideOfficialSource: { fa: 'راهنمای رسمی Microsoft', ar: 'دليل Microsoft الرسمي', en: 'Official Microsoft guide' },
+    guideWpThemesCaption: { fa: 'صفحهٔ پوسته‌ها در پیشخوان WordPress', ar: 'صفحة السمات في لوحة تحكم WordPress', en: 'Themes screen in the WordPress dashboard' },
+    guideWpUploadCaption: { fa: 'دکمهٔ بارگذاری پوسته', ar: 'زر رفع القالب', en: 'Upload Theme button' },
+    guideWpFileCaption: { fa: 'انتخاب فایل ZIP قالب', ar: 'اختيار ملف ZIP للقالب', en: 'Choose the theme ZIP file' },
+    guideWpSuccessCaption: { fa: 'نصب موفق و گزینهٔ فعال‌سازی', ar: 'نجاح التثبيت وخيار التفعيل', en: 'Successful install and activation option' },
+    guideWpThemesAlt: { fa: 'تصویر واقعی صفحهٔ پوسته‌های WordPress', ar: 'لقطة حقيقية لشاشة سمات WordPress', en: 'Real screenshot of the WordPress Themes screen' },
+    guideWpUploadAlt: { fa: 'تصویر واقعی دکمهٔ بارگذاری پوسته در WordPress', ar: 'لقطة حقيقية لزر رفع قالب WordPress', en: 'Real screenshot of the WordPress Upload Theme button' },
+    guideWpFileAlt: { fa: 'تصویر واقعی انتخاب فایل ZIP قالب', ar: 'لقطة حقيقية لاختيار ملف ZIP للقالب', en: 'Real screenshot of choosing a theme ZIP file' },
+    guideWpSuccessAlt: { fa: 'تصویر واقعی پیام موفقیت نصب قالب در WordPress', ar: 'لقطة حقيقية لنجاح تثبيت قالب WordPress', en: 'Real screenshot of successful WordPress theme installation' },
     installWinStep: {
       fa: 'ویندوز ۱۱: Windows Security را باز کنید و به App & browser control > Smart App Control settings بروید. فقط اگر فایل را از ناشر رسمی گرفته‌اید، امضای دیجیتال/هش آن را تأیید کرده‌اید و هشدار را بررسی کرده‌اید، Off را انتخاب کنید. پس از نصب، در صورت امکان دوباره On کنید؛ دسترسی این گزینه به نسخه و وضعیت ویندوز بستگی دارد.',
       ar: 'Windows 11: افتح Windows Security ثم App & browser control > Smart App Control settings. لا تختر Off إلا إذا كان الملف من ناشر رسمي وتحققت من توقيعه أو بصمته وفهمت التحذير. أعد تشغيل الحماية بعد التثبيت إن أمكن؛ توفر الخيار يعتمد على إصدار Windows وحالة الجهاز.',
@@ -537,7 +547,7 @@
       + '<span class="esm-tpl-tag">' + escapeHtml(c ? tx(c.label) : tpl.category) + '</span>'
       + '</div>'
       + '<div><h3 style="margin:0;font-size:.98rem;font-weight:800"><a href="' + escapeHtml(productUrl) + '">' + escapeHtml(tplTitle(tpl)) + '</a></h3>'
-      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.7') + '</small>'
+      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.8') + '</small>'
       + '<small class="esm-product-tagline esm-muted">' + escapeHtml(tx(tpl.tagline)) + '</small>'
       + '<p class="esm-muted" style="margin:.25rem 0 0;font-size:.8rem;line-height:1.6">' + escapeHtml(tx(tpl.desc)) + '</p></div>'
       + '<div class="esm-card-foot">'
