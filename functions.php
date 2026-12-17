@@ -10,8 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $esmairo_version_file = get_template_directory() . '/VERSION';
-$esmairo_version = is_readable( $esmairo_version_file ) ? trim( file_get_contents( $esmairo_version_file ) ) : '2.2.5';
-define( 'ESMAIRO_VERSION', preg_match( '/^\d+\.\d+\.\d+$/', $esmairo_version ) ? $esmairo_version : '2.2.5' );
+$esmairo_version = is_readable( $esmairo_version_file ) ? trim( file_get_contents( $esmairo_version_file ) ) : '2.2.6';
+define( 'ESMAIRO_VERSION', preg_match( '/^\d+\.\d+\.\d+$/', $esmairo_version ) ? $esmairo_version : '2.2.6' );
 
 require_once get_template_directory() . '/inc/catalog-loader.php';
 require_once get_template_directory() . '/inc/catalog-products.php';
@@ -80,6 +80,8 @@ add_action( 'after_setup_theme', function () {
         'script',
     ) );
     add_theme_support( 'align-wide' );
+    add_theme_support( 'editor-styles' );
+    add_editor_style( 'assets/css/esmairo-editor.css' );
     add_theme_support( 'woocommerce' );
     add_theme_support( 'wc-product-gallery-zoom' );
     add_theme_support( 'wc-product-gallery-lightbox' );
@@ -112,6 +114,14 @@ add_action( 'wp_enqueue_scripts', function () {
         'cat'          => $wp_cat,
         'slug'         => $wp_slug,
         'catalog'      => $catalog,
+        'appearance'   => ( function () {
+            $saved = get_option( 'esmairo_site_appearance', array() );
+            $values = wp_parse_args( $saved, esmairo_appearance_defaults() );
+            $hex = ltrim( sanitize_hex_color( $values['accent'] ) ?: '#147ac1', '#' );
+            $rgb = array( hexdec( substr( $hex, 0, 2 ) ), hexdec( substr( $hex, 2, 2 ) ), hexdec( substr( $hex, 4, 2 ) ) );
+            $hsv = esmairo_rgb_to_hsv( $rgb[0], $rgb[1], $rgb[2] );
+            return array( 'active' => ! empty( $saved ), 'hue' => (int) round( $hsv[0] ), 'accent' => sanitize_hex_color( $values['accent'] ) ?: '#147ac1', 'background' => sanitize_hex_color( $values['background'] ) ?: '#eef8ff', 'backgroundDark' => sanitize_hex_color( $values['background_dark'] ) ?: '#04070e', 'mode' => $values['mode'], 'fontSize' => (int) $values['font_size'], 'radius' => (int) $values['radius'], 'pageWidth' => (int) $values['page_width'] );
+        } )(),
     ) );
 } );
 

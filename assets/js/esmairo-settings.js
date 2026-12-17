@@ -53,6 +53,9 @@
     productsWordpress: { fa: 'قالب‌های WordPress', ar: 'قوالب WordPress', en: 'WordPress Themes' },
     appsWindows: { fa: 'برنامه Windows', ar: 'تطبيقات Windows', en: 'Windows Apps' },
     appsAndroid: { fa: 'برنامه Android', ar: 'تطبيقات Android', en: 'Android Apps' },
+    windowsInstallerDownload: { fa: 'دانلود نسخهٔ نصب‌شدنی ویندوز', ar: 'تنزيل إصدار Windows القابل للتثبيت', en: 'Download Windows installer' },
+    windowsPortableDownload: { fa: 'دانلود نسخهٔ پرتابل ویندوز', ar: 'تنزيل إصدار Windows المحمول', en: 'Download Windows portable' },
+    androidDownload: { fa: 'دانلود برنامه اندروید', ar: 'تنزيل تطبيق Android', en: 'Download Android app' },
     noAppsForPlatform: { fa: 'فعلاً برنامه‌ای برای این سیستم‌عامل منتشر نشده است.', ar: 'لا توجد تطبيقات منشورة لهذا النظام حالياً.', en: 'No apps have been published for this platform yet.' },
     megaWindowsDesc: { fa: 'برنامه‌ها و فایل‌های نصب ویژهٔ Windows.', ar: 'تطبيقات وملفات تثبيت Windows.', en: 'Windows apps and installers.' },
     megaAndroidDesc: { fa: 'برنامه‌ها و فایل‌های نصب ویژهٔ Android.', ar: 'تطبيقات وملفات تثبيت Android.', en: 'Android apps and installers.' },
@@ -139,6 +142,8 @@
     installWp3: { fa: 'فایل ZIP را بارگذاری، نصب و فعال کنید.', ar: 'ارفع ملف ZIP ثم ثبّته وفعّله.', en: 'Upload the ZIP file, install and activate it.' },
     installWp4: { fa: 'از مسیر نمایش > سفارشی‌سازی اطلاعات کسب‌وکار را وارد کنید یا با المنتور ویرایش کنید.', ar: 'من المظهر > تخصيص أدخل بيانات عملك أو حرّر الصفحات عبر Elementor.', en: 'Enter your business details in Appearance > Customize or edit visually with Elementor.' },
     installAppsTitle: { fa: '۲. نصب برنامه‌ها (ویندوز و اندروید)', ar: '٢. تثبيت التطبيقات (ويندوز وأندرويد)', en: '2. Install Apps (Windows & Android)' },
+    playProtectTitle: { fa: 'راهنمای تصویری Play Protect اندروید', ar: 'دليل مصور لـ Play Protect على Android', en: 'Android Play Protect visual guide' },
+    smartControlTitle: { fa: 'راهنمای تصویری Smart App Control ویندوز', ar: 'دليل مصور لـ Smart App Control في Windows', en: 'Windows Smart App Control visual guide' },
     installWinStep: {
       fa: 'ویندوز ۱۱: Windows Security را باز کنید و به App & browser control > Smart App Control settings بروید. فقط اگر فایل را از ناشر رسمی گرفته‌اید، امضای دیجیتال/هش آن را تأیید کرده‌اید و هشدار را بررسی کرده‌اید، Off را انتخاب کنید. پس از نصب، در صورت امکان دوباره On کنید؛ دسترسی این گزینه به نسخه و وضعیت ویندوز بستگی دارد.',
       ar: 'Windows 11: افتح Windows Security ثم App & browser control > Smart App Control settings. لا تختر Off إلا إذا كان الملف من ناشر رسمي وتحققت من توقيعه أو بصمته وفهمت التحذير. أعد تشغيل الحماية بعد التثبيت إن أمكن؛ توفر الخيار يعتمد على إصدار Windows وحالة الجهاز.',
@@ -353,6 +358,8 @@
     root.lang = state.lang;
     root.dir = state.lang === 'en' ? 'ltr' : 'rtl';
     document.body && document.body.setAttribute('dir', root.dir);
+    var siteAppearance = (window.ESMAIRO_WP && window.ESMAIRO_WP.appearance) || {};
+    if (siteAppearance.active) isDark = siteAppearance.mode === 'dark';
     root.classList.toggle('dark', isDark);
     root.dataset.density = state.compact ? 'compact' : 'comfortable';
     root.dataset.anim = state.animations ? 'on' : 'off';
@@ -364,6 +371,15 @@
     root.style.setProperty('--hue', String(Math.round(180 + state.hue * 0.6)));
     root.style.setProperty('--page-max', state.width === 'full' ? '100%' : '1180px');
     root.style.setProperty('--font-body', '"Estedad", system-ui, -apple-system, sans-serif');
+    if (siteAppearance.active) {
+      root.style.setProperty('--fs', siteAppearance.fontSize + 'px');
+      root.style.setProperty('--radius', siteAppearance.radius + 'px');
+      root.style.setProperty('--radius-sm', Math.max(6, siteAppearance.radius * 0.75) + 'px');
+      root.style.setProperty('--hue', String(siteAppearance.hue));
+      root.style.setProperty('--esm-accent', siteAppearance.accent);
+      root.style.setProperty('--page-max', siteAppearance.pageWidth + 'px');
+      root.style.setProperty('--bg-1', isDark ? siteAppearance.backgroundDark : siteAppearance.background);
+    }
     applyTranslations();
     renderClock();
   }
@@ -524,7 +540,8 @@
       + '<span class="esm-tpl-tag">' + escapeHtml(c ? tx(c.label) : tpl.category) + '</span>'
       + '</div>'
       + '<div><h3 style="margin:0;font-size:.98rem;font-weight:800"><a href="' + escapeHtml(productUrl) + '">' + escapeHtml(tplTitle(tpl)) + '</a></h3>'
-      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.5') + '</small>'
+      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.6') + '</small>'
+      + '<small class="esm-product-tagline esm-muted">' + escapeHtml(tx(tpl.tagline)) + '</small>'
       + '<p class="esm-muted" style="margin:.25rem 0 0;font-size:.8rem;line-height:1.6">' + escapeHtml(tx(tpl.desc)) + '</p></div>'
       + '<div class="esm-card-foot">'
       + '<span class="esm-price esm-accent esm-price-display">' + priceMarkup(tpl, pr) + '</span>'

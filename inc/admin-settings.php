@@ -32,6 +32,14 @@ add_action( 'admin_menu', function () {
     );
     add_submenu_page(
         'esmairo-settings',
+        'زیباسازی سایت',
+        'زیباسازی سایت',
+        'manage_options',
+        'esmairo-appearance',
+        'esmairo_render_appearance_page'
+    );
+    add_submenu_page(
+        'esmairo-settings',
         'استوری‌های ESMAIRO',
         'مدیریت استوری‌ها',
         'manage_options',
@@ -39,6 +47,80 @@ add_action( 'admin_menu', function () {
         'esmairo_render_stories_page'
     );
 } );
+
+
+/** Site appearance controls shared by every page and resettable to the theme defaults. */
+function esmairo_appearance_defaults() {
+    return array( 'accent' => '#147ac1', 'background' => '#eef8ff', 'background_dark' => '#04070e', 'mode' => 'light', 'font_size' => 16, 'radius' => 16, 'page_width' => 1180 );
+}
+
+function esmairo_render_appearance_page() {
+    if ( ! current_user_can( 'manage_options' ) ) return;
+    $notice = '';
+    if ( 'POST' === $_SERVER['REQUEST_METHOD'] && isset( $_POST['esmairo_appearance_action'] ) ) {
+        check_admin_referer( 'esmairo_appearance_save' );
+        if ( 'reset' === sanitize_key( wp_unslash( $_POST['esmairo_appearance_action'] ) ) ) {
+            delete_option( 'esmairo_site_appearance' );
+            $notice = 'ظاهر سایت به تنظیمات اولیهٔ پوسته برگشت.';
+        } else {
+            $input = isset( $_POST['appearance'] ) && is_array( $_POST['appearance'] ) ? wp_unslash( $_POST['appearance'] ) : array();
+            $defaults = esmairo_appearance_defaults();
+            $settings = array(
+                'accent' => sanitize_hex_color( $input['accent'] ?? '' ) ?: $defaults['accent'],
+                'background' => sanitize_hex_color( $input['background'] ?? '' ) ?: $defaults['background'],
+                'background_dark' => sanitize_hex_color( $input['background_dark'] ?? '' ) ?: $defaults['background_dark'],
+                'mode' => in_array( $input['mode'] ?? '', array( 'light', 'dark' ), true ) ? $input['mode'] : $defaults['mode'],
+                'font_size' => min( 20, max( 14, absint( $input['font_size'] ?? $defaults['font_size'] ) ) ),
+                'radius' => min( 30, max( 8, absint( $input['radius'] ?? $defaults['radius'] ) ) ),
+                'page_width' => min( 1600, max( 900, absint( $input['page_width'] ?? $defaults['page_width'] ) ) ),
+            );
+            update_option( 'esmairo_site_appearance', $settings, false );
+            $notice = 'تنظیمات ظاهر ذخیره شد.';
+        }
+    }
+    $settings = wp_parse_args( get_option( 'esmairo_site_appearance', array() ), esmairo_appearance_defaults() );
+    ?>
+    <div class="wrap esmairo-appearance-admin" dir="rtl">
+      <h1>زیباسازی سایت</h1>
+      <p>رنگ‌ها و اندازه‌های عمومی را در یک‌جا تنظیم کن. فونت Estedad همان فونت خود سایت است و در پنل مدیریت هم یکسان استفاده می‌شود.</p>
+      <?php if ( $notice ) : ?><div class="notice notice-success is-dismissible"><p><?php echo esc_html( $notice ); ?></p></div><?php endif; ?>
+      <form method="post" class="esmairo-appearance-card">
+        <?php wp_nonce_field( 'esmairo_appearance_save' ); ?>
+        <input type="hidden" name="esmairo_appearance_action" value="save">
+        <div class="esmairo-appearance-grid">
+          <label>رنگ اصلی سایت<input type="color" name="appearance[accent]" value="<?php echo esc_attr( $settings['accent'] ); ?>"></label>
+          <label>پس‌زمینهٔ حالت روشن<input type="color" name="appearance[background]" value="<?php echo esc_attr( $settings['background'] ); ?>"></label>
+          <label>پس‌زمینهٔ حالت تیره<input type="color" name="appearance[background_dark]" value="<?php echo esc_attr( $settings['background_dark'] ); ?>"></label>
+          <label>حالت نمایش<select name="appearance[mode]"><option value="light" <?php selected( $settings['mode'], 'light' ); ?>>روشن</option><option value="dark" <?php selected( $settings['mode'], 'dark' ); ?>>تیره</option></select></label>
+          <label>اندازهٔ نوشته (پیکسل)<input type="number" name="appearance[font_size]" min="14" max="20" value="<?php echo esc_attr( $settings['font_size'] ); ?>"></label>
+          <label>گردی گوشه‌ها (پیکسل)<input type="number" name="appearance[radius]" min="8" max="30" value="<?php echo esc_attr( $settings['radius'] ); ?>"></label>
+          <label>عرض محتوای سایت (پیکسل)<input type="number" name="appearance[page_width]" min="900" max="1600" step="10" value="<?php echo esc_attr( $settings['page_width'] ); ?>"></label>
+        </div>
+        <p><button class="button button-primary" type="submit">ذخیره و اعمال تغییرات</button></p>
+      </form>
+      <form method="post" class="esmairo-appearance-reset" onsubmit="return confirm('تمام تغییرهای ظاهر حذف و تنظیمات اولیه بازگردانی شود؟');">
+        <?php wp_nonce_field( 'esmairo_appearance_save' ); ?>
+        <input type="hidden" name="esmairo_appearance_action" value="reset">
+        <button class="button" type="submit">بازگشت به تنظیمات اولیه</button>
+      </form>
+    </div>
+    <?php
+}
+
+add_action( 'wp_head', function () {
+    if ( is_admin() ) return;
+    $settings = wp_parse_args( get_option( 'esmairo_site_appearance', array() ), esmairo_appearance_defaults() );
+    $hex = ltrim( sanitize_hex_color( $settings['accent'] ) ?: '#147ac1', '#' );
+    $r = hexdec( substr( $hex, 0, 2 ) ); $g = hexdec( substr( $hex, 2, 2 ) ); $b = hexdec( substr( $hex, 4, 2 ) );
+    $hsv = esmairo_rgb_to_hsv( $r, $g, $b );
+    printf( '<style id="esmairo-custom-appearance">:root{--hue:%d;--fs:%dpx;--radius:%dpx;--page-max:%dpx;--bg-1:%s}html%s{color-scheme:%s}</style>', (int) round( $hsv[0] ), (int) $settings['font_size'], (int) $settings['radius'], (int) $settings['page_width'], esc_attr( sanitize_hex_color( $settings['background'] ) ?: '#eef8ff' ), 'dark' === $settings['mode'] ? '.dark' : ':not(.dark)', 'dark' === $settings['mode'] ? 'dark' : 'light' );
+}, 30 );
+
+function esmairo_rgb_to_hsv( $r, $g, $b ) {
+    $r /= 255; $g /= 255; $b /= 255; $max = max( $r, $g, $b ); $min = min( $r, $g, $b ); $delta = $max - $min; $h = 0;
+    if ( $delta ) { if ( $max === $r ) $h = 60 * fmod( ( $g - $b ) / $delta, 6 ); elseif ( $max === $g ) $h = 60 * ( ( $b - $r ) / $delta + 2 ); else $h = 60 * ( ( $r - $g ) / $delta + 4 ); }
+    return array( ( $h + 360 ) % 360, $max ? $delta / $max : 0, $max );
+}
 
 function esmairo_handle_admin_posts() {
     if ( ! current_user_can( 'manage_options' ) ) {
@@ -608,7 +690,7 @@ function esmairo_render_dashboard_page() {
           </div>
         </section>
       </div>
-      <p class="esmairo-dashboard-footer">طراحی و مدیریت با <strong>ESMAIRO</strong> <span>·</span> نسخهٔ پوسته <?php echo esc_html( defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.5' ); ?></p>
+      <p class="esmairo-dashboard-footer">طراحی و مدیریت با <strong>ESMAIRO</strong> <span>·</span> نسخهٔ پوسته <?php echo esc_html( defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.6' ); ?></p>
     </div>
     <?php
 }

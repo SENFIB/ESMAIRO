@@ -29,6 +29,7 @@ const ROOT_THEME_FILES = [
   "inc/elementor-widgets.php",
   "assets/css/esmairo.css",
   "assets/css/esmairo-admin.css",
+  "assets/css/esmairo-editor.css",
   "assets/css/esmairo-login.css",
   "assets/images/esmairo-mark.svg",
   "assets/js/esmairo-settings.js",
@@ -64,7 +65,7 @@ const ROOT_THEME_FILES = [
 function readThemeVersion(cwd: string): string {
   const version = readFileSync(path.join(cwd, "VERSION"), "utf8").trim();
   if (!/^\d+\.\d+\.\d+$/.test(version)) {
-    throw new Error("VERSION must contain a semantic version such as 2.2.5");
+    throw new Error("VERSION must contain a semantic version such as 2.2.6");
   }
   return version;
 }

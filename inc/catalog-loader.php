@@ -41,11 +41,11 @@ function esmairo_product_record_from_post( $post, $kind, $source = array() ) {
         return '' !== $value && null !== $value ? $value : $fallback;
     };
     $slug = sanitize_title( $meta( 'slug', $post->post_name ) );
-    $fa_name = get_the_title( $post );
+    $fa_name = $meta( 'name_fa', get_the_title( $post ) );
     $en_name = $meta( 'name_en', $source['localizedName']['en'] ?? $source['name'] ?? ( 'template' === $kind ? 'WordPress Theme' : 'Product' ) );
     $ar_name = $meta( 'name_ar', $source['localizedName']['ar'] ?? ( 'template' === $kind ? 'قالب ووردبريس' : 'منتج' ) );
     $content = trim( wp_strip_all_tags( $post->post_content ) );
-    $fa_desc = $content ?: ( $source['desc']['fa'] ?? '' );
+    $fa_desc = $meta( 'desc_fa', $content ?: ( $source['desc']['fa'] ?? '' ) );
     $en_desc = $meta( 'desc_en', $source['desc']['en'] ?? ( 'template' === $kind ? 'A customizable WordPress theme for your business.' : 'Product details are being prepared.' ) );
     $ar_desc = $meta( 'desc_ar', $source['desc']['ar'] ?? ( 'template' === $kind ? 'قالب ووردبريس قابل للتخصيص لنشاطك التجاري.' : 'يجري إعداد تفاصيل المنتج.' ) );
     $image = get_the_post_thumbnail_url( $post, 'large' );
@@ -62,10 +62,15 @@ function esmairo_product_record_from_post( $post, $kind, $source = array() ) {
             'ar' => esmairo_lines_to_localized_items( $meta( 'features_ar' ), $meta( 'features_fa' ), $meta( 'features_en' ) ),
             'en' => esmairo_lines_to_localized_items( $meta( 'features_en' ), $meta( 'features_ar' ), $meta( 'features_fa' ) ),
         ),
+        'tagline' => array(
+            'fa' => $meta( 'tagline_fa', get_the_excerpt( $post ) ?: $fa_desc ),
+            'ar' => $meta( 'tagline_ar', $ar_desc ),
+            'en' => $meta( 'tagline_en', $en_desc ),
+        ),
     ) );
 
     if ( 'template' === $kind ) {
-        $record['version'] = defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.5';
+        $record['version'] = defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.6';
         $record['category'] = sanitize_key( $meta( 'category', $source['category'] ?? 'other' ) );
         $record['variant'] = array( 'fa' => $fa_name, 'ar' => $ar_name, 'en' => $en_name );
         $record['price'] = (float) $meta( 'price_usdt', $source['price'] ?? 8 );
@@ -79,13 +84,10 @@ function esmairo_product_record_from_post( $post, $kind, $source = array() ) {
         $record['version'] = $meta( 'version', $source['version'] ?? '1.0.0' );
         $record['price'] = (float) $meta( 'price_usdt', $source['price'] ?? 0 );
         $record['priceToman'] = (int) $meta( 'price_toman', $source['priceToman'] ?? 0 );
-        $record['windows'] = $meta( 'windows_url', '' );
+        $record['windowsInstaller'] = $meta( 'windows_installer_url', $meta( 'windows_url', '' ) );
+        $record['windowsPortable'] = $meta( 'windows_portable_url', '' );
+        $record['windows'] = $record['windowsInstaller'] ?: $record['windowsPortable'];
         $record['android'] = $meta( 'android_url', '' );
-        $record['tagline'] = array(
-            'fa' => get_the_excerpt( $post ) ?: $fa_desc,
-            'ar' => $meta( 'tagline_ar', $ar_desc ),
-            'en' => $meta( 'tagline_en', $en_desc ),
-        );
     }
     return $record;
 }
@@ -115,7 +117,7 @@ function esmairo_get_catalog() {
         $slug = sanitize_title( get_post_meta( $post->ID, '_esmairo_slug', true ) ?: $post->post_name );
         $app = esmairo_product_record_from_post( $post, 'app', $source_apps[ $slug ] ?? array() );
         // Public app listings require at least one uploaded, real installer.
-        if ( empty( $app['windows'] ) && empty( $app['android'] ) ) continue;
+        if ( empty( $app['windowsInstaller'] ) && empty( $app['windowsPortable'] ) && empty( $app['windows'] ) && empty( $app['android'] ) ) continue;
         $apps[] = $app;
     }
     $data['apps'] = $apps;

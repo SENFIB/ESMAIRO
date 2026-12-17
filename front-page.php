@@ -103,6 +103,7 @@ if ( 'home' === $view && is_page() && have_posts() ) {
             <?php if ( ! empty( $app['previewImage'] ) ) : ?><a href="<?php echo esc_url( $app['permalink'] ?? $install_url ); ?>"><img class="esm-card-img" src="<?php echo esc_url( $app['previewImage'] ); ?>" alt="<?php echo esc_attr( $app['localizedName']['fa'] ?? $app['name'] ); ?>" loading="lazy"></a><?php endif; ?>
             <strong style="font-size:1.12rem"><a href="<?php echo esc_url( $app['permalink'] ?? $install_url ); ?>" data-i18n-fa="<?php echo esc_attr( $app['localizedName']['fa'] ?? $app['name'] ); ?>" data-i18n-ar="<?php echo esc_attr( $app['localizedName']['ar'] ?? $app['name'] ); ?>" data-i18n-en="<?php echo esc_attr( $app['localizedName']['en'] ?? $app['name'] ); ?>"><?php echo esc_html( $app['localizedName']['fa'] ?? $app['name'] ); ?></a></strong>
             <span class="esm-muted" style="font-size:.78rem">v<?php echo esc_html( $app['version'] ); ?> · <span data-i18n="<?php echo 'windows' === $apps_platform ? 'appsWindows' : ( 'android' === $apps_platform ? 'appsAndroid' : 'winAndAndroid' ); ?>"><?php echo 'windows' === $apps_platform ? 'Windows' : ( 'android' === $apps_platform ? 'Android' : 'ویندوز و اندروید' ); ?></span></span>
+            <small class="esm-product-tagline esm-muted" data-i18n-fa="<?php echo esc_attr( $app['tagline']['fa'] ?? '' ); ?>" data-i18n-ar="<?php echo esc_attr( $app['tagline']['ar'] ?? '' ); ?>" data-i18n-en="<?php echo esc_attr( $app['tagline']['en'] ?? '' ); ?>"><?php echo esc_html( $app['tagline']['fa'] ?? '' ); ?></small>
             <p
               class="esm-muted"
               style="margin:0;font-size:.86rem"
@@ -110,6 +111,11 @@ if ( 'home' === $view && is_page() && have_posts() ) {
               data-i18n-ar="<?php echo esc_attr( $app['desc']['ar'] ?? '' ); ?>"
               data-i18n-en="<?php echo esc_attr( $app['desc']['en'] ?? '' ); ?>"
             ><?php echo esc_html( $app['desc']['fa'] ); ?></p>
+            <div class="esm-app-downloads">
+              <?php if ( ! empty( $app['windowsInstaller'] ) ) : ?><a class="esm-btn esm-btn-sm" href="<?php echo esc_url( $app['windowsInstaller'] ); ?>" data-i18n="windowsInstallerDownload" download>دانلود نسخهٔ نصب‌شدنی ویندوز</a><?php endif; ?>
+              <?php if ( ! empty( $app['windowsPortable'] ) ) : ?><a class="esm-btn esm-btn-sm esm-btn-ghost" href="<?php echo esc_url( $app['windowsPortable'] ); ?>" data-i18n="windowsPortableDownload" download>دانلود نسخهٔ پرتابل ویندوز</a><?php endif; ?>
+              <?php if ( ! empty( $app['android'] ) ) : ?><a class="esm-btn esm-btn-sm" href="<?php echo esc_url( $app['android'] ); ?>" data-i18n="androidDownload" download>دانلود برنامه اندروید</a><?php endif; ?>
+            </div>
             <a href="<?php echo esc_url( $app['permalink'] ?? $install_url ); ?>" class="esm-btn esm-btn-sm esm-btn-ghost" style="margin-top:auto">مشاهدهٔ جزئیات</a>
           </article>
         <?php endforeach; ?>
@@ -139,6 +145,11 @@ if ( 'home' === $view && is_page() && have_posts() ) {
       ?>
       <section class="esm-install-platform" data-install-panel="<?php echo esc_attr( $guide_platform ); ?>" <?php echo $selected_guide !== $guide_platform ? 'hidden' : ''; ?>>
         <h2 class="esm-install-subtitle" data-i18n="installTitle_<?php echo esc_attr( $guide_platform ); ?>"><?php echo esc_html( ucfirst( $guide_platform ) ); ?></h2>
+        <?php if ( 'android' === $guide_platform ) : ?>
+          <article class="esm-glass esm-card esm-install-safety-guide"><h3 data-i18n="playProtectTitle">بررسی Play Protect برای APK معتبر</h3><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/guides/android-play-protect.png' ); ?>" alt="" data-i18n-alt="installAndroidImageAlt" loading="lazy"><p data-i18n="installAndStep">Android: In Play Store go to profile &gt; Play Protect &gt; Settings. For a verified APK only, temporarily turn off “Scan apps with Play Protect”; turn it back on and scan immediately after installation. Grant unknown-source permission only to the installer you trust.</p></article>
+        <?php elseif ( 'windows' === $guide_platform ) : ?>
+          <article class="esm-glass esm-card esm-install-safety-guide"><h3 data-i18n="smartControlTitle">بررسی Smart App Control در ویندوز ۱۱</h3><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/guides/windows-app-browser-control.png' ); ?>" alt="" data-i18n-alt="installWindowsImageAlt" loading="lazy"><p data-i18n="installWinStep">Windows 11: Open Windows Security &gt; App &amp; browser control &gt; Smart App Control settings. Turn it off only after independently verifying the official installer. Re-enable protection after installation whenever Windows permits.</p></article>
+        <?php endif; ?>
         <div class="esm-grid-2 esm-install-guides">
         <?php foreach ( $guide_steps[ $guide_platform ] as $step_index => $step ) : ?>
           <article class="esm-glass esm-card esm-install-guide">
@@ -257,6 +268,11 @@ if ( 'home' === $view && is_page() && have_posts() ) {
               data-i18n-ar="<?php echo esc_attr( $app['tagline']['ar'] ?? '' ); ?>"
               data-i18n-en="<?php echo esc_attr( $app['tagline']['en'] ?? '' ); ?>"
             ><?php echo esc_html( $app['tagline']['fa'] ); ?></p>
+            <div class="esm-app-downloads">
+              <?php if ( ! empty( $app['windowsInstaller'] ) ) : ?><a class="esm-btn esm-btn-sm" href="<?php echo esc_url( $app['windowsInstaller'] ); ?>" data-i18n="windowsInstallerDownload" download>دانلود نسخهٔ نصب‌شدنی ویندوز</a><?php endif; ?>
+              <?php if ( ! empty( $app['windowsPortable'] ) ) : ?><a class="esm-btn esm-btn-sm esm-btn-ghost" href="<?php echo esc_url( $app['windowsPortable'] ); ?>" data-i18n="windowsPortableDownload" download>دانلود نسخهٔ پرتابل ویندوز</a><?php endif; ?>
+              <?php if ( ! empty( $app['android'] ) ) : ?><a class="esm-btn esm-btn-sm" href="<?php echo esc_url( $app['android'] ); ?>" data-i18n="androidDownload" download>دانلود برنامه اندروید</a><?php endif; ?>
+            </div>
             <a href="<?php echo esc_url( $app['permalink'] ?? $install_url ); ?>" class="esm-btn esm-btn-sm esm-btn-ghost" style="margin-top:auto">مشاهدهٔ جزئیات</a>
           </article>
         <?php endforeach; ?>
@@ -268,6 +284,7 @@ if ( 'home' === $view && is_page() && have_posts() ) {
         <?php foreach ( $catalog[ $addon_type ] as $addon ) : ?><article class="esm-glass esm-card">
           <?php if ( ! empty( $addon['previewImage'] ) ) : ?><img class="esm-card-img" src="<?php echo esc_url( $addon['previewImage'] ); ?>" alt="" loading="lazy"><?php endif; ?>
           <strong data-i18n-fa="<?php echo esc_attr( $addon['localizedName']['fa'] ?? '' ); ?>" data-i18n-ar="<?php echo esc_attr( $addon['localizedName']['ar'] ?? '' ); ?>" data-i18n-en="<?php echo esc_attr( $addon['localizedName']['en'] ?? '' ); ?>"><?php echo esc_html( $addon['localizedName']['fa'] ?? '' ); ?></strong>
+          <small class="esm-product-tagline esm-muted" data-i18n-fa="<?php echo esc_attr( $addon['tagline']['fa'] ?? '' ); ?>" data-i18n-ar="<?php echo esc_attr( $addon['tagline']['ar'] ?? '' ); ?>" data-i18n-en="<?php echo esc_attr( $addon['tagline']['en'] ?? '' ); ?>"><?php echo esc_html( $addon['tagline']['fa'] ?? '' ); ?></small>
           <p class="esm-muted" data-i18n-fa="<?php echo esc_attr( $addon['desc']['fa'] ?? '' ); ?>" data-i18n-ar="<?php echo esc_attr( $addon['desc']['ar'] ?? '' ); ?>" data-i18n-en="<?php echo esc_attr( $addon['desc']['en'] ?? '' ); ?>"><?php echo esc_html( $addon['desc']['fa'] ?? '' ); ?></p>
           <a class="esm-btn esm-btn-sm" href="<?php echo esc_url( $addon['download'] ); ?>" download data-i18n="downloadProduct">دریافت محصول</a>
         </article><?php endforeach; ?>

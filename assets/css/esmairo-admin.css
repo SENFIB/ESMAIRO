@@ -1,3 +1,6 @@
+@font-face{font-family:Estedad;src:url("../fonts/estedad-arabic-variable.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Estedad;src:url("../fonts/estedad-latin-variable.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+FEFF,U+FFFD}
+.wp-admin,.wp-admin :where(button,input,select,textarea){font-family:Estedad,system-ui,sans-serif}
 /* ESMAIRO control room: branded WordPress administration with the familiar WP tools intact. */
 :root { --esm-admin-bg:#f3f7fc; --esm-admin-card:#fff; --esm-admin-ink:#112640; --esm-admin-muted:#657b92; --esm-admin-line:#dce7f2; --esm-admin-blue:#0869b6; }
 .wp-admin { background:var(--esm-admin-bg); color:var(--esm-admin-ink); }
@@ -124,3 +127,9 @@
 .wp-admin.esmairo-admin-dark .esmairo-dashboard-links a>.dashicons { background:#1a3553; }
 @media(max-width:900px) { .esmairo-dashboard-columns { grid-template-columns:1fr; } }
 @media(max-width:700px) { .esmairo-dashboard { margin:14px auto!important; } .esmairo-dashboard-hero { align-items:flex-start; flex-direction:column; } .esmairo-dashboard-stats { grid-template-columns:1fr; gap:10px; } .esmairo-dashboard-stat { padding:14px; } .esmairo-dashboard-stat i { font-size:9px; } }
+
+/* Central visual identity settings */
+.esmairo-appearance-admin{max-width:1000px}.esmairo-appearance-admin>h1{margin-top:24px;font-weight:850}.esmairo-appearance-card,.esmairo-appearance-reset{margin-top:20px;padding:clamp(18px,3vw,30px);border:1px solid #dce7f2;border-radius:20px;background:#fff;box-shadow:0 14px 38px rgb(15 48 82 / .07)}.esmairo-appearance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.esmairo-appearance-grid label{display:grid;gap:8px;color:#304963;font-weight:750}.esmairo-appearance-grid input,.esmairo-appearance-grid select{width:100%;min-height:42px;border:1px solid #d5e2ef;border-radius:11px;padding:8px 11px;background:#f8fbff;font:inherit}.esmairo-appearance-grid input[type=color]{padding:4px;max-width:140px}.esmairo-appearance-card .button-primary{min-height:42px;padding-inline:18px;border-radius:11px;font-weight:800}.esmairo-appearance-reset{padding:14px;background:#fff9f4;border-color:#f2d5bd;box-shadow:none}.wp-admin.esmairo-admin-dark .esmairo-appearance-card,.wp-admin.esmairo-admin-dark .esmairo-appearance-reset{background:#142238;border-color:#2c405c}.wp-admin.esmairo-admin-dark .esmairo-appearance-grid label{color:#e5edf8}@media(max-width:680px){.esmairo-appearance-grid{grid-template-columns:1fr}}
+
+.wp-admin #esmairo-product-data .form-table textarea,.wp-admin #esmairo-product-data .form-table input{font-family:Estedad,system-ui,sans-serif}.wp-admin #esmairo-product-data .form-table textarea:required:invalid,.wp-admin #esmairo-product-data .form-table input:required:invalid{border-inline-start:3px solid #e3a12b}
+.wp-admin #wpcontent,.wp-admin #wpadminbar,.wp-admin #adminmenu,.wp-admin #adminmenu .wp-submenu,.wp-admin .wrap,.wp-admin .postbox{font-family:Estedad,system-ui,sans-serif}

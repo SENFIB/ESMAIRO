@@ -128,7 +128,7 @@ html.dark .esm-brand-name { background: linear-gradient(90deg, #ffffff, #dbeffe,
 
 .esm-nav { display: flex; align-items: center; gap: 0.25rem; }
 .esm-nav-install { position:relative; }
-.esm-nav-install-menu { position:absolute; inset-inline-end:0; top:calc(100% + .45rem); z-index:90; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.2rem; width:min(27rem,calc(100vw - 2rem)); padding:.45rem; }
+.esm-nav-install-menu { position:absolute; inset-inline-end:0; top:100%; z-index:90; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.25rem; width:min(29rem,calc(100vw - 2rem)); margin-top:.55rem; padding:.55rem; border:1px solid hsl(var(--hue) 78% 55% / .2); border-radius:16px; box-shadow:0 20px 54px rgb(8 26 48 / .22),inset 0 1px rgb(255 255 255 / .55); }
 .esm-nav-install-menu a { display:flex; align-items:center; justify-content:center; min-width:0; padding:.65rem .55rem; border-radius:10px; font-size:.82rem; font-weight:700; text-align:center; white-space:nowrap; }
 .esm-nav-install-menu a:hover { background:rgb(var(--glass-rgb) / .55); color:hsl(var(--hue) 85% 48%); }
 .esm-nav-install-menu[hidden] { display:none !important; }
@@ -547,3 +547,9 @@ body.woocommerce .woocommerce-error { border-inline-start-color:#dc4458; }
 body.woocommerce .woocommerce-MyAccount-content table.shop_table { overflow:hidden; border:1px solid var(--line); border-radius:14px; border-collapse:separate; border-spacing:0; }
 body.woocommerce .woocommerce-MyAccount-content table.shop_table th { background:rgb(var(--glass-rgb) / .55); color:var(--text); }
 @media(max-width:760px) { body.woocommerce-account .woocommerce { grid-template-columns:1fr; } body.woocommerce-account .woocommerce-MyAccount-navigation ul { grid-template-columns:repeat(2,minmax(0,1fr)); } body.woocommerce-account .woocommerce-MyAccount-navigation a { min-height:44px; justify-content:center; text-align:center; } }
+
+.esm-app-downloads { display:grid; gap:.4rem; width:100%; margin-top:.35rem; }.esm-app-downloads .esm-btn { width:100%; text-align:center; }.esm-install-safety-guide { display:grid; grid-template-columns:minmax(200px,.7fr) minmax(0,1fr); align-items:center; gap:1rem; margin-block:1rem; }.esm-install-safety-guide h3 { grid-column:1/-1; margin:0; }.esm-install-safety-guide img { width:100%; max-height:300px; object-fit:contain; border:1px solid var(--line); border-radius:14px; background:#fff; }.esm-install-safety-guide p { margin:0; color:var(--muted); font-size:.86rem; line-height:1.9; }@media(max-width:700px){.esm-install-safety-guide{grid-template-columns:1fr}}
+
+/* Global ESMAIRO appearance accent, adjustable from the admin appearance panel. */
+.esm-accent{color:var(--esm-accent,hsl(var(--hue) 92% 42%))!important}.esm-btn:not(.esm-btn-ghost){background:var(--esm-accent,hsl(var(--hue) 95% 48%))}.esm-nav-btn.active,.esm-preview-control.is-active{background:color-mix(in srgb,var(--esm-accent,hsl(var(--hue) 85% 48%)) 18%,transparent);color:var(--esm-accent,hsl(var(--hue) 92% 42%))}.esm-dropdown-indicator{color:var(--esm-accent,hsl(var(--hue) 85% 48%))}
+.esm-product-tagline{display:block;margin:.25rem 0;font-size:.8rem;font-weight:700;line-height:1.7}
