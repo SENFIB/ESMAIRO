@@ -116,10 +116,10 @@ export function TemplateDetail({ slug }: { slug: string }) {
             en: `Plugins required by ${tpl.localizedName.en} are listed below; base plugins are shared by all templates.`,
           })}
         </p>
-        <PluginList keys={plugins} />
-        <p className="mt-3 text-xs text-muted">
-          {plugins.map((k) => PLUGINS[k].name).join(" · ")}
-        </p>
+        {plugins.length ? <>
+          <PluginList keys={plugins} />
+          <p className="mt-3 text-xs text-muted">{plugins.map((k) => PLUGINS[k].name).join(" · ")}</p>
+        </> : null}
       </section>
 
       {/* Install guide specific to this template */}

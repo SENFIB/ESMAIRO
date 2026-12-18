@@ -66,9 +66,7 @@ type AppContextValue = {
 const AppContext = createContext<AppContextValue | null>(null);
 
 function detectBrowserLang(): Lang {
-  if (typeof navigator === "undefined") return DEFAULT_SETTINGS.lang;
-  const code = (navigator.language || "").slice(0, 2) as Lang;
-  return LANGS.includes(code) ? code : DEFAULT_SETTINGS.lang;
+  return DEFAULT_SETTINGS.lang;
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -82,27 +80,41 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [clockNow, setClockNow] = useState(0);
 
-  // Load persisted state once on the client (per device / browser).
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
-      const loaded = raw ? sanitizeSettings(JSON.parse(raw)) : { ...DEFAULT_SETTINGS, lang: detectBrowserLang() };
-      setSettingsState(loaded);
-    } catch {
-      setSettingsState({ ...DEFAULT_SETTINGS, lang: detectBrowserLang() });
-    }
-    try {
-      const rawCart = localStorage.getItem(CART_STORAGE_KEY);
-      const parsed = rawCart ? (JSON.parse(rawCart) as unknown) : [];
-      setCart(Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : []);
-    } catch {
-      setCart([]);
-    }
-    try {
-      const savedLicense = localStorage.getItem(LICENSE_STORAGE_KEY);
-      if (savedLicense) setLicense(savedLicense);
-    } catch {}
+    const initial = window.setTimeout(() => setClockNow(Date.now()), 0);
+    const interval = window.setInterval(() => setClockNow(Date.now()), 60_000);
+    return () => { window.clearTimeout(initial); window.clearInterval(interval); };
+  }, []);
+
+  // Hydrate browser-only storage asynchronously, keeping SSR and the first client render identical.
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener("change", onChange);
+    const hydrate = window.setTimeout(() => {
+      try {
+        const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+        const loaded = raw ? sanitizeSettings(JSON.parse(raw)) : { ...DEFAULT_SETTINGS, lang: detectBrowserLang() };
+        setSettingsState(loaded);
+      } catch {
+        setSettingsState({ ...DEFAULT_SETTINGS, lang: detectBrowserLang() });
+      }
+      try {
+        const rawCart = localStorage.getItem(CART_STORAGE_KEY);
+        const parsed = rawCart ? (JSON.parse(rawCart) as unknown) : [];
+        setCart(Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : []);
+      } catch {
+        setCart([]);
+      }
+      try {
+        const savedLicense = localStorage.getItem(LICENSE_STORAGE_KEY);
+        if (savedLicense) setLicense(savedLicense);
+      } catch {}
+      setSystemDark(mq.matches);
+      setMounted(true);
+    }, 0);
 
     // Fetch live admin session status + DB price overrides
     fetch("/api/admin")
@@ -119,12 +131,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => {});
 
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    setSystemDark(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
-    mq.addEventListener("change", onChange);
-    setMounted(true);
-    return () => mq.removeEventListener("change", onChange);
+    return () => { window.clearTimeout(hydrate); mq.removeEventListener("change", onChange); };
   }, []);
 
   const isDark = settings.theme === "dark" || (settings.theme === "system" && systemDark);
@@ -206,14 +213,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
             .join(""),
         ),
       ) as { slugs?: string[]; exp?: number };
-      if (!json.exp || Date.now() > json.exp) return [];
+      if (!json.exp || !clockNow || clockNow > json.exp) return [];
       return Array.isArray(json.slugs) ? json.slugs : [];
     } catch {
       return [];
     }
-  }, [license]);
+  }, [license, clockNow]);
 
-  // Admin automatically owns/can freely download all 225 templates.
+  // Admin automatically owns/can freely download every published template.
   const owns = useCallback((slug: string) => isAdmin || ownedSlugs.includes(slug), [isAdmin, ownedSlugs]);
   const downloadUrl = useCallback(
     (slug: string) => {

@@ -4,6 +4,7 @@ import { createThemeScreenshotPng } from "./png";
 import { createZip, type ZipEntry } from "./zip";
 
 const ROOT_THEME_FILES = [
+  "VERSION",
   "style.css",
   "rtl.css",
   "functions.php",
@@ -13,50 +14,73 @@ const ROOT_THEME_FILES = [
   "index.php",
   "page.php",
   "single.php",
+  "single-esmairo_template.php",
+  "single-esmairo_app.php",
+  "comments.php",
   "archive.php",
   "404.php",
   "readme.txt",
   "inc/esmairo-catalog-data.json",
   "inc/catalog-loader.php",
+  "inc/catalog-products.php",
   "inc/admin-settings.php",
   "inc/email-handler.php",
   "inc/theme-downloader.php",
   "inc/elementor-widgets.php",
   "assets/css/esmairo.css",
+  "assets/css/esmairo-admin.css",
+  "assets/css/esmairo-editor.css",
+  "assets/css/esmairo-login.css",
+  "assets/images/esmairo-mark.svg",
   "assets/js/esmairo-settings.js",
-  "assets/fonts/estedad-ar-400.woff2",
-  "assets/fonts/estedad-ar-500.woff2",
-  "assets/fonts/estedad-ar-600.woff2",
-  "assets/fonts/estedad-ar-700.woff2",
-  "assets/fonts/estedad-ar-800.woff2",
-  "assets/fonts/estedad-lat-400.woff2",
-  "assets/fonts/estedad-lat-600.woff2",
-  "assets/fonts/estedad-lat-700.woff2",
-  "assets/fonts/estedad-lat-800.woff2",
-  "assets/fonts/shabnam-400.woff2",
-  "assets/fonts/shabnam-500.woff2",
-  "assets/fonts/shabnam-700.woff2",
-  "assets/fonts/sahel-400.woff2",
-  "assets/fonts/sahel-600.woff2",
-  "assets/fonts/sahel-700.woff2",
+  "assets/fonts/estedad-arabic-variable.woff2",
+  "assets/fonts/estedad-latin-variable.woff2",
+  "assets/images/guides/windows-app-browser-control.png",
+  "assets/images/guides/android-play-protect.png",
+  "assets/images/guides/wordpress/themes-screen.png",
+  "assets/images/guides/wordpress/upload-theme-button.png",
+  "assets/images/guides/wordpress/choose-theme-file.jpg",
+  "assets/images/guides/wordpress/install-success.png",
+  "assets/images/previews/clinic-reception.jpg",
+  "assets/images/previews/fashion-boutique.jpg",
+  "assets/images/previews/gourmet-dining.jpg",
+  "assets/images/previews/coworking-office.jpg",
+  "assets/images/SOURCES.md",
 ] as const;
 
 /**
- * Packages the complete root ESMAIRO WordPress theme (authentic Persian Estedad,
- * Shabnam & Sahel fonts, full 3-language live i18n across every element including
- * .esm-hero, all 225 templates, wp-admin price manager, hidden email handler,
+ * Packages the complete root ESMAIRO WordPress theme (self-hosted Estedad variable
+ * font, empty template catalog (no default themes), native WordPress product management,
+ * admin price tools, hidden email handler,
  * crash-free in-memory admin downloader, and 1200x900 screenshot.png).
  */
+function readThemeVersion(cwd: string): string {
+  const version = readFileSync(path.join(cwd, "VERSION"), "utf8").trim();
+  if (!/^\d+\.\d+\.\d+$/.test(version)) {
+    throw new Error("VERSION must contain a semantic version such as 2.2.10");
+  }
+  return version;
+}
+
 export function buildMainWordPressThemeZip(): Uint8Array {
   const cwd = process.cwd();
+  const version = readThemeVersion(cwd);
   const entries: ZipEntry[] = [];
 
   for (const rel of ROOT_THEME_FILES) {
     const abs = path.join(cwd, rel);
     if (existsSync(abs)) {
+      let content = readFileSync(abs);
+      if (rel === "style.css") {
+        const css = content.toString("utf8");
+        if (!/^Theme Name:\s*.+$/m.test(css) || !/^Version:\s*.+$/m.test(css)) {
+          throw new Error("style.css must contain valid Theme Name and Version headers");
+        }
+        content = Buffer.from(css.replace(/^Version:\s*[^\r\n]+/m, `Version: ${version}`), "utf8");
+      }
       entries.push({
         name: `esmairo-theme/${rel}`,
-        content: readFileSync(abs),
+        content,
       });
     }
   }

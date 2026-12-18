@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 /**
  * Checkout: takes the cart and returns either
  *  - a real ZarinPal payment URL (when ZARINPAL_MERCHANT_ID is configured), or
- *  - a demo download license (gateway not configured yet) so the paid files
- *    can be downloaded end-to-end during setup.
+ *  - a demo download license only in non-production setup/QA when no gateway is configured.
+ * Production checkout is unavailable until a real payment gateway is configured.
  * The download route only accepts the signed license token.
  */
 export async function POST(request: Request) {
@@ -32,6 +32,11 @@ export async function POST(request: Request) {
   const totalUsdt = items.reduce((sum, item) => sum + item.price, 0);
   const origin = new URL(request.url).origin;
   const gatewayConfigured = Boolean(zarinpalMerchantId());
+
+  // Keep the no-gateway license flow for local setup/QA only; never expose paid ZIPs for free in production.
+  if (!gatewayConfigured && process.env.NODE_ENV === "production") {
+    return NextResponse.json({ ok: false, error: "payment_unavailable" }, { status: 503 });
+  }
 
   const payment = await createPaymentRequest({
     amountUsdt: totalUsdt,
@@ -62,6 +67,6 @@ export async function GET() {
     ok: true,
     gateway: activeGateway(),
     gatewayConfigured: Boolean(zarinpalMerchantId()),
-    note: "Set ZARINPAL_MERCHANT_ID to take Toman payments. Until then checkout issues a demo download license.",
+    note: "Configure ZARINPAL_MERCHANT_ID before production sales. Without a gateway, demo licenses are limited to non-production setup and QA.",
   });
 }

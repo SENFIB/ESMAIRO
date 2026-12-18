@@ -1,0 +1,62 @@
+name: Build ESMAIRO WordPress theme
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "*.php"
+      - "style.css"
+      - "readme.txt"
+      - "screenshot.png"
+      - "assets/**"
+      - "inc/**"
+      - "src/lib/wp-main-theme.ts"
+      - "VERSION"
+      - "scripts/build-wp-theme-zip.py"
+      - "scripts/sync-theme-version.mjs"
+      - "artifacts/esmairo-wordpress-theme.zip"
+      - ".github/workflows/download-wordpress-theme.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  publish-theme-package:
+    name: Build and publish installable theme archive
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Synchronize theme version from VERSION
+        run: node scripts/sync-theme-version.mjs
+      - name: Build and verify WordPress theme ZIP
+        run: python3 scripts/build-wp-theme-zip.py
+      - name: Unpack installable theme for a single-level Actions artifact
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          import zipfile
+
+          source = Path("artifacts/esmairo-wordpress-theme.zip")
+          destination = Path("artifacts/wp-installable-artifact")
+          shutil.rmtree(destination, ignore_errors=True)
+          destination.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(source) as archive:
+              if archive.testzip() is not None:
+                  raise SystemExit("Theme ZIP failed its integrity check")
+              archive.extractall(destination)
+          expected = destination / "esmairo-theme" / "style.css"
+          if not expected.is_file():
+              raise SystemExit("Installable artifact must contain esmairo-theme/style.css")
+          if list(destination.rglob("*.zip")):
+              raise SystemExit("Nested ZIP detected in the Actions artifact staging folder")
+          print(f"Prepared {sum(1 for item in destination.rglob('*') if item.is_file())} theme files; no nested ZIPs.")
+          PY
+      - name: Upload the installable theme (no nested ZIP)
+        uses: actions/upload-artifact@v4
+        with:
+          name: esmairo-wordpress-theme
+          path: artifacts/wp-installable-artifact/**
+          if-no-files-found: error
+          retention-days: 30

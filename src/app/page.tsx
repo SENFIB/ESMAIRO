@@ -6,7 +6,8 @@ import { useApp } from "@/components/app-provider";
 import { LogoMark } from "@/components/logo";
 import { AppCard, SectionTitle, TemplateCard } from "@/components/ui";
 import { CategoryExplorer } from "@/components/category-explorer";
-import { APPS, CATEGORIES, TEMPLATES } from "@/lib/catalog";
+import { StoriesBar } from "@/components/stories";
+import { APPS, ACTIVE_CATEGORIES, TEMPLATES } from "@/lib/catalog";
 import type { L10n } from "@/lib/i18n";
 
 const PRODUCT_LINES: { icon: typeof Palette; title: L10n; desc: L10n; href: string }[] = [
@@ -14,9 +15,9 @@ const PRODUCT_LINES: { icon: typeof Palette; title: L10n; desc: L10n; href: stri
     icon: LayoutTemplate,
     title: { fa: "قالب وردپرس", ar: "قوالب ووردبريس", en: "WordPress themes" },
     desc: {
-      fa: "بیش از دویست قالب آماده برای هر کسب‌وکار، با پیش‌نمایش زنده، راهنمای نصب اختصاصی و دانلود مستقیم.",
-      ar: "أكثر من مئتي قالب جاهز لكل نشاط، مع معاينة مباشرة ودليل تثبيت خاص وتنزيل مباشر.",
-      en: "200+ ready templates for every business, with live preview, dedicated install guide and direct download.",
+      fa: "پوستهٔ وردپرس ESMAIRO برای راه‌اندازی و مدیریت سایت، همراه برنامه‌های کاربردی.",
+      ar: "قالب ووردبريس من ESMAIRO لإدارة الموقع، إلى جانب تطبيقات عملية.",
+      en: "The ESMAIRO WordPress theme for managing your website, alongside practical apps.",
     },
     href: "/templates",
   },
@@ -95,6 +96,7 @@ export default function HomePage() {
 
   return (
     <div className="space-y-14 pb-6">
+      <StoriesBar />
       {/* Hero */}
       <section className="glass-strong fade-in relative overflow-hidden p-6 md:p-10">
         <div aria-hidden="true" className="pointer-events-none absolute -start-20 -top-24 h-72 w-72 rounded-full bg-[hsl(var(--hue)_95%_70%/0.4)] blur-3xl" />
@@ -113,7 +115,7 @@ export default function HomePage() {
             {tx({
               fa: "قالب‌های وردپرسی آماده برای هر کسب‌وکار و برنامه‌های کاربردی ویندوز و موبایل.",
               ar: "قوالب ووردبريس جاهزة لكل نشاط وتطبيقات عملية لويندوز والهواتف.",
-              en: "Ready WordPress themes for every business and practical apps for Windows and mobile.",
+              en: "ESMAIRO website tools and practical apps for Windows and mobile.",
             })}
           </p>
           <div className="flex flex-wrap gap-3">
@@ -127,7 +129,7 @@ export default function HomePage() {
               { v: TEMPLATES.length, l: t("templatesCount") },
               { v: APPS.length, l: t("appsCount") },
               { v: 3, l: t("langCount") },
-              { v: CATEGORIES.length, l: t("categories") },
+              { v: ACTIVE_CATEGORIES.length, l: t("categories") },
             ].map((s) => (
               <div key={s.l} className="surface p-3 text-center">
                 <dt className="text-[0.7rem] text-muted">{s.l}</dt>
@@ -168,10 +170,12 @@ export default function HomePage() {
       </section>
 
       {/* Categories */}
-      <section id="categories" className="scroll-mt-28">
-        <SectionTitle title={t("categories")} />
-        <CategoryExplorer />
-      </section>
+      {ACTIVE_CATEGORIES.length > 0 && (
+        <section id="categories" className="scroll-mt-28">
+          <SectionTitle title={t("categories")} />
+          <CategoryExplorer />
+        </section>
+      )}
 
       {/* Apps */}
       <section>

@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { TemplatesView } from "@/components/templates-view";
-import { BRAND, CATEGORIES, TEMPLATES } from "@/lib/catalog";
+import { BRAND, ACTIVE_CATEGORIES, TEMPLATES } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: "قالب‌های وردپرسی | Templates",
+  title: "WordPress themes | ESMAIRO",
   description:
-    "قالب‌های وردپرسی ESMAIRO برای پزشکی، گیم، سوپرمارکت، رستوران، مکانیکی، آرایشگاه، پوشاک، خدماتی، خبری و فروشگاهی. قیمت به تتر (USDT).",
+    "Browse WordPress themes from ESMAIRO.",
 };
 
 export default async function TemplatesPage({ searchParams }: { searchParams: Promise<{ cat?: string }> }) {
   const { cat } = await searchParams;
-  const valid = cat && CATEGORIES.some((c) => c.key === cat) ? cat : "all";
+  const valid = cat && ACTIVE_CATEGORIES.some((c) => c.key === cat) ? cat : "all";
   const listed = valid === "all" ? TEMPLATES : TEMPLATES.filter((t) => t.category === valid);
 
   const jsonLd = {

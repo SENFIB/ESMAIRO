@@ -3,6 +3,7 @@ $tpl_url     = add_query_arg( array( 'esmairo_page' => 'templates' ), home_url( 
 $apps_url    = add_query_arg( array( 'esmairo_page' => 'apps' ), home_url( '/' ) );
 $install_url = add_query_arg( array( 'esmairo_page' => 'install' ), home_url( '/' ) );
 $contact_url = add_query_arg( array( 'esmairo_page' => 'contact' ), home_url( '/' ) );
+$catalog = function_exists( 'esmairo_get_public_catalog' ) ? esmairo_get_public_catalog() : array( 'apps' => array() );
 ?>
 <?php if ( ! function_exists( 'elementor_theme_do_location' ) || ! elementor_theme_do_location( 'footer' ) ) : ?>
 <footer class="esm-footer esm-page-w">
@@ -17,7 +18,7 @@ $contact_url = add_query_arg( array( 'esmairo_page' => 'contact' ), home_url( '/
       <ul class="esm-footer-links">
         <li><a href="<?php echo esc_url( home_url( '/' ) ); ?>" data-i18n="navHome">خانه</a></li>
         <li><a href="<?php echo esc_url( $tpl_url ); ?>" data-i18n="templates">قالب‌ها</a></li>
-        <li><a href="<?php echo esc_url( $apps_url ); ?>" data-i18n="apps">برنامه‌ها</a></li>
+        <?php if ( ! empty( $catalog['apps'] ) ) : ?><li><a href="<?php echo esc_url( $apps_url ); ?>" data-i18n="apps">برنامه‌ها</a></li><?php endif; ?>
         <li><a href="<?php echo esc_url( $install_url ); ?>" data-i18n="navInstall">آموزش نصب</a></li>
         <li><a href="<?php echo esc_url( $contact_url ); ?>" data-i18n="navContact">تماس با ما</a></li>
       </ul>
@@ -29,7 +30,7 @@ $contact_url = add_query_arg( array( 'esmairo_page' => 'contact' ), home_url( '/
       <a href="<?php echo esc_url( $contact_url ); ?>" class="esm-btn esm-btn-sm" data-i18n="navContact">تماس با ما</a>
     </div>
   </div>
-  <p class="esm-copyright">&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> ESMAIRO — <span data-i18n="footerRights">تمام حقوق محفوظ است.</span></p>
+  <p class="esm-copyright">&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> ESMAIRO</p>
 </footer>
 <?php endif; ?>
 
@@ -57,13 +58,6 @@ $contact_url = add_query_arg( array( 'esmairo_page' => 'contact' ), home_url( '/
         <select class="esm-select" data-esm-setting="width">
           <option value="modern" data-i18n="optModern">مدرن</option>
           <option value="full" data-i18n="optFull">تمام صفحه</option>
-        </select>
-      </label>
-      <label class="esm-field"><span data-i18n="labelFont">فونت</span>
-        <select class="esm-select" data-esm-setting="font">
-          <option value="estedad" data-i18n="fontEstedad">استعداد (Estedad)</option>
-          <option value="shabnam" data-i18n="fontShabnam">شبنم (Shabnam)</option>
-          <option value="sahel" data-i18n="fontSahel">ساحل (Sahel)</option>
         </select>
       </label>
       <label class="esm-field"><span data-i18n="labelCalendar">تقویم</span>
@@ -122,7 +116,6 @@ $contact_url = add_query_arg( array( 'esmairo_page' => 'contact' ), home_url( '/
     <div id="esm-preview-body" class="esm-drawer-body"></div>
   </div>
 </div>
-
 <?php wp_footer(); ?>
 </body>
 </html>

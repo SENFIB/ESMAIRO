@@ -1,6 +1,3 @@
-/* Automatic WordPress RTL stylesheet */
-body {
-  direction: rtl;
-  unicode-bidi: embed;
-  text-align: right;
-}
+/* Keep the WordPress UI language direction reversible by the site language selector. */
+html[dir="rtl"] body { direction: rtl; unicode-bidi: embed; text-align: right; }
+html[dir="ltr"] body { direction: ltr; unicode-bidi: normal; text-align: left; }

@@ -20,6 +20,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "invalid_json" }, { status: 400 });
   }
 
+  if (!process.env.ADMIN_PASSCODE || (!process.env.ADMIN_SECRET && !process.env.LICENSE_SECRET)) {
+    return NextResponse.json({ ok: false, error: "admin_not_configured" }, { status: 503 });
+  }
+
   const passcode = typeof body.passcode === "string" ? body.passcode.trim() : "";
   if (!passcode || passcode !== adminPasscode()) {
     return NextResponse.json({ ok: false, error: "invalid_credentials" }, { status: 401 });

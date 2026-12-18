@@ -3,11 +3,11 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 export const ADMIN_COOKIE_NAME = "esmairo_admin";
 
 function adminSecret(): string {
-  return process.env.ADMIN_SECRET || process.env.LICENSE_SECRET || "esmairo-admin-cookie-secret-v1";
+  return process.env.ADMIN_SECRET || process.env.LICENSE_SECRET || "";
 }
 
 export function adminPasscode(): string {
-  return process.env.ADMIN_PASSCODE || "esmairo-admin";
+  return process.env.ADMIN_PASSCODE || "";
 }
 
 function sign(payload: string): string {
@@ -15,12 +15,13 @@ function sign(payload: string): string {
 }
 
 export function createAdminSessionToken(ttlMs = 1000 * 60 * 60 * 24 * 7): string {
+  if (!adminSecret()) throw new Error("ADMIN_SECRET or LICENSE_SECRET is required");
   const payload = Buffer.from(JSON.stringify({ role: "admin", exp: Date.now() + ttlMs })).toString("base64url");
   return `${payload}.${sign(payload)}`;
 }
 
 export function verifyAdminSessionToken(token: string | null | undefined): boolean {
-  if (!token) return false;
+  if (!token || !adminSecret()) return false;
   try {
     const [payload, sig] = token.split(".");
     if (!payload || !sig) return false;

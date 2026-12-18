@@ -9,6 +9,15 @@ import type { Lang } from "./i18n";
 const DIR: Record<Lang, "rtl" | "ltr"> = { fa: "rtl", ar: "rtl", en: "ltr" };
 const HTML_LANG: Record<Lang, string> = { fa: "fa", ar: "ar", en: "en" };
 
+function themeVersion(): string {
+  try {
+    const version = readFileSync(path.join(process.cwd(), "VERSION"), "utf8").trim();
+    return /^\d+\.\d+\.\d+$/.test(version) ? version : "2.2.10";
+  } catch {
+    return "2.2.10";
+  }
+}
+
 function escapeHtml(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -17,11 +26,16 @@ function escapePhpSingle(value: string) {
   return value.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
 
+function bundledImage(_tpl: Template, image: string, _mode: "php" | "html"): string {
+  return image;
+}
+
 /** Static, self-contained standalone preview HTML (included as bonus inside ZIP). */
 export function templateHtml(tpl: Template, lang: Lang): string {
   const cat = getCategory(tpl.category)!;
   const d = getDesign(tpl);
-  const [hero, img2, img3] = templateImages(tpl);
+  const [rawHero, rawImg2, rawImg3] = templateImages(tpl);
+  const [hero, img2, img3] = [rawHero, rawImg2, rawImg3].map((image) => bundledImage(tpl, image, "html"));
   const t = (v: { fa: string; ar: string; en: string }) => v[lang];
   const title = t(tpl.localizedName);
   const sections = d.sections
@@ -45,8 +59,8 @@ export function templateHtml(tpl: Template, lang: Lang): string {
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(t(d.seo))}">
 <style>
-@font-face{font-family:"Estedad";src:url("./assets/fonts/estedad-ar-400.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Estedad";src:url("./assets/fonts/estedad-ar-700.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Estedad";src:url("./assets/fonts/estedad-arabic-variable.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Estedad";src:url("./assets/fonts/estedad-latin-variable.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--bg:${d.tone === "deep" ? `hsl(${d.hue} 32% 7%)` : `hsl(${d.hue} 45% 97%)`};--card:${d.tone === "deep" ? `hsl(${d.hue} 26% 12%)` : "#fff"};--text:${d.tone === "deep" ? `hsl(${d.hue} 22% 93%)` : `hsl(${d.hue} 30% 13%)`};--muted:${d.tone === "deep" ? `hsl(${d.hue} 14% 66%)` : `hsl(${d.hue} 14% 44%)`};--accent:hsl(${d.hue} ${d.sat}% ${d.tone === "deep" ? 62 : 46}%);--line:${d.tone === "deep" ? `hsl(${d.hue} 20% 22%)` : `hsl(${d.hue} 25% 88%)`};--radius:18px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Estedad",system-ui,sans-serif;line-height:1.8}
@@ -93,7 +107,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:22px 20px;text-a
 </div>
 ${sections}
 <section><div class="sec-head"><h2>${t(SECTION_TITLES.gallery)}</h2></div><div class="gallery"><img src="${img2}" alt=""><img src="${img3}" alt=""></div></section>
-<footer>© ${new Date().getFullYear()} ${escapeHtml(title)}</footer>
+<footer>© ${new Date().getFullYear()} ESMAIRO</footer>
 </body>
 </html>`;
 }
@@ -102,12 +116,12 @@ function styleCss(tpl: Template) {
   const d = getDesign(tpl);
   const deep = d.tone === "deep";
   return `/*
-Theme Name: ${tpl.name}
+Theme Name: ESMAIRO | ${tpl.name}
 Theme URI: https://esmairo.com/templates/${tpl.slug}
 Author: ESMAIRO
 Author URI: https://esmairo.com
 Description: ${tpl.desc.en.replace(/\r?\n/g, " ")}
-Version: 2.0.0
+Version: ${themeVersion()}
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
@@ -119,40 +133,19 @@ Tags: rtl-language-support, translation-ready, custom-colors, custom-logo, e-com
 
 @font-face {
   font-family: "Estedad";
-  src: url("./assets/fonts/estedad-ar-400.woff2") format("woff2");
-  font-weight: 400;
+  src: url("./assets/fonts/estedad-arabic-variable.woff2") format("woff2");
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
 }
 @font-face {
   font-family: "Estedad";
-  src: url("./assets/fonts/estedad-ar-600.woff2") format("woff2");
-  font-weight: 600;
+  src: url("./assets/fonts/estedad-latin-variable.woff2") format("woff2");
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-}
-@font-face {
-  font-family: "Estedad";
-  src: url("./assets/fonts/estedad-ar-700.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Estedad";
-  src: url("./assets/fonts/estedad-lat-400.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF;
-}
-@font-face {
-  font-family: "Estedad";
-  src: url("./assets/fonts/estedad-lat-700.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 :root {
@@ -325,7 +318,8 @@ img { max-width: 100%; height: auto; display: block; }
 
 function rtlCss() {
   return `/* WordPress automatic RTL stylesheet */
-body { direction: rtl; unicode-bidi: embed; text-align: right; }
+html[dir="rtl"] body { direction: rtl; unicode-bidi: embed; text-align: right; }
+html[dir="ltr"] body { direction: ltr; unicode-bidi: normal; text-align: left; }
 `;
 }
 
@@ -344,7 +338,7 @@ function functionsPhp(tpl: Template) {
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'ESMAIRO_THEME_VERSION', '2.0.0' );
+define( 'ESMAIRO_THEME_VERSION', '${themeVersion()}' );
 define( 'ESMAIRO_TEMPLATE_SLUG', '${escapePhpSingle(tpl.slug)}' );
 
 add_action( 'after_setup_theme', function () {
@@ -365,7 +359,6 @@ add_action( 'after_setup_theme', function () {
         'footer'  => __( 'منوی فوتر / Footer Menu', '${td}' ),
     ) );
 } );
-
 add_action( 'widgets_init', function () {
     register_sidebar( array(
         'name'          => __( 'نوار کناری / Sidebar', '${td}' ),
@@ -378,7 +371,7 @@ add_action( 'widgets_init', function () {
 } );
 
 add_action( 'wp_enqueue_scripts', function () {
-    wp_enqueue_style( '${td}-style', get_stylesheet_uri(), array(), ESMAIRO_THEME_VERSION );
+    if ( 'template' === get_theme_mod( 'esm_visual_mode', 'template' ) ) { wp_enqueue_style( '${td}-style', get_stylesheet_uri(), array(), ESMAIRO_THEME_VERSION ); }
     wp_enqueue_script( '${td}-js', get_template_directory_uri() . '/assets/js/theme.js', array(), ESMAIRO_THEME_VERSION, true );
     wp_localize_script( '${td}-js', 'ESMAIRO_TPL', array(
         'ajaxUrl' => admin_url( 'admin-ajax.php' ),
@@ -404,6 +397,8 @@ add_action( 'customize_register', function ( $wp_customize ) {
         $wp_customize->add_setting( $id, array( 'default' => $meta[1], 'sanitize_callback' => 'sanitize_text_field' ) );
         $wp_customize->add_control( $id, array( 'label' => $meta[0], 'section' => 'esm_brand_options', 'type' => 'text' ) );
     }
+    $wp_customize->add_setting( 'esm_visual_mode', array( 'default' => 'template', 'sanitize_callback' => function ( $value ) { return in_array( $value, array( 'template', 'current' ), true ) ? $value : 'template'; } ) );
+    $wp_customize->add_control( 'esm_visual_mode', array( 'label' => 'ظاهر سایت', 'description' => 'برای حفظ سبک فعلی وردپرس، استایل اختصاصی این قالب را خاموش کنید؛ برای ظاهر قالب محصول، حالت قالب را انتخاب کنید.', 'section' => 'esm_brand_options', 'type' => 'select', 'choices' => array( 'current' => 'حفظ ظاهر فعلی وردپرس', 'template' => 'استفاده از ظاهر قالب نصب‌شده' ) ) );
 } );
 
 /* Working AJAX Booking / Contact / Order Form (delivers to WordPress admin email) */
@@ -573,7 +568,7 @@ function footerPhp(tpl: Template) {
         <p class="esm-muted" style="font-size:.86rem;margin:.4rem 0">ساعات کاری: <?php echo esc_html( get_theme_mod( 'esm_hours', 'همه‌روزه ۹ تا ۲۱' ) ); ?></p>
       </div>
     </div>
-    <p class="esm-footer-copy">&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?> — <?php echo esc_html( '${escapePhpSingle(tpl.localizedName.fa)}' ); ?></p>
+    <p class="esm-footer-copy">&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> ESMAIRO</p>
   </div>
 </footer>
 <?php endif; ?>
@@ -585,7 +580,7 @@ function footerPhp(tpl: Template) {
 
 function renderSectionPhp(kind: SectionKind, tpl: Template): string {
   const d = getDesign(tpl);
-  const imgs = templateImages(tpl);
+  const imgs = templateImages(tpl).map((image) => bundledImage(tpl, image, "php"));
   const title = escapePhpSingle(SECTION_TITLES[kind].fa);
   const items = d.content.items;
 
@@ -730,7 +725,7 @@ function renderSectionPhp(kind: SectionKind, tpl: Template): string {
 function frontPagePhp(tpl: Template) {
   const d = getDesign(tpl);
   const cat = getCategory(tpl.category)!;
-  const heroImg = templateImages(tpl)[0];
+  const heroImg = bundledImage(tpl, templateImages(tpl)[0], "php");
   const sectionsPhp = d.sections.map((kind) => renderSectionPhp(kind, tpl)).join("\n");
 
   return `<?php
@@ -1011,10 +1006,7 @@ Installation
 3. Customize texts, phone, address and hours in Appearance > Customize > تنظیمات قالب ESMAIRO.
 4. Optional: edit any page visually with Elementor (widgets under "ESMAIRO").
 
-Recommended plugins
--------------------
-${plugins.join("\n")}
-
+Recommended plugins\n-------------------\n${plugins.join("\\n")}\n
 Website: https://esmairo.com
 `,
     licenseNote: `License: commercial single-site license by ESMAIRO.\nTemplate: ${tpl.name} (${tpl.slug})\n`,
@@ -1023,13 +1015,7 @@ Website: https://esmairo.com
 
 function loadBundledFonts(): { name: string; content: Uint8Array }[] {
   const cwd = process.cwd();
-  const list = [
-    "estedad-ar-400.woff2",
-    "estedad-ar-600.woff2",
-    "estedad-ar-700.woff2",
-    "estedad-lat-400.woff2",
-    "estedad-lat-700.woff2",
-  ];
+  const list = ["estedad-arabic-variable.woff2", "estedad-latin-variable.woff2"];
   const out: { name: string; content: Uint8Array }[] = [];
   for (const file of list) {
     const abs = path.join(cwd, "assets", "fonts", file);
@@ -1043,6 +1029,8 @@ function loadBundledFonts(): { name: string; content: Uint8Array }[] {
 export function templateFiles(tpl: Template): { name: string; content: string | Uint8Array }[] {
   const { readme, licenseNote } = readmeTxt(tpl);
   const d = getDesign(tpl);
+  const brandedScreenshot = path.join(process.cwd(), "screenshot.png");
+  const screenshot = existsSync(brandedScreenshot) ? readFileSync(brandedScreenshot) : createThemeScreenshotPng(d.hue, d.sat, d.tone === "deep");
   return [
     { name: "style.css", content: styleCss(tpl) },
     { name: "rtl.css", content: rtlCss() },
@@ -1060,7 +1048,7 @@ export function templateFiles(tpl: Template): { name: string; content: string | 
     { name: "comments.php", content: commentsPhp() },
     { name: "woocommerce.php", content: woocommercePhp() },
     { name: "404.php", content: notFoundPhp(tpl) },
-    { name: "screenshot.png", content: createThemeScreenshotPng(d.hue, d.sat, d.tone === "deep") },
+    { name: "screenshot.png", content: screenshot },
     { name: "assets/js/theme.js", content: themeJs(tpl) },
     ...loadBundledFonts(),
     { name: "preview.html", content: templateHtml(tpl, "fa") },

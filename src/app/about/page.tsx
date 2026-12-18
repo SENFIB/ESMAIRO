@@ -5,7 +5,7 @@ import { Globe2, Heart, Rocket, ShieldCheck, Wallet } from "lucide-react";
 import { useApp } from "@/components/app-provider";
 import { LogoMark } from "@/components/logo";
 import { PageHero, SectionTitle } from "@/components/ui";
-import { APPS, CATEGORIES, TEMPLATES } from "@/lib/catalog";
+import { APPS, ACTIVE_CATEGORIES, TEMPLATES } from "@/lib/catalog";
 import type { L10n } from "@/lib/i18n";
 
 const VALUES: { icon: typeof Rocket; title: L10n; text: L10n }[] = [
@@ -13,9 +13,9 @@ const VALUES: { icon: typeof Rocket; title: L10n; text: L10n }[] = [
     icon: Rocket,
     title: { fa: "ماموریت", ar: "رسالتنا", en: "Mission" },
     text: {
-      fa: "ساخت قالب‌های وردپرسی حرفه‌ای و برنامه‌های کاربردی که برای کسب‌وکارهای ایرانی، عربی و بین‌المللی ساده، سریع و زیبا باشند.",
-      ar: "بناء قوالب ووردبريس احترافية وتطبيقات عملية تكون بسيطة وسريعة وجميلة لأصحاب الأعمال في المنطقة والعالم.",
-      en: "Building professional WordPress templates and practical apps that are simple, fast and beautiful for businesses across the region and beyond.",
+      fa: "ساخت محصولات وردپرسی مستقل با مسیر توسعهٔ روشن و فایل‌های قابل نصب و ویرایش.",
+      ar: "بناء منتجات ووردبريس مستقلة بمسار تطوير واضح وملفات قابلة للتثبيت والتحرير.",
+      en: "Building independent WordPress products with a clear development path and installable, editable files.",
     },
   },
   {
@@ -40,9 +40,9 @@ const VALUES: { icon: typeof Rocket; title: L10n; text: L10n }[] = [
     icon: Wallet,
     title: { fa: "قیمت رقابتی با تتر", ar: "أسعار تنافسية بالتيثر", en: "Competitive prices in Tether" },
     text: {
-      fa: "قیمت‌ها به تتر (USDT) و منصفانه تعیین شده‌اند تا هر کسب‌وکاری بتواند سایت حرفه‌ای داشته باشد.",
-      ar: "الأسعار بالتيثر (USDT) وبشكل عادل ليتمكن كل عمل من امتلاك موقع احترافي.",
-      en: "Prices are set in Tether (USDT) and kept fair so every business can own a professional site.",
+      fa: "قیمت محصول فعال در صفحهٔ همان محصول اعلام شده است.",
+      ar: "سعر المنتج المتاح معروض في صفحة المنتج.",
+      en: "The active product price is shown on its product page.",
     },
   },
 ];
@@ -55,9 +55,9 @@ export default function AboutPage() {
         eyebrow={t("about")}
         title={tx({ fa: "درباره ESMAIRO", ar: "عن ESMAIRO", en: "About ESMAIRO" })}
         subtitle={tx({
-          fa: "ESMAIRO یک برند قالب وردپرسی و برنامه‌های هوشمند است. قالب‌های المنتوری ما برای پزشکی، گیم، سوپرمارکت، رستوران، مکانیکی، آرایشگاه، پوشاک، خدماتی، خبری و فروشگاهی ساخته شده‌اند.",
-          ar: "ESMAIRO علامة تجارية لقوالب ووردبريس وتطبيقات ذكية. قوالب Elementor لدينا مصممة للطب والألعاب والسوبرماركت والمطاعم والميكانيكا والصالونات والملابس والخدمات والأخبار والمتاجر.",
-          en: "ESMAIRO is a brand of WordPress templates and smart apps. Our Elementor templates cover medical, gaming, supermarket, restaurant, mechanic, salon, fashion, services, news and store.",
+          fa: "ESMAIRO یک مجموعه محصولات وردپرسی و برنامه‌های کاربردی است. کاتالوگ فعال قالب‌ها اکنون روی یک فروشگاه تخصصی کفش متمرکز است.",
+          ar: "ESMAIRO مجموعة من منتجات ووردبريس والتطبيقات العملية. يركز كتالوج القوالب المتاح حالياً على متجر متخصص للأحذية.",
+          en: "ESMAIRO offers WordPress products and practical apps. The active theme catalog currently focuses on a specialist footwear storefront.",
         })}
       >
         <div className="flex flex-wrap items-center gap-4">
@@ -80,7 +80,7 @@ export default function AboutPage() {
           <p className="mt-1 text-sm text-muted">{t("appsCount")}</p>
         </div>
         <div className="glass p-6 text-center">
-          <p className="text-4xl font-black accent-text">{CATEGORIES.length}</p>
+          <p className="text-4xl font-black accent-text">{ACTIVE_CATEGORIES.length}</p>
           <p className="mt-1 text-sm text-muted">{t("categories")}</p>
         </div>
       </section>

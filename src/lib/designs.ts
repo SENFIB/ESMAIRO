@@ -733,9 +733,10 @@ export function getDesign(tpl: Template): Design {
   const sameCat = TEMPLATES.filter((x) => x.category === tpl.category);
   const idx = Math.max(0, sameCat.findIndex((x) => x.slug === tpl.slug));
   const cycle = LAYOUT_CYCLE[tpl.category];
-  const layout = cycle[idx % cycle.length];
-  const def = LAYOUTS[layout];
-  const content = CONTENT[tpl.category];
+  const layout: LayoutKey = cycle[idx % cycle.length];
+  const baseDef = LAYOUTS[layout];
+  const def = baseDef;
+  const content: ContentPool = CONTENT[tpl.category];
 
   const hue = (def.hue + ((idx * 17) % 31) - 15 + 360) % 360;
   const sat = Math.max(14, Math.min(85, def.sat + ((idx % 3) - 1) * 7));
@@ -778,26 +779,10 @@ export function getDesign(tpl: Template): Design {
     },
     ...own.slice(0, 2),
     ...picked.slice(0, 2),
-    {
-      fa: "دو تم روشن و تاریک",
-      ar: "وضعان فاتح وداكن",
-      en: "Light and dark themes",
-    },
-    {
-      fa: "سه زبان فارسی، عربی و انگلیسی با چیدمان راست‌چین و چپ‌چین",
-      ar: "ثلاث لغات مع اتجاه RTL وLTR",
-      en: "Persian, Arabic and English with RTL and LTR layouts",
-    },
-    {
-      fa: "تقویم شمسی، قمری و میلادی",
-      ar: "تقويم شمسي وهجري وميلادي",
-      en: "Jalali, Hijri and Gregorian calendars",
-    },
-    {
-      fa: "ساختار سئوپسند صفحه و هدرهای امنیتی استاندارد (تنظیم خود سایت)",
-      ar: "بنية صفحة صديقة للسيو وترويسات أمان قياسية (إعداد الموقع نفسه)",
-      en: "SEO-friendly page structure and standard security headers (configured by the site itself)",
-    },
+    { fa: "دو تم روشن و تاریک", ar: "وضعان فاتح وداكن", en: "Light and dark themes" },
+    { fa: "سه زبان فارسی، عربی و انگلیسی با چیدمان راست‌چین و چپ‌چین", ar: "ثلاث لغات مع اتجاه RTL وLTR", en: "Persian, Arabic and English with RTL and LTR layouts" },
+    { fa: "تقویم شمسی، قمری و میلادی", ar: "تقويم شمسي وهجري وميلادي", en: "Jalali, Hijri and Gregorian calendars" },
+    { fa: "ساختار سئوپسند صفحه و هدرهای امنیتی استاندارد (تنظیم خود سایت)", ar: "بنية صفحة صديقة للسيو وترويسات أمان قياسية (إعداد الموقع نفسه)", en: "SEO-friendly page structure and standard security headers (configured by the site itself)" },
   ];
 
   const poolText = {

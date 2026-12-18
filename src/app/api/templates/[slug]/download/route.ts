@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { TEMPLATES } from "@/lib/catalog";
+import { getAllDownloadableTemplates } from "@/lib/catalog";
 import { hasDownloadToken } from "@/lib/license";
 import { isAdminRequest } from "@/lib/admin-auth";
 import { createZip } from "@/lib/zip";
@@ -9,12 +9,12 @@ export const dynamic = "force-dynamic";
 
 /**
  * Template ZIP download:
- *  - Authenticated Admin can download ALL 225 templates for free with zero restriction.
+ *  - Authenticated Admin can download every published catalog template.
  *  - Customers can download any template covered by their signed purchase token.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const tpl = TEMPLATES.find((t) => t.slug === slug);
+  const tpl = getAllDownloadableTemplates().find((t) => t.slug === slug);
   if (!tpl) return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
 
   const token = new URL(request.url).searchParams.get("token") ?? "";

@@ -5,7 +5,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Check, Download, KeyRound, LogOut, MessageSquare, Save, Search, Settings2, ShieldCheck, ShoppingBag } from "lucide-react";
 import { useApp } from "@/components/app-provider";
 import { PageHero } from "@/components/ui";
-import { TEMPLATES } from "@/lib/catalog";
+import { getAllDownloadableTemplates } from "@/lib/catalog";
 
 export default function AccountPage() {
   const { t, tx, setSettingsOpen, setCartOpen, cart, isAdmin, setIsAdmin, resolvedPrice, setPriceOverride } = useApp();
@@ -20,7 +20,7 @@ export default function AccountPage() {
 
   const visibleTemplates = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return TEMPLATES.filter(
+    return getAllDownloadableTemplates().filter(
       (tpl) =>
         !q ||
         tpl.name.toLowerCase().includes(q) ||
@@ -105,7 +105,7 @@ export default function AccountPage() {
         </Link>
       </section>
 
-      {/* Admin Access: Free Download of All 225 Templates + Live Toman & USDT Price Manager */}
+      {/* Admin Access: theme ZIP downloads + Toman and USDT price manager */}
       <section className="glass-strong space-y-5 p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -119,14 +119,14 @@ export default function AccountPage() {
               <p className="text-xs text-muted">
                 {isAdmin
                   ? tx({
-                      fa: "دسترسی ادمین فعال است: دانلود رایگان تمام ۲۲۵ قالب و ویرایش قیمت تومان و تتر باز شده است.",
+                      fa: "دسترسی ادمین فعال است: دانلود ZIP و ویرایش قیمت تومان و تتر فعال است.",
                       ar: "صلاحية المدير مفعّلة: تنزيل مجاني لكل القوالب وتعديل الأسعار.",
-                      en: "Admin access active: free download of all 225 templates and live price editing enabled.",
+                      en: "Admin access active: theme ZIP downloads and live Toman/USDT price editing are enabled.",
                     })
                   : tx({
-                      fa: "برای دانلود رایگان تمام قالب‌ها و ویرایش قیمت تومان و تتر وارد شوید (رمز پیش‌فرض: esmairo-admin).",
-                      ar: "سجّل الدخول للتنزيل المجاني لكل القوالب وتعديل الأسعار (الرمز الافتراضي: esmairo-admin).",
-                      en: "Sign in to download all templates free and edit Toman & USDT prices (default: esmairo-admin).",
+                      fa: "ورود مدیر فقط با رمز خصوصی تنظیم‌شده روی سرور امکان‌پذیر است.",
+                      ar: "دخول المدير متاح فقط باستخدام كلمة مرور سرية مضبوطة على الخادم.",
+                      en: "Admin access requires a private passcode configured on the server.",
                     })}
               </p>
             </div>
@@ -141,24 +141,30 @@ export default function AccountPage() {
         </div>
 
         {!isAdmin ? (
-          <form onSubmit={loginAdmin} className="flex flex-wrap items-center gap-3">
+          <form onSubmit={loginAdmin} className="grid w-full max-w-xl gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
             <input
               type="password"
+              name="admin-passcode"
+              autoComplete="current-password"
               required
               dir="ltr"
               value={passcode}
               onChange={(e) => setPasscode(e.target.value)}
-              placeholder="esmairo-admin"
-              className="field max-w-xs"
-              aria-label="Admin passcode"
+              placeholder={tx({ fa: "رمز ورود مدیر", ar: "رمز دخول المدير", en: "Admin passcode" })}
+              className="field min-w-0"
+              aria-label={tx({ fa: "رمز ورود مدیر", ar: "رمز دخول المدير", en: "Admin passcode" })}
+              aria-invalid={authErr}
+              aria-describedby={authErr ? "admin-auth-error" : undefined}
             />
-            <button type="submit" className="btn btn-primary" disabled={busy}>
+            <button type="submit" className="btn btn-primary justify-center" disabled={busy}>
               <KeyRound className="h-4 w-4" />
-              {tx({ fa: "ورود ادمین", ar: "دخول المدير", en: "Admin Sign In" })}
+              {busy
+                ? tx({ fa: "در حال بررسی...", ar: "جارٍ التحقق...", en: "Verifying..." })
+                : tx({ fa: "ورود امن مدیر", ar: "دخول آمن للمدير", en: "Secure Admin Sign In" })}
             </button>
             {authErr && (
-              <span className="text-xs font-semibold text-red-600 dark:text-red-400">
-                {tx({ fa: "رمز اشتباه است.", ar: "الرمز غير صحيح.", en: "Invalid passcode." })}
+              <span id="admin-auth-error" role="alert" className="text-xs font-semibold text-red-600 dark:text-red-400 sm:col-span-2">
+                {tx({ fa: "رمز ورود نادرست است. دوباره تلاش کنید.", ar: "رمز الدخول غير صحيح. حاول مرة أخرى.", en: "That passcode is incorrect. Please try again." })}
               </span>
             )}
           </form>

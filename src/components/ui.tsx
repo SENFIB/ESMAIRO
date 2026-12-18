@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Download, ShoppingBag, Check, Smartphone, Monitor } from "lucide-react";
 import { useApp } from "@/components/app-provider";
 import { CategoryIcon, AppIcon } from "@/components/icons";
-import { CATEGORIES, PLUGINS, TEMPLATES, type App, type Template, getCategory } from "@/lib/catalog";
+import { ACTIVE_CATEGORIES, PLUGINS, TEMPLATES, type App, type Template, getCategory } from "@/lib/catalog";
 import { TemplatePreviewVisual } from "@/components/template-preview";
 import { PaidDownload } from "@/components/download-button";
 import type { L10n } from "@/lib/i18n";
@@ -154,7 +154,7 @@ export function CategoryLinks() {
   const { t, tx } = useApp();
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-      {CATEGORIES.map((c) => {
+      {ACTIVE_CATEGORIES.map((c) => {
         const count = TEMPLATES.filter((x) => x.category === c.key).length;
         return (
           <Link
