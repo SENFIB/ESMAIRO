@@ -110,9 +110,10 @@ function esmairo_product_meta_fields( $kind ) {
     }
     if ( 'app' === $kind ) {
         return array_merge( $common, array(
-            'price_usdt' => array( 'قیمت تتر (USDT)', 'number' ),
-            'price_toman' => array( 'قیمت تومان', 'number' ),
-            'version' => array( 'نسخه', 'text' ),
+            'version' => array( 'نسخهٔ فعلی برنامه', 'text' ),
+            'changelog_fa' => array( 'تغییرات این نسخه — فارسی (هر تغییر در یک خط)', 'textarea' ),
+            'changelog_ar' => array( 'تغییرات این نسخه — عربی (هر تغییر در یک خط)', 'textarea' ),
+            'changelog_en' => array( 'تغییرات این نسخه — انگلیسی (هر تغییر در یک خط)', 'textarea' ),
             'windows_installer_url' => array( 'Windows — فایل نصب (EXE / MSI)', 'media' ),
             'windows_portable_url' => array( 'Windows — نسخهٔ پرتابل (ZIP / EXE)', 'media' ),
             'android_url' => array( 'Android — فایل نصب APK', 'media' ),
@@ -127,7 +128,8 @@ function esmairo_product_meta_fields( $kind ) {
 function esmairo_product_meta_box( $post ) {
     $kind = 'esmairo_template' === $post->post_type ? 'template' : ( 'esmairo_script' === $post->post_type ? 'script' : ( 'esmairo_plugin' === $post->post_type ? 'plugin' : 'app' ) );
     wp_nonce_field( 'esmairo_save_product', 'esmairo_product_nonce' );
-    echo '<p class="description">اطلاعات هر محصول در سه زبان فارسی، عربی و انگلیسی مستقل ذخیره می‌شود. تصویر شاخص برای کارت محصول استفاده می‌شود. برای Windows امکان ثبت جداگانهٔ فایل نصب و نسخهٔ پرتابل وجود دارد.</p>';
+    echo '<p class="description">اطلاعات هر محصول در سه زبان فارسی، عربی و انگلیسی مستقل ذخیره می‌شود. تصویر شاخص برای کارت محصول استفاده می‌شود.</p>';
+    if ( 'app' === $kind ) echo '<p class="description">قیمت برنامه‌ها نمایش داده نمی‌شود؛ تغییرات نسخهٔ فعلی را برای هر زبان در فیلدهای زیر بنویسید (هر مورد در یک خط). برای Windows امکان ثبت جداگانهٔ فایل نصب و نسخهٔ پرتابل وجود دارد.</p>';
     $fields = esmairo_product_meta_fields( $kind );
     if ( 'app' === $kind && isset( $_GET['esmairo_platform'] ) ) {
         $platform_view = sanitize_key( wp_unslash( $_GET['esmairo_platform'] ) );
@@ -161,7 +163,7 @@ function esmairo_product_meta_box( $post ) {
         } elseif ( 'media' === $field[1] ) {
             printf( '<div style="display:flex;gap:8px;max-width:640px"><input class="large-text" id="esmairo-%1$s" type="url" name="%2$s" value="%3$s"><button type="button" class="button esmairo-pick-media" data-target="esmairo-%1$s">انتخاب فایل</button></div>', esc_attr( $key ), $name, esc_attr( $value ) );
         } elseif ( 'textarea' === $field[1] ) {
-            printf( '<textarea class="large-text" rows="%1$d" id="esmairo-%2$s" name="%3$s"%4$s>%5$s</textarea>', false !== strpos( $key, 'features_' ) ? 5 : 3, esc_attr( $key ), $name, $required ? ' required' : '', esc_textarea( $value ) );
+            printf( '<textarea class="large-text" rows="%1$d" id="esmairo-%2$s" name="%3$s"%4$s>%5$s</textarea>', ( false !== strpos( $key, 'features_' ) || false !== strpos( $key, 'changelog_' ) ) ? 5 : 3, esc_attr( $key ), $name, $required ? ' required' : '', esc_textarea( $value ) );
         } else {
             $step = ( false !== strpos( $key, 'price_' ) ) ? '0.01' : '1';
             printf( '<input class="regular-text" id="esmairo-%1$s" type="%2$s" step="%3$s" min="0" name="%4$s" value="%5$s"%6$s>', esc_attr( $key ), esc_attr( $field[1] ), esc_attr( $step ), $name, esc_attr( $value ), $required ? ' required' : '' );

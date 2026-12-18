@@ -70,7 +70,7 @@ function esmairo_product_record_from_post( $post, $kind, $source = array() ) {
     ) );
 
     if ( 'template' === $kind ) {
-        $record['version'] = defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.10';
+        $record['version'] = defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.11';
         $record['category'] = sanitize_key( $meta( 'category', $source['category'] ?? 'other' ) );
         $record['variant'] = array( 'fa' => $fa_name, 'ar' => $ar_name, 'en' => $en_name );
         $record['price'] = (float) $meta( 'price_usdt', $source['price'] ?? 8 );
@@ -81,9 +81,13 @@ function esmairo_product_record_from_post( $post, $kind, $source = array() ) {
         $record['tone'] = $meta( 'tone', $source['tone'] ?? 'deep' );
         $record['featured'] = (bool) $meta( 'featured', ! empty( $source['featured'] ) ? '1' : '' );
     } else {
+        unset( $record['price'], $record['priceToman'], $record['discountPercent'] );
         $record['version'] = $meta( 'version', $source['version'] ?? '1.0.0' );
-        $record['price'] = (float) $meta( 'price_usdt', $source['price'] ?? 0 );
-        $record['priceToman'] = (int) $meta( 'price_toman', $source['priceToman'] ?? 0 );
+        $record['changelog'] = array(
+            'fa' => $meta( 'changelog_fa' ),
+            'ar' => $meta( 'changelog_ar' ),
+            'en' => $meta( 'changelog_en' ),
+        );
         $record['windowsInstaller'] = $meta( 'windows_installer_url', $meta( 'windows_url', '' ) );
         $record['windowsPortable'] = $meta( 'windows_portable_url', '' );
         $record['windows'] = $record['windowsInstaller'] ?: $record['windowsPortable'];
