@@ -115,9 +115,9 @@ if ( 'home' === $view && is_page() && have_posts() ) {
               data-i18n-en="<?php echo esc_attr( $app['desc']['en'] ?? '' ); ?>"
             ><?php echo esc_html( $app['desc']['fa'] ); ?></p>
             <div class="esm-app-downloads">
-              <?php echo esmairo_render_regional_download_link( $app['windowsInstaller'] ?? array(), 'esm-btn esm-btn-sm', 'دانلود نسخهٔ نصب‌شدنی ویندوز', 'windowsInstallerDownload' ); ?>
-              <?php echo esmairo_render_regional_download_link( $app['windowsPortable'] ?? array(), 'esm-btn esm-btn-sm esm-btn-ghost', 'دانلود نسخهٔ پرتابل ویندوز', 'windowsPortableDownload' ); ?>
-              <?php echo esmairo_render_regional_download_link( $app['android'] ?? array(), 'esm-btn esm-btn-sm', 'دانلود برنامه اندروید', 'androidDownload' ); ?>
+              <?php echo esmairo_render_regional_download_link( $app['windowsInstaller'] ?? array(), 'esm-btn esm-btn-sm', array( 'fa' => 'دانلود نسخهٔ نصب‌شدنی ویندوز', 'ar' => 'تنزيل إصدار Windows القابل للتثبيت', 'en' => 'Download Windows installer' ) ); ?>
+              <?php echo esmairo_render_regional_download_link( $app['windowsPortable'] ?? array(), 'esm-btn esm-btn-sm esm-btn-ghost', array( 'fa' => 'دانلود نسخهٔ پرتابل ویندوز', 'ar' => 'تنزيل إصدار Windows المحمول', 'en' => 'Download Windows portable' ) ); ?>
+              <?php echo esmairo_render_regional_download_link( $app['android'] ?? array(), 'esm-btn esm-btn-sm', array( 'fa' => 'دانلود برنامه اندروید', 'ar' => 'تنزيل تطبيق Android', 'en' => 'Download Android app' ) ); ?>
             </div>
             <a href="<?php echo esc_url( $app['permalink'] ?? $install_url ); ?>" class="esm-btn esm-btn-sm esm-btn-ghost" style="margin-top:auto">مشاهدهٔ جزئیات</a>
           </article>
@@ -286,9 +286,9 @@ if ( 'home' === $view && is_page() && have_posts() ) {
               data-i18n-en="<?php echo esc_attr( $app['tagline']['en'] ?? '' ); ?>"
             ><?php echo esc_html( $app['tagline']['fa'] ); ?></p>
             <div class="esm-app-downloads">
-              <?php echo esmairo_render_regional_download_link( $app['windowsInstaller'] ?? array(), 'esm-btn esm-btn-sm', 'دانلود نسخهٔ نصب‌شدنی ویندوز', 'windowsInstallerDownload' ); ?>
-              <?php echo esmairo_render_regional_download_link( $app['windowsPortable'] ?? array(), 'esm-btn esm-btn-sm esm-btn-ghost', 'دانلود نسخهٔ پرتابل ویندوز', 'windowsPortableDownload' ); ?>
-              <?php echo esmairo_render_regional_download_link( $app['android'] ?? array(), 'esm-btn esm-btn-sm', 'دانلود برنامه اندروید', 'androidDownload' ); ?>
+              <?php echo esmairo_render_regional_download_link( $app['windowsInstaller'] ?? array(), 'esm-btn esm-btn-sm', array( 'fa' => 'دانلود نسخهٔ نصب‌شدنی ویندوز', 'ar' => 'تنزيل إصدار Windows القابل للتثبيت', 'en' => 'Download Windows installer' ) ); ?>
+              <?php echo esmairo_render_regional_download_link( $app['windowsPortable'] ?? array(), 'esm-btn esm-btn-sm esm-btn-ghost', array( 'fa' => 'دانلود نسخهٔ پرتابل ویندوز', 'ar' => 'تنزيل إصدار Windows المحمول', 'en' => 'Download Windows portable' ) ); ?>
+              <?php echo esmairo_render_regional_download_link( $app['android'] ?? array(), 'esm-btn esm-btn-sm', array( 'fa' => 'دانلود برنامه اندروید', 'ar' => 'تنزيل تطبيق Android', 'en' => 'Download Android app' ) ); ?>
             </div>
             <a href="<?php echo esc_url( $app['permalink'] ?? $install_url ); ?>" class="esm-btn esm-btn-sm esm-btn-ghost" style="margin-top:auto">مشاهدهٔ جزئیات</a>
           </article>
@@ -303,7 +303,7 @@ if ( 'home' === $view && is_page() && have_posts() ) {
           <strong data-i18n-fa="<?php echo esc_attr( $addon['localizedName']['fa'] ?? '' ); ?>" data-i18n-ar="<?php echo esc_attr( $addon['localizedName']['ar'] ?? '' ); ?>" data-i18n-en="<?php echo esc_attr( $addon['localizedName']['en'] ?? '' ); ?>"><?php echo esc_html( $addon['localizedName']['fa'] ?? '' ); ?></strong>
           <small class="esm-product-tagline esm-muted" data-i18n-fa="<?php echo esc_attr( $addon['tagline']['fa'] ?? '' ); ?>" data-i18n-ar="<?php echo esc_attr( $addon['tagline']['ar'] ?? '' ); ?>" data-i18n-en="<?php echo esc_attr( $addon['tagline']['en'] ?? '' ); ?>"><?php echo esc_html( $addon['tagline']['fa'] ?? '' ); ?></small>
           <p class="esm-muted" data-i18n-fa="<?php echo esc_attr( $addon['desc']['fa'] ?? '' ); ?>" data-i18n-ar="<?php echo esc_attr( $addon['desc']['ar'] ?? '' ); ?>" data-i18n-en="<?php echo esc_attr( $addon['desc']['en'] ?? '' ); ?>"><?php echo esc_html( $addon['desc']['fa'] ?? '' ); ?></p>
-          <?php echo esmairo_render_regional_download_link( $addon['download'] ?? array(), 'esm-btn esm-btn-sm', 'دریافت محصول', 'downloadProduct' ); ?>
+          <?php echo esmairo_render_regional_download_link( $addon['download'] ?? array(), 'esm-btn esm-btn-sm', array( 'fa' => 'دریافت محصول', 'ar' => 'تنزيل المنتج', 'en' => 'Download product' ) ); ?>
         </article><?php endforeach; ?>
       </div></section>
     <?php endif; endforeach; ?>

@@ -15,19 +15,30 @@ function esmairo_get_raw_catalog() {
 }
 
 /** Render a download link that switches between Persian/Iran and Arabic-English/global URLs. */
-function esmairo_render_regional_download_link( $links, $classes, $labels, $i18n_key = '' ) {
-    if ( ! is_array( $links ) ) $links = array( 'fa' => (string) $links, 'global' => (string) $links );
+function esmairo_render_regional_download_link( $links, $classes, $labels ) {
+    if ( ! is_array( $links ) ) $links = array( 'fa' => '', 'global' => (string) $links );
     $fa_raw = esc_url_raw( $links['fa'] ?? '' );
     $global_raw = esc_url_raw( $links['global'] ?? '' );
     if ( ! $fa_raw && ! $global_raw ) return '';
-    $initial_url = esc_url( $fa_raw ?: $global_raw );
-    $markup = '<a class="' . esc_attr( $classes ) . '" href="' . $initial_url . '" data-esm-direct-download data-esm-url-fa="' . esc_attr( $fa_raw ) . '" data-esm-url-global="' . esc_attr( $global_raw ) . '" hidden download';
-    if ( $i18n_key ) $markup .= ' data-i18n="' . esc_attr( $i18n_key ) . '"';
-    elseif ( is_array( $labels ) ) {
-        foreach ( array( 'fa', 'ar', 'en' ) as $lang ) $markup .= ' data-i18n-' . $lang . '="' . esc_attr( $labels[ $lang ] ?? '' ) . '"';
-    }
-    $text = is_array( $labels ) ? ( $labels['fa'] ?? '' ) : (string) $labels;
-    return $markup . '>' . esc_html( $text ) . '</a>';
+    $labels = is_array( $labels ) ? $labels : array( 'fa' => (string) $labels, 'ar' => (string) $labels, 'en' => (string) $labels );
+    $make_link = function ( $fa_url, $global_url, $region ) use ( $classes, $labels ) {
+        if ( ! $fa_url && ! $global_url ) return '';
+        $initial_url = esc_url( $fa_url ?: $global_url );
+        $suffix = 'iran' === $region
+            ? array( 'fa' => ' — لینک ایران', 'ar' => ' — رابط إيران', 'en' => ' — Iran link' )
+            : array( 'fa' => ' — لینک خارج از ایران', 'ar' => ' — رابط دولي', 'en' => ' — International link' );
+        $markup = '<a class="' . esc_attr( $classes ) . '" href="' . $initial_url . '" data-esm-direct-download data-esm-url-fa="' . esc_attr( $fa_url ) . '" data-esm-url-global="' . esc_attr( $global_url ) . '" hidden download';
+        foreach ( array( 'fa', 'ar', 'en' ) as $lang ) {
+            $label = ( $labels[ $lang ] ?? $labels['fa'] ?? '' ) . $suffix[ $lang ];
+            if ( 'iran' === $region && 'fa' !== $lang ) $label = '';
+            $markup .= ' data-i18n-' . $lang . '="' . esc_attr( $label ) . '"';
+        }
+        return $markup . '>' . esc_html( ( $labels['fa'] ?? '' ) . $suffix['fa'] ) . '</a>';
+    };
+    $links_markup = '';
+    if ( $fa_raw ) $links_markup .= $make_link( $fa_raw, '', 'iran' );
+    if ( $global_raw ) $links_markup .= $make_link( $global_raw, $global_raw, 'global' );
+    return $links_markup;
 }
 
 function esmairo_get_price_overrides() {
@@ -62,7 +73,7 @@ function esmairo_product_record_from_post( $post, $kind, $source = array() ) {
         if ( ! $fa && ! $global && $legacy_key ) {
             $legacy = esc_url_raw( $meta( $legacy_key ) );
             // Preserve older single-link products until the admin enters region-specific links.
-            if ( $legacy ) { $fa = $legacy; $global = $legacy; }
+            if ( $legacy ) { $global = $legacy; }
         }
         return array( 'fa' => $fa, 'global' => $global );
     };
@@ -96,7 +107,7 @@ function esmairo_product_record_from_post( $post, $kind, $source = array() ) {
     ) );
 
     if ( 'template' === $kind ) {
-        $record['version'] = defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.12';
+        $record['version'] = defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.13';
         $record['category'] = sanitize_key( $meta( 'category', $source['category'] ?? 'other' ) );
         $record['variant'] = array( 'fa' => $fa_name, 'ar' => $ar_name, 'en' => $en_name );
         $record['price'] = (float) $meta( 'price_usdt', $source['price'] ?? 8 );
@@ -164,7 +175,7 @@ function esmairo_get_catalog() {
             $download_fa = esc_url_raw( get_post_meta( $post->ID, '_esmairo_download_url_fa', true ) );
             $download_global = esc_url_raw( get_post_meta( $post->ID, '_esmairo_download_url_global', true ) );
             $legacy_download = esc_url_raw( get_post_meta( $post->ID, '_esmairo_download_url', true ) );
-            if ( ! $download_fa && ! $download_global && $legacy_download ) { $download_fa = $legacy_download; $download_global = $legacy_download; }
+            if ( ! $download_fa && ! $download_global && $legacy_download ) $download_global = $legacy_download;
             if ( ! $download_fa && ! $download_global ) continue; // Regional links are optional while drafts are being prepared.
             // Require all public-facing translations before the product appears in the catalog.
             if ( ! get_post_meta( $post->ID, '_esmairo_name_en', true ) || ! get_post_meta( $post->ID, '_esmairo_name_ar', true ) || ! get_post_meta( $post->ID, '_esmairo_desc_en', true ) || ! get_post_meta( $post->ID, '_esmairo_desc_ar', true ) ) continue;

@@ -12,9 +12,9 @@ const HTML_LANG: Record<Lang, string> = { fa: "fa", ar: "ar", en: "en" };
 function themeVersion(): string {
   try {
     const version = readFileSync(path.join(process.cwd(), "VERSION"), "utf8").trim();
-    return /^\d+\.\d+\.\d+$/.test(version) ? version : "2.2.12";
+    return /^\d+\.\d+\.\d+$/.test(version) ? version : "2.2.13";
   } catch {
-    return "2.2.12";
+    return "2.2.13";
   }
 }
 
