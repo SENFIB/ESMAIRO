@@ -329,6 +329,11 @@
       var txt = tr(el.getAttribute('data-i18n-aria-label'));
       if (txt) el.setAttribute('aria-label', txt);
     });
+    document.querySelectorAll('[data-esm-direct-download]').forEach(function (el) {
+      var url = lang === 'fa' ? el.getAttribute('data-esm-url-fa') : el.getAttribute('data-esm-url-global');
+      if (url) { el.setAttribute('href', url); el.hidden = false; }
+      else { el.removeAttribute('href'); el.hidden = true; }
+    });
     document.querySelectorAll('[data-esm-product-price]').forEach(function (el) {
       var product = { price: Number(el.dataset.usdt), priceToman: Number(el.dataset.toman), discountPercent: Number(el.dataset.discount) || 0 };
       el.textContent = formatPrice(product);
@@ -547,7 +552,7 @@
       + '<span class="esm-tpl-tag">' + escapeHtml(c ? tx(c.label) : tpl.category) + '</span>'
       + '</div>'
       + '<div><h3 style="margin:0;font-size:.98rem;font-weight:800"><a href="' + escapeHtml(productUrl) + '">' + escapeHtml(tplTitle(tpl)) + '</a></h3>'
-      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.11') + '</small>'
+      + '<small class="esm-version">ESMAIRO v' + escapeHtml(tpl.version || '2.2.12') + '</small>'
       + '<small class="esm-product-tagline esm-muted">' + escapeHtml(tx(tpl.tagline)) + '</small>'
       + '<p class="esm-muted" style="margin:.25rem 0 0;font-size:.8rem;line-height:1.6">' + escapeHtml(tx(tpl.desc)) + '</p></div>'
       + '<div class="esm-card-foot">'

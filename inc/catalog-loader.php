@@ -14,6 +14,22 @@ function esmairo_get_raw_catalog() {
     return $cache;
 }
 
+/** Render a download link that switches between Persian/Iran and Arabic-English/global URLs. */
+function esmairo_render_regional_download_link( $links, $classes, $labels, $i18n_key = '' ) {
+    if ( ! is_array( $links ) ) $links = array( 'fa' => (string) $links, 'global' => (string) $links );
+    $fa_raw = esc_url_raw( $links['fa'] ?? '' );
+    $global_raw = esc_url_raw( $links['global'] ?? '' );
+    if ( ! $fa_raw && ! $global_raw ) return '';
+    $initial_url = esc_url( $fa_raw ?: $global_raw );
+    $markup = '<a class="' . esc_attr( $classes ) . '" href="' . $initial_url . '" data-esm-direct-download data-esm-url-fa="' . esc_attr( $fa_raw ) . '" data-esm-url-global="' . esc_attr( $global_raw ) . '" hidden download';
+    if ( $i18n_key ) $markup .= ' data-i18n="' . esc_attr( $i18n_key ) . '"';
+    elseif ( is_array( $labels ) ) {
+        foreach ( array( 'fa', 'ar', 'en' ) as $lang ) $markup .= ' data-i18n-' . $lang . '="' . esc_attr( $labels[ $lang ] ?? '' ) . '"';
+    }
+    $text = is_array( $labels ) ? ( $labels['fa'] ?? '' ) : (string) $labels;
+    return $markup . '>' . esc_html( $text ) . '</a>';
+}
+
 function esmairo_get_price_overrides() {
     $saved = get_option( 'esmairo_price_overrides', array() );
     return is_array( $saved ) ? $saved : array();
@@ -39,6 +55,16 @@ function esmairo_product_record_from_post( $post, $kind, $source = array() ) {
     $meta = function ( $key, $fallback = '' ) use ( $post ) {
         $value = get_post_meta( $post->ID, '_esmairo_' . $key, true );
         return '' !== $value && null !== $value ? $value : $fallback;
+    };
+    $link_pair = function ( $fa_key, $global_key, $legacy_key = '' ) use ( $meta ) {
+        $fa = esc_url_raw( $meta( $fa_key ) );
+        $global = esc_url_raw( $meta( $global_key ) );
+        if ( ! $fa && ! $global && $legacy_key ) {
+            $legacy = esc_url_raw( $meta( $legacy_key ) );
+            // Preserve older single-link products until the admin enters region-specific links.
+            if ( $legacy ) { $fa = $legacy; $global = $legacy; }
+        }
+        return array( 'fa' => $fa, 'global' => $global );
     };
     $slug = sanitize_title( $meta( 'slug', $post->post_name ) );
     $fa_name = $meta( 'name_fa', get_the_title( $post ) );
@@ -70,7 +96,7 @@ function esmairo_product_record_from_post( $post, $kind, $source = array() ) {
     ) );
 
     if ( 'template' === $kind ) {
-        $record['version'] = defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.11';
+        $record['version'] = defined( 'ESMAIRO_VERSION' ) ? ESMAIRO_VERSION : '2.2.12';
         $record['category'] = sanitize_key( $meta( 'category', $source['category'] ?? 'other' ) );
         $record['variant'] = array( 'fa' => $fa_name, 'ar' => $ar_name, 'en' => $en_name );
         $record['price'] = (float) $meta( 'price_usdt', $source['price'] ?? 8 );
@@ -88,10 +114,13 @@ function esmairo_product_record_from_post( $post, $kind, $source = array() ) {
             'ar' => $meta( 'changelog_ar' ),
             'en' => $meta( 'changelog_en' ),
         );
-        $record['windowsInstaller'] = $meta( 'windows_installer_url', $meta( 'windows_url', '' ) );
-        $record['windowsPortable'] = $meta( 'windows_portable_url', '' );
-        $record['windows'] = $record['windowsInstaller'] ?: $record['windowsPortable'];
-        $record['android'] = $meta( 'android_url', '' );
+        $record['windowsInstaller'] = $link_pair( 'windows_installer_url_fa', 'windows_installer_url_global', 'windows_installer_url' );
+        $record['windowsPortable'] = $link_pair( 'windows_portable_url_fa', 'windows_portable_url_global', 'windows_portable_url' );
+        $record['windows'] = ! empty( $record['windowsInstaller']['fa'] ) || ! empty( $record['windowsInstaller']['global'] ) || ! empty( $record['windowsPortable']['fa'] ) || ! empty( $record['windowsPortable']['global'] );
+        $record['android'] = $link_pair( 'android_url_fa', 'android_url_global', 'android_url' );
+        $record['changelog']['fa'] = $meta( 'changelog_fa' );
+        $record['changelog']['ar'] = $meta( 'changelog_ar' );
+        $record['changelog']['en'] = $meta( 'changelog_en' );
     }
     return $record;
 }
@@ -120,8 +149,10 @@ function esmairo_get_catalog() {
     foreach ( $app_posts as $post ) {
         $slug = sanitize_title( get_post_meta( $post->ID, '_esmairo_slug', true ) ?: $post->post_name );
         $app = esmairo_product_record_from_post( $post, 'app', $source_apps[ $slug ] ?? array() );
-        // Public app listings require at least one uploaded, real installer.
-        if ( empty( $app['windowsInstaller'] ) && empty( $app['windowsPortable'] ) && empty( $app['windows'] ) && empty( $app['android'] ) ) continue;
+        // Publish apps only when at least one regional direct-download link is configured.
+        $has_windows_link = ! empty( $app['windows'] );
+        $has_android_link = ! empty( $app['android']['fa'] ) || ! empty( $app['android']['global'] );
+        if ( ! $has_windows_link && ! $has_android_link ) continue;
         $apps[] = $app;
     }
     $data['apps'] = $apps;
@@ -130,12 +161,15 @@ function esmairo_get_catalog() {
         $data[ $bucket ] = array();
         $items = get_posts( array( 'post_type' => $post_type, 'post_status' => 'publish', 'numberposts' => 100, 'orderby' => 'date', 'order' => 'DESC' ) );
         foreach ( $items as $post ) {
-            $file = esc_url_raw( get_post_meta( $post->ID, '_esmairo_download_url', true ) );
-            if ( ! $file ) continue; // Never surface a published placeholder without its actual product file.
+            $download_fa = esc_url_raw( get_post_meta( $post->ID, '_esmairo_download_url_fa', true ) );
+            $download_global = esc_url_raw( get_post_meta( $post->ID, '_esmairo_download_url_global', true ) );
+            $legacy_download = esc_url_raw( get_post_meta( $post->ID, '_esmairo_download_url', true ) );
+            if ( ! $download_fa && ! $download_global && $legacy_download ) { $download_fa = $legacy_download; $download_global = $legacy_download; }
+            if ( ! $download_fa && ! $download_global ) continue; // Regional links are optional while drafts are being prepared.
             // Require all public-facing translations before the product appears in the catalog.
             if ( ! get_post_meta( $post->ID, '_esmairo_name_en', true ) || ! get_post_meta( $post->ID, '_esmairo_name_ar', true ) || ! get_post_meta( $post->ID, '_esmairo_desc_en', true ) || ! get_post_meta( $post->ID, '_esmairo_desc_ar', true ) ) continue;
             $record = esmairo_product_record_from_post( $post, 'app' );
-            $record['download'] = $file;
+            $record['download'] = array( 'fa' => $download_fa, 'global' => $download_global );
             $data[ $bucket ][] = $record;
         }
     }

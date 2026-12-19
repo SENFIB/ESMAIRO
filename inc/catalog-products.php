@@ -58,9 +58,21 @@ add_action( 'pre_get_posts', function ( $query ) {
     if ( ! in_array( $platform, array( 'windows', 'android' ), true ) ) return;
     $meta_query = (array) $query->get( 'meta_query' );
     if ( 'windows' === $platform ) {
-        $meta_query[] = array( 'relation' => 'OR', array( 'key' => '_esmairo_windows_installer_url', 'value' => '', 'compare' => '!=' ), array( 'key' => '_esmairo_windows_portable_url', 'value' => '', 'compare' => '!=' ), array( 'key' => '_esmairo_windows_url', 'value' => '', 'compare' => '!=' ) );
+        $meta_query[] = array( 'relation' => 'OR',
+            array( 'key' => '_esmairo_windows_installer_url_fa', 'value' => '', 'compare' => '!=' ),
+            array( 'key' => '_esmairo_windows_installer_url_global', 'value' => '', 'compare' => '!=' ),
+            array( 'key' => '_esmairo_windows_portable_url_fa', 'value' => '', 'compare' => '!=' ),
+            array( 'key' => '_esmairo_windows_portable_url_global', 'value' => '', 'compare' => '!=' ),
+            array( 'key' => '_esmairo_windows_installer_url', 'value' => '', 'compare' => '!=' ),
+            array( 'key' => '_esmairo_windows_portable_url', 'value' => '', 'compare' => '!=' ),
+            array( 'key' => '_esmairo_windows_url', 'value' => '', 'compare' => '!=' )
+        );
     } else {
-        $meta_query[] = array( 'key' => '_esmairo_android_url', 'value' => '', 'compare' => '!=' );
+        $meta_query[] = array( 'relation' => 'OR',
+            array( 'key' => '_esmairo_android_url_fa', 'value' => '', 'compare' => '!=' ),
+            array( 'key' => '_esmairo_android_url_global', 'value' => '', 'compare' => '!=' ),
+            array( 'key' => '_esmairo_android_url', 'value' => '', 'compare' => '!=' )
+        );
     }
     $query->set( 'meta_query', $meta_query );
 } );
@@ -114,13 +126,17 @@ function esmairo_product_meta_fields( $kind ) {
             'changelog_fa' => array( 'تغییرات این نسخه — فارسی (هر تغییر در یک خط)', 'textarea' ),
             'changelog_ar' => array( 'تغییرات این نسخه — عربی (هر تغییر در یک خط)', 'textarea' ),
             'changelog_en' => array( 'تغییرات این نسخه — انگلیسی (هر تغییر در یک خط)', 'textarea' ),
-            'windows_installer_url' => array( 'Windows — فایل نصب (EXE / MSI)', 'media' ),
-            'windows_portable_url' => array( 'Windows — نسخهٔ پرتابل (ZIP / EXE)', 'media' ),
-            'android_url' => array( 'Android — فایل نصب APK', 'media' ),
+            'windows_installer_url_fa' => array( 'Windows — لینک مستقیم ایران (فایل نصب)', 'url' ),
+            'windows_installer_url_global' => array( 'Windows — لینک مستقیم خارج از ایران (فایل نصب)', 'url' ),
+            'windows_portable_url_fa' => array( 'Windows — لینک مستقیم ایران (نسخهٔ پرتابل)', 'url' ),
+            'windows_portable_url_global' => array( 'Windows — لینک مستقیم خارج از ایران (نسخهٔ پرتابل)', 'url' ),
+            'android_url_fa' => array( 'Android — لینک مستقیم ایران (APK)', 'url' ),
+            'android_url_global' => array( 'Android — لینک مستقیم خارج از ایران (APK)', 'url' ),
         ) );
     }
     return array_merge( $common, array(
-        'download_url' => array( 'فایل دانلود محصول', 'media' ),
+        'download_url_fa' => array( 'لینک مستقیم ایران (نمایش برای زبان فارسی)', 'url' ),
+        'download_url_global' => array( 'لینک مستقیم خارج از ایران (نمایش برای عربی و انگلیسی)', 'url' ),
         'version' => array( 'نسخه', 'text' ),
     ) );
 }
@@ -129,18 +145,25 @@ function esmairo_product_meta_box( $post ) {
     $kind = 'esmairo_template' === $post->post_type ? 'template' : ( 'esmairo_script' === $post->post_type ? 'script' : ( 'esmairo_plugin' === $post->post_type ? 'plugin' : 'app' ) );
     wp_nonce_field( 'esmairo_save_product', 'esmairo_product_nonce' );
     echo '<p class="description">اطلاعات هر محصول در سه زبان فارسی، عربی و انگلیسی مستقل ذخیره می‌شود. تصویر شاخص برای کارت محصول استفاده می‌شود.</p>';
-    if ( 'app' === $kind ) echo '<p class="description">قیمت برنامه‌ها نمایش داده نمی‌شود؛ تغییرات نسخهٔ فعلی را برای هر زبان در فیلدهای زیر بنویسید (هر مورد در یک خط). برای Windows امکان ثبت جداگانهٔ فایل نصب و نسخهٔ پرتابل وجود دارد.</p>';
+    if ( 'app' === $kind ) echo '<p class="description">قیمت برنامه‌ها نمایش داده نمی‌شود. برای هر نوع فایل دو لینک مستقیم مستقل وارد کنید: لینک ایران برای فارسی، لینک بین‌المللی برای عربی و انگلیسی. هر کدام را نداشته باشید خالی بگذارید؛ بارگذاری فایل الزامی نیست. تغییرات نسخه را هم در سه زبان وارد کنید.</p>';
+    elseif ( in_array( $kind, array( 'script', 'plugin' ), true ) ) echo '<p class="description">برای دریافت محصول لینک مستقیم ایران (نمایش به فارسی) و لینک بین‌المللی (نمایش به عربی و انگلیسی) را جدا وارد کنید. آپلود فایل الزامی نیست و هر لینکی را ندارید خالی بگذارید.</p>';
     $fields = esmairo_product_meta_fields( $kind );
     if ( 'app' === $kind && isset( $_GET['esmairo_platform'] ) ) {
         $platform_view = sanitize_key( wp_unslash( $_GET['esmairo_platform'] ) );
         if ( 'windows' === $platform_view || 'android' === $platform_view ) {
-            if ( 'android' === $platform_view ) { unset( $fields['windows_installer_url'], $fields['windows_portable_url'], $fields['windows_url'] ); } else { unset( $fields['android_url'] ); }
-            echo '<p class="notice notice-info inline"><strong>بارگذاری مستقل ' . esc_html( 'windows' === $platform_view ? 'Windows' : 'Android' ) . ':</strong> فایل‌های پلتفرم دیگر حفظ می‌شوند. برای Windows می‌توانید هر دو نسخهٔ نصب‌شدنی و پرتابل را ثبت کنید.</p>';
+            if ( 'android' === $platform_view ) { unset( $fields['windows_installer_url_fa'], $fields['windows_installer_url_global'], $fields['windows_portable_url_fa'], $fields['windows_portable_url_global'] ); } else { unset( $fields['android_url_fa'], $fields['android_url_global'] ); }
+            echo '<p class="notice notice-info inline"><strong>مدیریت مستقل ' . esc_html( 'windows' === $platform_view ? 'Windows' : 'Android' ) . ':</strong> لینک‌های پلتفرم دیگر حفظ می‌شوند. لینک ایران برای زبان فارسی و لینک بین‌المللی برای عربی و انگلیسی استفاده می‌شود.</p>';
         }
     }
     echo '<table class="form-table"><tbody>';
     foreach ( $fields as $key => $field ) {
         $value = get_post_meta( $post->ID, '_esmairo_' . $key, true );
+        if ( '' === $value && 'app' === $kind && false !== strpos( $key, '_global' ) ) {
+            $legacy_key = str_replace( '_global', '', $key );
+            $value = get_post_meta( $post->ID, '_esmairo_' . $legacy_key, true );
+            if ( '' === $value && 'windows_installer_url' === $legacy_key ) $value = get_post_meta( $post->ID, '_esmairo_windows_url', true );
+        }
+        if ( '' === $value && in_array( $kind, array( 'script', 'plugin' ), true ) && 'download_url_global' === $key ) $value = get_post_meta( $post->ID, '_esmairo_download_url', true );
         if ( '' === $value && 'name_fa' === $key ) $value = $post->post_title;
         if ( '' === $value && 'desc_fa' === $key ) $value = trim( wp_strip_all_tags( $post->post_content ) );
         if ( '' === $value && 'tagline_fa' === $key ) $value = get_the_excerpt( $post );
@@ -160,6 +183,8 @@ function esmairo_product_meta_box( $post ) {
             echo '<select id="esmairo-tone" name="' . $name . '"><option value="light" ' . selected( $value, 'light', false ) . '>روشن</option><option value="deep" ' . selected( $value, 'deep', false ) . '>تیره</option></select>';
         } elseif ( 'checkbox' === $field[1] ) {
             printf( '<label><input id="esmairo-%1$s" type="checkbox" name="%2$s" value="1" %3$s> بله</label>', esc_attr( $key ), $name, checked( $value, '1', false ) );
+        } elseif ( 'url' === $field[1] ) {
+            printf( '<input class="large-text" id="esmairo-%1$s" type="url" name="%2$s" value="%3$s" placeholder="https://…" dir="ltr">', esc_attr( $key ), $name, esc_attr( $value ) );
         } elseif ( 'media' === $field[1] ) {
             printf( '<div style="display:flex;gap:8px;max-width:640px"><input class="large-text" id="esmairo-%1$s" type="url" name="%2$s" value="%3$s"><button type="button" class="button esmairo-pick-media" data-target="esmairo-%1$s">انتخاب فایل</button></div>', esc_attr( $key ), $name, esc_attr( $value ) );
         } elseif ( 'textarea' === $field[1] ) {
@@ -193,10 +218,18 @@ function esmairo_save_product_meta( $post_id ) {
         if ( ! array_key_exists( $key, $values ) ) continue;
         $value = is_scalar( $values[ $key ] ) ? (string) $values[ $key ] : '';
         if ( 'textarea' === $field[1] ) $value = sanitize_textarea_field( $value );
-        elseif ( 'media' === $field[1] ) $value = esc_url_raw( $value );
+        elseif ( in_array( $field[1], array( 'media', 'url' ), true ) ) $value = esc_url_raw( $value );
         elseif ( 'number' === $field[1] ) $value = (string) max( 0, (float) $value );
         else $value = sanitize_text_field( $value );
         update_post_meta( $post_id, '_esmairo_' . $key, $value );
+    }
+    if ( 'esmairo_app' === $post->post_type ) {
+        foreach ( array( 'windows_installer_url' => array( 'windows_installer_url_fa', 'windows_installer_url_global' ), 'windows_portable_url' => array( 'windows_portable_url_fa', 'windows_portable_url_global' ), 'android_url' => array( 'android_url_fa', 'android_url_global' ) ) as $legacy_key => $pair_keys ) {
+            if ( isset( $values[ $pair_keys[0] ] ) || isset( $values[ $pair_keys[1] ] ) ) delete_post_meta( $post_id, '_esmairo_' . $legacy_key );
+        }
+        if ( isset( $values['windows_installer_url_fa'] ) || isset( $values['windows_installer_url_global'] ) ) delete_post_meta( $post_id, '_esmairo_windows_url' );
+    } elseif ( in_array( $post->post_type, array( 'esmairo_script', 'esmairo_plugin' ), true ) && ( isset( $values['download_url_fa'] ) || isset( $values['download_url_global'] ) ) ) {
+        delete_post_meta( $post_id, '_esmairo_download_url' );
     }
     $slug = sanitize_title( $values['slug'] ?? '' );
     $persian_name = sanitize_text_field( $values['name_fa'] ?? '' );

@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 const versionPath = new URL("../VERSION", import.meta.url);
 const currentVersion = readFileSync(versionPath, "utf8").trim();
 if (!/^\d+\.\d+\.\d+$/.test(currentVersion)) {
-  throw new Error("VERSION must be a semantic version, for example 2.2.11");
+  throw new Error("VERSION must be a semantic version, for example 2.2.12");
 }
 
 // VERSION is the release baseline and stays identical in source, CI, and the ZIP.
